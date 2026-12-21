@@ -737,6 +737,7 @@ extension ChatService {
     let geminiKey =
       KeychainManager.shared.retrieve(for: "gemini")?
       .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    return !geminiKey.isEmpty || CLIDetector.isInstalled(.codex) || CLIDetector.isInstalled(.claude)
+    return !geminiKey.isEmpty || GeminiTransportPreferences.usesAntigravityCLI()
+      || CLIDetector.isInstalled(.codex) || CLIDetector.isInstalled(.claude)
   }
 }

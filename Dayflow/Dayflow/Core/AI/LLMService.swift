@@ -282,6 +282,24 @@ final class LLMService: LLMServicing {
   ) {
     switch providerID {
     case .gemini:
+      if GeminiTransportPreferences.usesAntigravityCLI() {
+        let agyProvider = AntigravityCLIProvider.shared
+        var actions = BatchProviderActions(
+          transcribeScreenshots: { screenshots, batchStartTime, batchId in
+            try await agyProvider.transcribeScreenshots(
+              screenshots, batchStartTime: batchStartTime, batchId: batchId)
+          },
+          generateActivityCards: Self.rewritingWholeWindow { observations, context, batchId in
+            try await agyProvider.generateActivityCards(
+              observations: observations, context: context, batchId: batchId)
+          }
+        )
+        actions.generateTimeline = { screenshots, context, batchId in
+          try await agyProvider.generateTimeline(
+            screenshots: screenshots, context: context, batchId: batchId)
+        }
+        return (actions: actions, fallbackState: nil)
+      }
       guard let provider = makeGeminiProvider() else { throw noProviderError() }
       let gemmaProvider = makeGemmaBackupProvider()
       let fallbackState = GemmaFallbackState()
@@ -509,7 +527,11 @@ final class LLMService: LLMServicing {
   private func setupSignature(for provider: LLMProviderID) -> String {
     switch provider {
     case .gemini:
-      return String((KeychainManager.shared.retrieve(for: "gemini") ?? "").hashValue)
+      let mode = GeminiTransportPreferences.loadMode()
+      if mode == .antigravityCLI {
+        return "agy|\(GeminiTransportPreferences.loadModel().rawValue)"
+      }
+      return "api|\((KeychainManager.shared.retrieve(for: "gemini") ?? "").hashValue)"
     case .dayflow:
       return String((DayflowAuthManager.storedSessionToken() ?? "").hashValue)
     case .local:
@@ -766,6 +788,14 @@ final class LLMService: LLMServicing {
     let providerID = try LLMProviderRoutingStore.load().primary
     switch providerID {
     case .gemini:
+      if GeminiTransportPreferences.usesAntigravityCLI() {
+        return TextProviderActions(
+          generateText: { prompt in
+            try await AntigravityCLIProvider.shared.generateText(prompt: prompt)
+          },
+          generateTextStreaming: nil
+        )
+      }
       guard let provider = makeGeminiProvider() else { throw noProviderError() }
       return TextProviderActions(
         generateText: { prompt in
@@ -1729,6 +1759,14 @@ final class LLMService: LLMServicing {
   > {
     switch request.provider {
     case .gemini:
+      if GeminiTransportPreferences.usesAntigravityCLI() {
+        return AntigravityCLIProvider.shared.generateDashboardChatStreaming(
+          systemInstruction: request.systemInstruction ?? "",
+          prompt: request.prompt,
+          history: request.history,
+          sessionId: request.sessionId
+        )
+      }
       guard let gemini = makeGeminiProvider() else {
         return AsyncThrowingStream { continuation in
           continuation.yield(

@@ -214,10 +214,12 @@ final class DailyRecapGenerator {
           : "Configure Ollama or LM Studio before using this provider"
       ),
       .gemini: DailyRecapProviderAvailability(
-        isAvailable: !geminiKey.isEmpty,
-        detail: geminiKey.isEmpty
-          ? "Add a Gemini API key before using this provider"
-          : DailyRecapProvider.gemini.pickerSubtitle
+        isAvailable: GeminiTransportPreferences.usesAntigravityCLI() || !geminiKey.isEmpty,
+        detail: GeminiTransportPreferences.usesAntigravityCLI()
+          ? "\(GeminiTransportPreferences.loadModel().displayName) via Antigravity CLI"
+          : (geminiKey.isEmpty
+            ? "Add a Gemini API key before using this provider"
+            : DailyRecapProvider.gemini.pickerSubtitle)
       ),
       .chatgpt: DailyRecapProviderAvailability(
         isAvailable: codexInstalled,
@@ -402,6 +404,14 @@ final class DailyRecapGenerator {
     context: DailyRecapGenerationContext,
     metadata: DailyStandupGenerationMetadata
   ) async throws -> DailyStandupDraft {
+    let prompt = Self.makeLocalPrompt(day: context.sourceDayString, cards: context.cards)
+    if GeminiTransportPreferences.usesAntigravityCLI() {
+      let (rawText, _) = try await AntigravityCLIProvider.shared.generateText(
+        prompt: prompt, usageSource: .recap)
+      let parsed = try Self.parseLocalResponse(rawText)
+      return try makeDraft(from: parsed, context: context, metadata: metadata)
+    }
+
     guard
       let apiKey = KeychainManager.shared.retrieve(for: "gemini")?
         .trimmingCharacters(in: .whitespacesAndNewlines),
@@ -414,7 +424,6 @@ final class DailyRecapGenerator {
       apiKey: apiKey,
       preference: .default
     )
-    let prompt = Self.makeLocalPrompt(day: context.sourceDayString, cards: context.cards)
     let (rawText, _) = try await provider.generateText(
       prompt: prompt,
       maxOutputTokens: Self.localRecapMaxOutputTokens

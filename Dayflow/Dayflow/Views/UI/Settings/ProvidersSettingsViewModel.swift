@@ -128,10 +128,17 @@ final class ProvidersSettingsViewModel: ObservableObject {
   private var savedGeminiModel: GeminiModel
   private var pendingSetupRole: ProviderRoutingRole?
 
+  @Published var geminiTransportMode: GeminiTransportMode = .apiKey
+  @Published var selectedAntigravityModel: AntigravityModel = .heliumMedium
+  @Published var antigravityCLIInstalled: Bool = false
+
   init() {
     let preference = GeminiModelPreference.load()
     selectedGeminiModel = preference.primary
     savedGeminiModel = preference.primary
+    antigravityCLIInstalled = AntigravityCLIProvider.isInstalled()
+    geminiTransportMode = GeminiTransportPreferences.loadMode()
+    selectedAntigravityModel = GeminiTransportPreferences.loadModel()
 
     let rawEngine = UserDefaults.standard.string(forKey: "llmLocalEngine") ?? "ollama"
     let engine = LocalEngine(rawValue: rawEngine) ?? .ollama
@@ -574,11 +581,25 @@ final class ProvidersSettingsViewModel: ObservableObject {
     return true
   }
 
+  func persistGeminiTransportMode(_ mode: GeminiTransportMode) {
+    geminiTransportMode = mode
+    GeminiTransportPreferences.saveMode(mode)
+    antigravityCLIInstalled = AntigravityCLIProvider.isInstalled(refresh: true)
+  }
+
+  func persistAntigravityModelSelection(_ model: AntigravityModel) {
+    selectedAntigravityModel = model
+    GeminiTransportPreferences.saveModel(model)
+  }
+
   func isProviderConfigured(_ providerId: LLMProviderID) -> Bool {
     switch providerId {
     case .dayflow:
       return isDayflowProActive
     case .gemini:
+      if GeminiTransportPreferences.usesAntigravityCLI() {
+        return true
+      }
       let key = KeychainManager.shared.retrieve(for: "gemini") ?? ""
       return !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     case .chatGPT:
@@ -779,6 +800,9 @@ final class ProvidersSettingsViewModel: ObservableObject {
         displayModel.count > 30 ? String(displayModel.prefix(27)) + "..." : displayModel
       return String(localized: "\(engineName) - \(truncatedModel)")
     case .gemini:
+      if geminiTransportMode == .antigravityCLI && antigravityCLIInstalled {
+        return "\(selectedAntigravityModel.displayName) · Antigravity CLI"
+      }
       return selectedGeminiModel.displayName
     case .chatGPT:
       return cliStatusLabel(for: .chatGPT)
@@ -812,7 +836,8 @@ final class ProvidersSettingsViewModel: ObservableObject {
   var connectionHealthLabel: String {
     switch currentProvider {
     case .gemini:
-      return String(localized: "Gemini API")
+      return geminiTransportMode == .antigravityCLI && antigravityCLIInstalled
+        ? String(localized: "Antigravity CLI") : String(localized: "Gemini API")
     case .local:
       return String(localized: "Local API")
     case .chatGPT:

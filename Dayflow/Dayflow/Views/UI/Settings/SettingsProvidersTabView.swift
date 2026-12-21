@@ -360,29 +360,80 @@ struct SettingsProvidersTabView: View {
   private var geminiModelSection: some View {
     SettingsSection(
       title: String(localized: "Gemini model preference"),
-      subtitle: String(localized: "Choose which Gemini model Dayflow should prioritize.")
+      subtitle: String(
+        localized: "Choose whether Gemini runs via Antigravity CLI (subscription) or API key.")
     ) {
       VStack(alignment: .leading, spacing: 14) {
-        Picker("Gemini model", selection: $viewModel.selectedGeminiModel) {
-          ForEach(GeminiModel.allCases, id: \.self) { model in
-            Text(model.displayName).tag(model)
+        Picker("Gemini connection", selection: $viewModel.geminiTransportMode) {
+          ForEach(GeminiTransportMode.allCases, id: \.self) { mode in
+            Text(mode.displayName).tag(mode)
           }
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .onChange(of: viewModel.selectedGeminiModel) { _, newValue in
-          viewModel.persistGeminiModelSelection(newValue, source: "settings")
+        .onChange(of: viewModel.geminiTransportMode) { _, newValue in
+          viewModel.persistGeminiTransportMode(newValue)
         }
 
-        Text(GeminiModelPreference(primary: viewModel.selectedGeminiModel).fallbackSummary)
-          .font(.custom("Figtree", size: 12))
-          .foregroundColor(SettingsStyle.secondary)
+        if viewModel.geminiTransportMode == .antigravityCLI {
+          HStack(spacing: 8) {
+            Circle()
+              .fill(
+                viewModel.antigravityCLIInstalled
+                  ? Color(hex: "34C759") : Color(hex: "FF3B30")
+              )
+              .frame(width: 8, height: 8)
+            Text(
+              viewModel.antigravityCLIInstalled
+                ? "Antigravity CLI (`agy`) erkannt – nutzt deine Subscription statt API-Key."
+                : "Antigravity CLI (`agy`) nicht gefunden. Bitte installiere `agy` oder wechsle auf API-Key."
+            )
+            .font(.custom("Figtree", size: 12))
+            .foregroundColor(SettingsStyle.secondary)
+          }
 
-        Text(
-          "Dayflow automatically downgrades if your chosen model is rate limited or unavailable."
-        )
-        .font(.custom("Figtree", size: 11))
-        .foregroundColor(SettingsStyle.meta)
+          Picker("Antigravity model", selection: $viewModel.selectedAntigravityModel) {
+            ForEach(AntigravityModel.allCases, id: \.self) { model in
+              Text(model.displayName).tag(model)
+            }
+          }
+          .pickerStyle(.menu)
+          .onChange(of: viewModel.selectedAntigravityModel) { _, newValue in
+            viewModel.persistAntigravityModelSelection(newValue)
+          }
+
+          Text(
+            "Timeline, Chat und Recaps nutzen das gewählte Modell; Flow-Checks nutzen automatisch die schnelle Low-Variante (\(viewModel.selectedAntigravityModel.flowModelID))."
+          )
+          .font(.custom("Figtree", size: 11))
+          .foregroundColor(SettingsStyle.meta)
+
+          if viewModel.antigravityCLIInstalled {
+            AntigravityUsageCardView()
+              .padding(.top, 4)
+          }
+        } else {
+          Picker("Gemini model", selection: $viewModel.selectedGeminiModel) {
+            ForEach(GeminiModel.allCases, id: \.self) { model in
+              Text(model.displayName).tag(model)
+            }
+          }
+          .pickerStyle(.segmented)
+          .labelsHidden()
+          .onChange(of: viewModel.selectedGeminiModel) { _, newValue in
+            viewModel.persistGeminiModelSelection(newValue, source: "settings")
+          }
+
+          Text(GeminiModelPreference(primary: viewModel.selectedGeminiModel).fallbackSummary)
+            .font(.custom("Figtree", size: 12))
+            .foregroundColor(SettingsStyle.secondary)
+
+          Text(
+            "Dayflow automatically downgrades if your chosen model is rate limited or unavailable."
+          )
+          .font(.custom("Figtree", size: 11))
+          .foregroundColor(SettingsStyle.meta)
+        }
       }
     }
   }
