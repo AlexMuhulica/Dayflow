@@ -30,6 +30,9 @@ private struct PrivacyModelManifest: Decodable {
 /// `~/Library/Application Support/Dayflow/privacy-model/<version>/`. The model never ships in the app
 /// or the repo: only signed-in Pro and Plus accounts get a download link from the backend.
 enum PrivacyShieldModelStore {
+  /// Built-in offline rule/checksum/spatial-context engine (no remote download required).
+  static let localVersion = "local-v1"
+
   private static let compiledNames = [
     192: "L192.mlmodelc", 320: "L320.mlmodelc", 496: "L496.mlmodelc",
   ]
@@ -57,8 +60,14 @@ enum PrivacyShieldModelStore {
     }
   }
 
-  /// Loads an installed version into a ready-to-use masker.
+  /// Loads an installed Core ML version or the built-in local PII engine (`local-v1`).
   static func loadMasker(version: String) throws -> PrivacyShieldFrameMasker {
+    if version == localVersion {
+      return PrivacyShieldFrameMasker(
+        runner: LocalPIIScorer(),
+        rules: PIIMaskRules(threshold: 0.5, bip39Words: [])
+      )
+    }
     let directory = directory(for: version)
     let manifest = try JSONDecoder().decode(
       PrivacyModelManifest.self,

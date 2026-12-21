@@ -76,63 +76,29 @@ final class PrivacyShield: ObservableObject {
     calloutDismissed = UserDefaults.standard.bool(forKey: Self.calloutDismissedKey)
   }
 
-  /// An active Dayflow Pro or Plus plan on the loaded account.
-  var isEntitled: Bool {
-    let entitlement = DayflowAuthManager.shared.entitlements
-    return entitlement.status == "active"
-      && (entitlement.plan == "pro" || entitlement.plan == "plus")
-  }
+  /// Local fork: Privacy Shield runs completely offline via LocalPIIScorer without a remote plan.
+  var isEntitled: Bool { true }
 
-  /// Whether to mask right now. Before a saved login's account has loaded, the plan last seen on this Mac counts,
-  /// so frames aren't stored unmasked at every launch or while the backend is unreachable.
-  private var effectivelyEntitled: Bool {
-    let auth = DayflowAuthManager.shared
-    if auth.user != nil {
-      return isEntitled
-    }
-    if auth.hasUnrestoredSession {
-      return UserDefaults.standard.bool(forKey: Self.lastKnownEntitledKey)
-    }
-    return false
-  }
+  /// Local fork always allows enabling Privacy Shield immediately without waiting for remote auth.
+  private var effectivelyEntitled: Bool { true }
 
   /// What the footer switch shows: on whenever the shield is on or getting ready, never just because it was asked for.
   var showsOn: Bool {
     isEnabled && status != .off
   }
 
-  /// Call once at launch. Turns the shield on or off as the account and its plan load and change.
+  /// Call once at launch. Starts the local Privacy Shield immediately when enabled.
   func start() {
     guard accountObserver == nil else { return }
     let auth = DayflowAuthManager.shared
     accountObserver = auth.$user.combineLatest(auth.$entitlements)
       .receive(on: DispatchQueue.main)
-      .sink { [weak self] user, _ in
+      .sink { [weak self] _, _ in
         MainActor.assumeIsolated {
-          guard let self else { return }
-          if user != nil {
-            UserDefaults.standard.set(self.isEntitled, forKey: Self.lastKnownEntitledKey)
-          }
-          if self.enableWhenEntitled && user != nil && !self.wasSignedIn {
-            AnalyticsService.shared.capture(
-              "privacy_shield_upgrade_signed_in",
-              ["seconds_since_upgrade_click": self.secondsSince(self.upgradeClickedAt) as Any])
-          }
-          self.wasSignedIn = user != nil
-          if self.enableWhenEntitled && self.isEntitled {
-            self.enableWhenEntitled = false
-            AnalyticsService.shared.capture(
-              "privacy_shield_upgrade_plan_arrived",
-              [
-                "plan": DayflowAuthManager.shared.entitlements.plan,
-                "seconds_since_upgrade_click": self.secondsSince(self.upgradeClickedAt) as Any,
-              ])
-            self.upgradeClickedAt = nil
-            self.setEnabled(true, source: "after_upgrade")
-          }
-          self.refresh()
+          self?.refresh()
         }
       }
+    refresh()
   }
 
   /// True between the upgrade modal's button and the plan arriving, so Settings can tell that a
@@ -296,23 +262,11 @@ final class PrivacyShield: ObservableObject {
     }
   }
 
-  /// The installed version after making sure it's the backend's current one. Offline, or before the account
-  /// has loaded, an installed model is used as is.
+  /// Uses an installed Core ML model if one exists on disk, otherwise the built-in local PII engine.
   private func installCurrentVersion(started: Date) async throws -> String {
-    let installed = PrivacyShieldModelStore.installedVersion()
-    do {
-      let download = try await DayflowAuthManager.shared.privacyModelDownload()
-      guard download.version != installed else { return download.version }
-      let version = try await PrivacyShieldModelStore.install(download)
-      prepareDownloaded = true
-      AnalyticsService.shared.capture(
-        "privacy_shield_model_downloaded",
-        ["version": download.version, "seconds": Int(Date().timeIntervalSince(started))])
-      return version
-    } catch {
-      if error is CancellationError || Task.isCancelled { throw CancellationError() }
-      guard let installed else { throw error }
+    if let installed = PrivacyShieldModelStore.installedVersion() {
       return installed
     }
+    return PrivacyShieldModelStore.localVersion
   }
 }

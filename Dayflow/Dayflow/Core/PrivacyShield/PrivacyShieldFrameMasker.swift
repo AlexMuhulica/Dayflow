@@ -11,10 +11,10 @@ import Vision
 /// boxes in pixels from the top-left, lines sorted top to bottom then left to right), because that is how the
 /// golden frames r38 was scored on were read.
 final class PrivacyShieldFrameMasker: @unchecked Sendable {
-  private let runner: PIIModelRunner
+  private let runner: any PIIScoring
   private let rules: PIIMaskRules
 
-  init(runner: PIIModelRunner, rules: PIIMaskRules) {
+  init(runner: any PIIScoring, rules: PIIMaskRules) {
     self.runner = runner
     self.rules = rules
   }
