@@ -86,7 +86,7 @@ struct FlowEnterView: View {
         Text(providerLimited ? "Flow is limited for now" : "Plan your day, then stay on it")
           .font(.custom("InstrumentSerif-Regular", size: 28))
         if providerLimited {
-          Text("For Claude, ChatGPT and Dayflow Pro users")
+          Text("For Claude, ChatGPT, Gemini and Dayflow Pro users")
             .font(.custom("Figtree", size: 16).weight(.semibold))
         }
       }
@@ -94,7 +94,7 @@ struct FlowEnterView: View {
 
       Text(
         providerLimited
-          ? "Flow watches your screen during a session to keep you on track, and that takes a level of intelligence Gemini and local models can't reach yet. Switch your provider to Claude, ChatGPT or Dayflow Pro in Settings to use Flow."
+          ? "Flow watches your screen during a session to keep you on track, and that takes a level of intelligence local models can't reach yet. Switch your provider to Claude, ChatGPT, Gemini or Dayflow Pro in Settings to use Flow."
           : "Pick what you want to get done and start a session. Flow watches your screen while it runs and nudges you back when you wander off."
       )
       .font(.custom("Figtree", size: 14))

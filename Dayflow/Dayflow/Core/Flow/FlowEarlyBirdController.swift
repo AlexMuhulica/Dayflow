@@ -61,7 +61,7 @@ final class FlowEarlyBirdController {
   }
 
   private func evaluate() {
-    guard isEnabled, DayflowAuthManager.shared.flowEnabled, AppState.shared.isRecording else {
+    guard isEnabled, FlowDistractionAgent.providerCanWatch, AppState.shared.isRecording else {
       hide()
       return
     }

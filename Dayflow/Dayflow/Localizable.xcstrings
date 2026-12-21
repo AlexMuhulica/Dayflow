@@ -34998,48 +34998,48 @@
         }
       }
     },
-    "Flow watches your screen during a session to keep you on track, and that takes a level of intelligence Gemini and local models can't reach yet. Switch your provider to Claude, ChatGPT or Dayflow Pro in Settings to use Flow." : {
+    "Flow watches your screen during a session to keep you on track, and that takes a level of intelligence local models can't reach yet. Switch your provider to Claude, ChatGPT, Gemini or Dayflow Pro in Settings to use Flow." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flow beobachtet während einer Sitzung deinen Bildschirm, damit du am Ball bleibst, und dafür braucht es ein Maß an Intelligenz, das Gemini und lokale Modelle noch nicht erreichen. Wechsle in den Einstellungen zu Claude, ChatGPT oder Dayflow Pro als Anbieter, um Flow zu nutzen."
+            "value" : "Flow beobachtet während einer Sitzung deinen Bildschirm, damit du am Ball bleibst, und dafür braucht es ein Maß an Intelligenz, das lokale Modelle noch nicht erreichen. Wechsle in den Einstellungen zu Claude, ChatGPT, Gemini oder Dayflow Pro als Anbieter, um Flow zu nutzen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flow surveille votre écran pendant une session pour vous aider à rester concentré, ce qui demande un niveau d’intelligence que Gemini et les modèles locaux n’atteignent pas encore. Choisissez Claude, ChatGPT ou Dayflow Pro comme fournisseur dans les Réglages pour utiliser Flow."
+            "value" : "Flow surveille votre écran pendant une session pour vous aider à rester concentré, ce qui demande un niveau d’intelligence que les modèles locaux n’atteignent pas encore. Choisissez Claude, ChatGPT, Gemini ou Dayflow Pro comme fournisseur dans les Réglages pour utiliser Flow."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flowはセッション中に画面を見守って集中を保つサポートをしますが、それにはGeminiやローカルモデルがまだ達していない高い知能が必要です。Flowを使うには、設定でプロバイダーをClaude、ChatGPT、またはDayflow Proに切り替えてください。"
+            "value" : "Flowはセッション中に画面を見守って集中を保つサポートをしますが、それにはローカルモデルがまだ達していない高い知能が必要です。Flowを使うには、設定でプロバイダーをClaude、ChatGPT、Gemini、またはDayflow Proに切り替えてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flow는 세션 중에 화면을 살펴 집중을 유지하도록 돕는데, 이를 위해서는 Gemini와 로컬 모델이 아직 도달하지 못한 수준의 지능이 필요합니다. Flow를 사용하려면 설정에서 제공업체를 Claude, ChatGPT 또는 Dayflow Pro로 변경하세요."
+            "value" : "Flow는 세션 중에 화면을 살펴 집중을 유지하도록 돕는데, 이를 위해서는 로컬 모델이 아직 도달하지 못한 수준의 지능이 필요합니다. Flow를 사용하려면 설정에서 제공업체를 Claude, ChatGPT, Gemini 또는 Dayflow Pro로 변경하세요."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flow следит за вашим экраном во время сеанса, чтобы вы не отвлекались, а для этого нужен уровень интеллекта, которого Gemini и локальные модели пока не достигли. Чтобы пользоваться Flow, выберите в настройках провайдера Claude, ChatGPT или Dayflow Pro."
+            "value" : "Flow следит за вашим экраном во время сеанса, чтобы вы не отвлекались, а для этого нужен уровень интеллекта, которого локальные модели пока не достигли. Чтобы пользоваться Flow, выберите в настройках провайдера Claude, ChatGPT, Gemini или Dayflow Pro."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flow 会在会话期间观察你的屏幕，帮助你保持专注，而这需要 Gemini 和本地模型目前还达不到的智能水平。要使用 Flow，请在设置中将提供商切换为 Claude、ChatGPT 或 Dayflow Pro。"
+            "value" : "Flow 会在会话期间观察你的屏幕，帮助你保持专注，而这需要本地模型目前还达不到的智能水平。要使用 Flow，请在设置中将提供商切换为 Claude、ChatGPT、Gemini 或 Dayflow Pro。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flow 會在工作階段期間觀察你的螢幕，幫助你保持專注，而這需要 Gemini 和本機模型目前還達不到的智慧程度。若要使用 Flow，請在設定中將供應商切換為 Claude、ChatGPT 或 Dayflow Pro。"
+            "value" : "Flow 會在工作階段期間觀察你的螢幕，幫助你保持專注，而這需要本機模型目前還達不到的智慧程度。若要使用 Flow，請在設定中將供應商切換為 Claude、ChatGPT、Gemini 或 Dayflow Pro。"
           }
         }
       }
@@ -35688,48 +35688,48 @@
         }
       }
     },
-    "For Claude, ChatGPT and Dayflow Pro users" : {
+    "For Claude, ChatGPT, Gemini and Dayflow Pro users" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für Nutzer von Claude, ChatGPT und Dayflow Pro"
+            "value" : "Für Nutzer von Claude, ChatGPT, Gemini und Dayflow Pro"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour les utilisateurs de Claude, ChatGPT et Dayflow Pro"
+            "value" : "Pour les utilisateurs de Claude, ChatGPT, Gemini et Dayflow Pro"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude、ChatGPT、Dayflow Proをご利用の方向け"
+            "value" : "Claude、ChatGPT、Gemini、Dayflow Proをご利用の方向け"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude, ChatGPT, Dayflow Pro 사용자용"
+            "value" : "Claude, ChatGPT, Gemini, Dayflow Pro 사용자용"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для пользователей Claude, ChatGPT и Dayflow Pro"
+            "value" : "Для пользователей Claude, ChatGPT, Gemini и Dayflow Pro"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适用于 Claude、ChatGPT 和 Dayflow Pro 用户"
+            "value" : "适用于 Claude、ChatGPT、Gemini 和 Dayflow Pro 用户"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "適用於 Claude、ChatGPT 和 Dayflow Pro 使用者"
+            "value" : "適用於 Claude、ChatGPT、Gemini 和 Dayflow Pro 使用者"
           }
         }
       }

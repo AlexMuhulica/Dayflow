@@ -14,7 +14,7 @@ import Foundation
 /// A stretch of a Flow session the agent couldn't watch because its checks failed.
 struct FlowWatchOutage: Equatable {
   let kind: TimelineFailureKind
-  /// The provider in user-facing words: "ChatGPT", "Claude", "Dayflow Pro".
+  /// The provider in user-facing words: "ChatGPT", "Claude", "Gemini", "Dayflow Pro".
   let providerName: String
   /// When the first of the failed checks ran.
   let startedAt: Date

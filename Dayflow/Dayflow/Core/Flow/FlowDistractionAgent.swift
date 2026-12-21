@@ -14,9 +14,10 @@
 //  Dayflow itself (see `Engine`): their own `codex` CLI (streaming for the
 //  first turn to capture the thread id, then `codex exec resume <id> --image
 //  <shot>` per tick), their own `claude` CLI (a resumable session that Reads
-//  each screenshot), or Dayflow Pro (a stateless backend call per tick that
-//  carries the briefing and the recent turns). Other providers aren't
-//  supported yet and the agent says so instead of starting.
+//  each screenshot), Gemini (a stateless Gemini API call per tick carrying
+//  the briefing and recent turns), or Dayflow Pro (a stateless backend call
+//  per tick that carries the briefing and the recent turns). Other providers
+//  aren't supported yet and the agent says so instead of starting.
 //
 
 import AppKit
@@ -66,25 +67,35 @@ final class FlowDistractionAgent: ObservableObject {
   private enum Engine: Equatable {
     case codex
     case claude
+    case antigravity
+    case gemini
     case dayflow
 
     static func current() -> Engine? {
       switch (try? LLMProviderRoutingStore.load())?.primary {
       case .chatGPT: return .codex
       case .claude: return .claude
+      case .gemini:
+        return GeminiTransportPreferences.usesAntigravityCLI() ? .antigravity : .gemini
       case .dayflow: return .dayflow
       default: return nil
       }
     }
 
-    /// Codex and Claude keep the session timeline as a file they edit in
-    /// place; Dayflow Pro has no file system, so it answers inline.
-    var editsTimelineFile: Bool { self != .dayflow }
+    /// Dayflow Pro and direct Gemini API run stateless HTTP checks per tick rather than
+    /// keeping a local CLI session with a filesystem.
+    var isStateless: Bool { self == .dayflow || self == .gemini }
+
+    /// Codex, Claude and Antigravity CLI keep the session timeline as a file they edit in
+    /// place; stateless engines have no file system, so they answer inline.
+    var editsTimelineFile: Bool { !isStateless }
 
     var label: String {
       switch self {
       case .codex: return "Codex"
       case .claude: return "Claude"
+      case .antigravity: return "Antigravity"
+      case .gemini: return "Gemini"
       case .dayflow: return "Dayflow Pro"
       }
     }
@@ -216,6 +227,20 @@ final class FlowDistractionAgent: ObservableObject {
     #endif
     return Engine.current() != nil
   }
+
+  /// Human-readable label for whichever engine/model will watch the next session.
+  static var activeModelSummary: String {
+    guard let engine = Engine.current() else { return "Nicht unterstützt" }
+    switch engine {
+    case .codex: return "ChatGPT (\(FlowAgentSettings.shared.model))"
+    case .claude: return "Claude (\(claudeModel))"
+    case .antigravity:
+      let selected = GeminiTransportPreferences.loadModel()
+      return "\(selected.displayName) · Antigravity"
+    case .gemini: return GeminiModelPreference.load().primary.displayName
+    case .dayflow: return "Dayflow Pro"
+    }
+  }
   /// Debug panel: make the next tick ask for a timeline update.
   private var forceTimelineUpdate = false
 
@@ -304,8 +329,9 @@ final class FlowDistractionAgent: ObservableObject {
     guard let engine = Engine.current() else {
       print("[FlowAgent] Not starting: the primary provider can't run the Flow agent")
       appendTranscript(
-        "Flow's screen watching needs ChatGPT (Codex), Claude or Dayflow Pro as your provider.")
-      statusLine = "Needs Codex, Claude or Dayflow Pro"
+        "Flow's screen watching needs ChatGPT (Codex), Claude, Gemini or Dayflow Pro as your provider."
+      )
+      statusLine = "Needs Codex, Claude, Gemini or Dayflow Pro"
       AnalyticsService.shared.capture("flow_agent_unsupported_provider")
       return
     }
@@ -326,13 +352,20 @@ final class FlowDistractionAgent: ObservableObject {
     let modelName = modelLabel
     statusLine = rebrief ? "Re-briefing \(modelName)…" : "Briefing \(modelName)…"
 
-    // Dayflow Pro keeps nothing on the server, so there's no briefing turn:
-    // the briefing rides along with every tick instead.
-    if engine == .dayflow {
-      guard Self.dayflowCredentials() != nil else {
+    // Stateless engines (Dayflow Pro and Gemini) keep nothing on the server,
+    // so there's no briefing turn: the briefing rides along with every tick.
+    if engine.isStateless {
+      if engine == .dayflow, Self.dayflowCredentials() == nil {
         appendTranscript("Couldn't start the agent: not signed in to Dayflow Pro.")
         statusLine = "Sign in to Dayflow Pro"
         AnalyticsService.shared.capture("flow_agent_start_failed", ["engine": "dayflow"])
+        cleanupWorkDirectory()
+        return
+      }
+      if engine == .gemini, Self.geminiProvider() == nil {
+        appendTranscript("Couldn't start the agent: no Gemini API key saved.")
+        statusLine = "Add Gemini API key"
+        AnalyticsService.shared.capture("flow_agent_start_failed", ["engine": "gemini"])
         cleanupWorkDirectory()
         return
       }
@@ -349,6 +382,34 @@ final class FlowDistractionAgent: ObservableObject {
       var sessionId: String?
       var replyText = ""
       var errorText: String?
+      if engine == .antigravity {
+        let agyModel = GeminiTransportPreferences.loadModel().flowModelID
+        do {
+          let result = try await AntigravityCLIProvider.shared.runTurn(
+            prompt: prompt,
+            model: agyModel,
+            workingDirectory: directory,
+            additionalDirectories: [directory.path],
+            timeoutSeconds: 90,
+            cleanupAfterRun: false,
+            usageSource: .flow
+          )
+          if result.exitCode == 0, let cid = result.conversationId {
+            sessionId = cid
+            replyText = result.response
+          } else {
+            errorText =
+              result.stderr.isEmpty ? "Antigravity CLI exited \(result.exitCode)" : result.stderr
+          }
+        } catch {
+          errorText = error.localizedDescription
+        }
+        await MainActor.run {
+          FlowDistractionAgent.shared.finishStart(
+            generation: gen, sessionId: sessionId, reply: replyText, error: errorText)
+        }
+        return
+      }
       if engine == .claude {
         // The id is ours, so the first turn doesn't need to stream to learn it.
         let id = UUID().uuidString.lowercased()
@@ -704,6 +765,39 @@ final class FlowDistractionAgent: ObservableObject {
           } else {
             errorText = result.failureMessage(toolName: "Claude CLI")
           }
+        case .antigravity:
+          let agyModel = GeminiTransportPreferences.loadModel().flowModelID
+          let agyPrompt =
+            "Read the local screenshot file \(shotURL.path) first, then answer.\n" + prompt
+          let result = try await AntigravityCLIProvider.shared.runTurn(
+            prompt: agyPrompt,
+            model: agyModel,
+            workingDirectory: directory,
+            additionalDirectories: [directory.path],
+            conversationId: sessionId,
+            timeoutSeconds: max(timeout, 90),
+            cleanupAfterRun: false,
+            usageSource: .flow
+          )
+          if result.exitCode == 0 {
+            replyText = result.response
+          } else {
+            errorText =
+              result.stderr.isEmpty ? "Antigravity CLI exited \(result.exitCode)" : result.stderr
+          }
+        case .gemini:
+          guard let provider = Self.geminiProvider() else {
+            throw NSError(
+              domain: "FlowAgent", code: -4,
+              userInfo: [NSLocalizedDescriptionKey: "No Gemini API key saved"])
+          }
+          let image = try Data(contentsOf: shotURL).base64EncodedString()
+          replyText = try await provider.flowCheck(
+            briefing: briefing,
+            history: history.map { ($0.role, $0.content) },
+            message: prompt,
+            imageBase64: image,
+            timeout: timeout)
         case .dayflow:
           let image = try Data(contentsOf: shotURL).base64EncodedString()
           replyText = try await Self.backendCheck(
@@ -800,7 +894,7 @@ final class FlowDistractionAgent: ObservableObject {
     }
     stats.checkSeconds += seconds
     appendTranscript(reply)
-    if engine == .dayflow {
+    if engine.isStateless {
       backendHistory.append(BackendTurn(role: "user", content: prompt))
       backendHistory.append(BackendTurn(role: "assistant", content: reply))
       let limit = Self.dayflowHistoryTurns * 2
@@ -1005,6 +1099,8 @@ final class FlowDistractionAgent: ObservableObject {
     switch engine {
     case .codex: return "ChatGPT"
     case .claude: return "Claude"
+    case .antigravity: return "Gemini (Antigravity)"
+    case .gemini: return "Gemini"
     case .dayflow: return "Dayflow Pro"
     }
   }
@@ -1315,6 +1411,8 @@ final class FlowDistractionAgent: ObservableObject {
     switch engine {
     case .codex: return "\(settings.model), \(settings.reasoningEffort)"
     case .claude: return "Claude \(Self.claudeModel)"
+    case .antigravity: return "\(GeminiTransportPreferences.loadModel().shortLabel) (agy)"
+    case .gemini: return GeminiModelPreference.load().primary.displayName
     case .dayflow: return "Dayflow Pro"
     }
   }
@@ -1323,6 +1421,8 @@ final class FlowDistractionAgent: ObservableObject {
     switch engine {
     case .codex: return "codex"
     case .claude: return "claude"
+    case .antigravity: return "antigravity"
+    case .gemini: return "gemini"
     case .dayflow: return "dayflow"
     }
   }
@@ -1332,6 +1432,17 @@ final class FlowDistractionAgent: ObservableObject {
   private static func conversationWasLost(_ error: String) -> Bool {
     error.contains("no rollout found") || error.contains("thread/resume")
       || error.contains("No conversation found")
+  }
+
+  // MARK: - Gemini
+
+  private nonisolated static func geminiProvider() -> GeminiDirectProvider? {
+    guard
+      let apiKey = KeychainManager.shared.retrieve(for: "gemini")?
+        .trimmingCharacters(in: .whitespacesAndNewlines),
+      !apiKey.isEmpty
+    else { return nil }
+    return GeminiDirectProvider(apiKey: apiKey, preference: GeminiModelPreference.load())
   }
 
   // MARK: - Dayflow Pro
@@ -1476,10 +1587,18 @@ final class FlowDistractionAgent: ObservableObject {
     configuration.showsCursor = true
 
     ScreenCaptureMonitor.shared.recordRequest(.screenshot, source: .flow)
-    let image = try await SCScreenshotManager.captureImage(
+    let rawImage = try await SCScreenshotManager.captureImage(
       contentFilter: SCContentFilter(display: display, excludingWindows: []),
       configuration: configuration
     )
+    let image: CGImage
+    if let masker = PrivacyShieldMaskerBox.shared.current(),
+      let masked = try? masker.mask(rawImage)
+    {
+      image = masked
+    } else {
+      image = rawImage
+    }
 
     let bitmap = NSBitmapImageRep(cgImage: image)
     guard
@@ -1503,7 +1622,9 @@ final class FlowDistractionAgent: ObservableObject {
       Task.detached(priority: .utility) { CodexSessionCleanup(threadID: sessionId).cleanup() }
     case .claude:
       Task.detached(priority: .utility) { ClaudeSessionCleanup(sessionID: sessionId).cleanup() }
-    case .dayflow:
+    case .antigravity:
+      AntigravityCLIProvider.cleanupConversation(id: sessionId)
+    case .gemini, .dayflow:
       break
     }
   }

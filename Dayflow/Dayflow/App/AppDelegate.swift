@@ -196,6 +196,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     DailyRecapScheduler.shared.start()
 
     // Flow desktop overlay (creature toasts/nudges) tracks the session mirror
+    LocalFlowSessionStore.shared.start()
     FlowOverlayController.shared.start()
     FlowEarlyBirdController.shared.start()
     DailyBriefMenuBarNotice.shared.start()
