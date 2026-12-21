@@ -345,7 +345,9 @@ enum DailyBriefGenerator {
         schema: schema(for: part),
         transcriptURL: transcriptURL,
         tooLongMessage:
-          "Gemini took too long on your brief, so Dayflow stopped it. Try again."
+          "Gemini took too long on your brief, so Dayflow stopped it. Try again.",
+        workingDirectory: runDirectory,
+        additionalDirectories: [candidatesDirectory.path]
       )
     }
 

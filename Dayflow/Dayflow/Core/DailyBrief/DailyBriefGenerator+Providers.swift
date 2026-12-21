@@ -99,6 +99,9 @@ extension DailyBriefGenerator {
   }
 
   static func geminiReadinessProblem() -> String? {
+    if GeminiTransportPreferences.usesAntigravityCLI() {
+      return nil
+    }
     let key = KeychainManager.shared.retrieve(for: "gemini")?
       .trimmingCharacters(in: .whitespacesAndNewlines)
     guard let key, !key.isEmpty else {
@@ -140,6 +143,30 @@ extension DailyBriefGenerator {
       return adapted
 
     case .gemini:
+      if GeminiTransportPreferences.usesAntigravityCLI() {
+        var adapted =
+          prompt
+          .replacingOccurrences(
+            of:
+              "For the web you have **WebSearch** and **WebFetch**. Open every link you plan to include with WebFetch",
+            with:
+              "Use web search to find and verify links before citing them"
+          )
+          .replacingOccurrences(of: "with WebFetch", with: "via web search")
+          .replacingOccurrences(
+            of: "what WebFetch confirmed", with: "what you verified from search results"
+          )
+          .replacingOccurrences(of: "WebSearch calls", with: "web searches")
+          .replacingOccurrences(
+            of: "WebFetch the top 3–5 candidate URLs",
+            with: "verify the top 3–5 candidate URLs with web search so none are broken"
+          )
+        adapted +=
+          "\n\nIMPORTANT URL RULE: Always output real, direct canonical publisher URLs "
+          + "(e.g. https://emilkowal.ski/ui/great-animations), NEVER a google.com or vertexaisearch redirect URL. "
+          + "Do not run shell commands. Return ONLY valid JSON matching the schema."
+        return adapted
+      }
       var adapted =
         prompt
         .replacingOccurrences(
@@ -451,8 +478,23 @@ extension DailyBriefGenerator {
     tooLongMessage: String,
     tools: [[String: Any]] = [["google_search": [:]], ["url_context": [:]]],
     model: String = DailyBriefGenerator.geminiExtrasModel,
-    thinkingLevel: String = DailyBriefGenerator.geminiExtrasThinkingLevel
+    thinkingLevel: String = DailyBriefGenerator.geminiExtrasThinkingLevel,
+    workingDirectory: URL? = nil,
+    additionalDirectories: [String] = []
   ) throws -> StructuredClaudeResult {
+    if GeminiTransportPreferences.usesAntigravityCLI() {
+      return try runStructuredAntigravity(
+        prompt: prompt,
+        schema: schema,
+        timeoutSeconds: max(timeoutSeconds, 300),
+        transcriptURL: transcriptURL,
+        tooLongMessage: tooLongMessage,
+        useFastModel: tools.isEmpty,
+        workingDirectory: workingDirectory,
+        additionalDirectories: additionalDirectories
+      )
+    }
+
     guard
       let rawKey = KeychainManager.shared.retrieve(for: "gemini")?
         .components(separatedBy: .whitespacesAndNewlines).joined(),
@@ -575,6 +617,108 @@ extension DailyBriefGenerator {
     }
 
     throw lastError ?? GenerationError(message: "Gemini couldn't finish the brief. Try again.")
+  }
+
+  // MARK: - Running Gemini via Antigravity CLI
+
+  private static func runStructuredAntigravity(
+    prompt: String,
+    schema: [String: Any],
+    timeoutSeconds: TimeInterval,
+    transcriptURL: URL?,
+    tooLongMessage: String,
+    useFastModel: Bool,
+    workingDirectory: URL?,
+    additionalDirectories: [String]
+  ) throws -> StructuredClaudeResult {
+    let selected = GeminiTransportPreferences.loadModel()
+    let activeModel = useFastModel ? selected.flowModelID : selected.rawValue
+
+    let tempDir = FileManager.default.temporaryDirectory
+      .resolvingSymlinksInPath()
+      .appendingPathComponent("dayflow-brief-agy-\(UUID().uuidString)", isDirectory: true)
+    try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: tempDir) }
+
+    let schemaURL = tempDir.appendingPathComponent("schema.json")
+    guard let schemaData = try? JSONSerialization.data(withJSONObject: schema, options: [.sortedKeys])
+    else {
+      throw GenerationError(message: "Dayflow couldn't encode the Daily Brief JSON schema.")
+    }
+    try? schemaData.write(to: schemaURL, options: .atomic)
+
+    let startedAt = Date()
+    let result: AntigravityRunResult
+    do {
+      result = try AntigravityCLIProvider.shared.runTurnBlocking(
+        prompt: prompt,
+        model: activeModel,
+        workingDirectory: workingDirectory ?? tempDir,
+        additionalDirectories: additionalDirectories,
+        jsonSchemaPath: schemaURL.path,
+        timeoutSeconds: timeoutSeconds,
+        cleanupAfterRun: true,
+        usageSource: .dailyBrief
+      )
+    } catch {
+      let msg = error.localizedDescription
+      if msg.lowercased().contains("timed out") {
+        throw GenerationError(message: tooLongMessage)
+      }
+      throw GenerationError(message: "Antigravity CLI couldn't finish the brief: \(msg)")
+    }
+
+    if let transcriptURL {
+      let text = """
+        # Antigravity CLI (\(activeModel))
+
+        \(result.response)
+
+        ---
+
+        # stderr
+
+        \(result.stderr)
+        """
+      try? FileManager.default.createDirectory(
+        at: transcriptURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try? text.write(to: transcriptURL, atomically: true, encoding: .utf8)
+    }
+
+    guard result.exitCode == 0 else {
+      let detail = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
+      print("[DailyBrief] Antigravity CLI run failed. exit=\(result.exitCode) detail=\(detail.prefix(400))")
+      throw GenerationError(
+        message: detail.isEmpty
+          ? "Antigravity CLI couldn't finish the brief. Try again."
+          : "Antigravity CLI error: \(String(detail.prefix(240)))"
+      )
+    }
+
+    let answerData: Data
+    if let structured = result.structuredOutputData {
+      answerData = structured
+    } else if let parsed = jsonObjectData(in: result.response, runner: ChatCLIProcessRunner()) {
+      answerData = parsed
+    } else {
+      print("[DailyBrief] Antigravity answer wasn't valid JSON: \(result.response.prefix(500))")
+      throw GenerationError(
+        message: "Gemini's answer came back in an unexpected shape. Try again.")
+    }
+
+    var stats = DailyBriefRunStats()
+    stats.provider = Provider.gemini.rawValue
+    stats.model = activeModel
+    stats.apiSeconds = result.durationSeconds ?? Date().timeIntervalSince(startedAt)
+    stats.numTurns = 1
+    if let usage = result.usage {
+      let totalIn = usage.input_tokens ?? 0
+      let cached = usage.cache_read_tokens ?? 0
+      stats.inputTokens = max(0, totalIn - cached)
+      stats.cacheReadTokens = cached > 0 ? cached : nil
+      stats.outputTokens = (usage.output_tokens ?? 0) + (usage.thinking_tokens ?? 0)
+    }
+    return StructuredClaudeResult(json: answerData, stats: stats)
   }
 
   /// Concatenates non-thought text parts from Gemini's first candidate.
