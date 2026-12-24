@@ -50,6 +50,13 @@ enum DailyBriefGenerator {
       }
     }
 
+    /// Only Claude's docket run has connectors and transcripts to search. The others get a
+    /// prompt that works from the timeline alone.
+    func defaultTemplate(for provider: Provider) -> String {
+      self == .docket && provider != .claude
+        ? DailyBriefPrompt.timelineDocketTemplate : defaultTemplate
+    }
+
     /// Every placeholder the app fills in for this part, for the prompt editor to list.
     var placeholderNames: [String] {
       switch self {
@@ -90,7 +97,7 @@ enum DailyBriefGenerator {
     let promptOverrides: [Part: String]
     let feedbackEvents: [DailyBriefFeedbackEvent]
     let recentBriefs: [DailyBrief]
-    /// Which provider generates the brief (Claude runs Docket + Extras; Codex/Gemini run Extras).
+    /// Which provider generates the brief (all of them run Docket + Extras).
     var provider: Provider = .claude
   }
 
@@ -195,7 +202,7 @@ enum DailyBriefGenerator {
     // The Spring run gets every card's full summary and detail lines; the other run keeps the short lines.
     let detailedCardLines = cardLines(cards, includesDetail: true)
 
-    // Run all parts for this provider in parallel (Claude runs Docket + Extras; Codex/Gemini run Extras).
+    // Run all parts for this provider in parallel (all of them run Docket + Extras).
     let parts = input.provider.parts
     var outcomes: [Part: Result<PartRun, Error>] = [:]
     let outcomesLock = NSLock()
@@ -204,8 +211,10 @@ enum DailyBriefGenerator {
       var partValues = values
       if part == .docket {
         partValues["YESTERDAY_CARDS"] = detailedCardLines
-        // Read here, on the docket's own thread, so the scan overlaps the other run.
-        partValues["RECENT_AGENT_THREADS"] = DailyBriefThreadIndex.promptBlock()
+        // Read here, on the docket's own thread, so the scan overlaps the other run. Claude and
+        // Codex chats only go to the run that can open them, not to another provider.
+        partValues["RECENT_AGENT_THREADS"] =
+          input.provider == .claude ? DailyBriefThreadIndex.promptBlock() : "Not available."
       }
       let outcome = Result {
         try runPart(
@@ -291,7 +300,7 @@ enum DailyBriefGenerator {
     let override =
       input.promptOverrides[part]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let usesPromptOverride = !override.isEmpty
-    var template = usesPromptOverride ? override : part.defaultTemplate
+    var template = usesPromptOverride ? override : part.defaultTemplate(for: input.provider)
     // A custom prompt without the slot still gets the user's extra instructions, at the end.
     if !template.contains("{{OVERRIDE_INSTRUCTIONS}}") {
       template += "\n\n{{OVERRIDE_INSTRUCTIONS}}"
