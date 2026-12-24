@@ -6,25 +6,47 @@ struct OneStepTimelineFrames {
   struct Frame {
     let capturedAt: Int
     let url: URL
+    /// The last sampled moment that still showed this exact screen. Those later screenshots
+    /// are left out.
+    var unchangedThrough: Int?
+
+    /// "9:03 AM", or "9:03 AM, unchanged through 9:07 AM".
+    func label(_ formatter: DateFormatter) -> String {
+      func clock(_ timestamp: Int) -> String {
+        formatter.string(from: Date(timeIntervalSince1970: TimeInterval(timestamp)))
+      }
+      guard let unchangedThrough else { return clock(capturedAt) }
+      return clock(capturedAt) + ", unchanged through " + clock(unchangedThrough)
+    }
   }
 
   let directory: URL
   let frames: [Frame]
+  /// When every sampled screenshot was taken, including the left-out ones.
+  let sampledAt: [Int]
 
-  /// The new window: the first frame's minute to one minute after the last frame's minute.
-  var windowStart: Int { frames[0].capturedAt - frames[0].capturedAt % 60 }
+  /// The new window: the first sample's minute to one minute after the last sample's minute.
+  var windowStart: Int { sampledAt[0] - sampledAt[0] % 60 }
   var windowEnd: Int {
-    let last = frames[frames.count - 1].capturedAt
+    let last = sampledAt[sampledAt.count - 1]
     return last - last % 60 + 60
   }
 
-  /// True when the frames are about a minute apart and no two share a minute label.
+  /// Explains the "unchanged through" labels. Empty when no screenshot was left out.
+  var unchangedNote: String {
+    guard frames.contains(where: { $0.unchangedThrough != nil }) else { return "" }
+    return "A label like \"9:03 AM, unchanged through 9:07 AM\" means the screen looked exactly the "
+      + "same in all of those minutes, so only the first screenshot is included. Those minutes "
+      + "still belong on the timeline.\n"
+  }
+
+  /// True when the samples are about a minute apart and no two share a minute label.
   var isOneFramePerMinute: Bool {
-    guard frames.count > 1 else { return true }
-    let gaps = zip(frames, frames.dropFirst()).map { $1.capturedAt - $0.capturedAt }.sorted()
+    guard sampledAt.count > 1 else { return true }
+    let gaps = zip(sampledAt, sampledAt.dropFirst()).map { $1 - $0 }.sorted()
     let medianGap = gaps[gaps.count / 2]
-    let minutes = Set(frames.map { $0.capturedAt / 60 })
-    return (45...90).contains(medianGap) && minutes.count == frames.count
+    let minutes = Set(sampledAt.map { $0 / 60 })
+    return (45...90).contains(medianGap) && minutes.count == sampledAt.count
   }
 
   func cleanup() {
@@ -32,11 +54,14 @@ struct OneStepTimelineFrames {
   }
 
   static func write(
-    _ screenshots: [Screenshot], maxHeight: Int, directoryPrefix: String
+    _ screenshots: [Screenshot], maxHeight: Int, directoryPrefix: String,
+    maxFrames: Int = ClaudeTranscriptionInputBuilder.maximumFrameCount
   ) async throws -> OneStepTimelineFrames {
     try await Task.detached(priority: .utility) {
       let sorted = screenshots.sorted { $0.capturedAt < $1.capturedAt }
-      let selected = ClaudeTranscriptionInputBuilder.evenlySpacedIndices(itemCount: sorted.count)
+      let selected = ClaudeTranscriptionInputBuilder.evenlySpacedIndices(
+        itemCount: sorted.count, maximumCount: maxFrames
+      )
         .map { sorted[$0] }
       let directory = FileManager.default.temporaryDirectory
         .appendingPathComponent("\(directoryPrefix)-\(UUID().uuidString)", isDirectory: true)
@@ -44,11 +69,18 @@ struct OneStepTimelineFrames {
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
       var frames: [OneStepTimelineFrames.Frame] = []
+      var sampledAt: [Int] = []
+      var detector = ScreenChangeDetector()
       for (index, screenshot) in selected.enumerated() {
         let url = directory.appendingPathComponent(String(format: "frame_%02d.jpg", index + 1))
         do {
-          try screenshot.writeJPEG(to: url, maxHeight: maxHeight, quality: 0.85)
-          frames.append(.init(capturedAt: screenshot.capturedAt, url: url))
+          if let image = screenshot.loadCGImage(), detector.isUnchanged(image), !frames.isEmpty {
+            frames[frames.count - 1].unchangedThrough = screenshot.capturedAt
+          } else {
+            try screenshot.writeJPEG(to: url, maxHeight: maxHeight, quality: 0.85)
+            frames.append(.init(capturedAt: screenshot.capturedAt, url: url))
+          }
+          sampledAt.append(screenshot.capturedAt)
         } catch {
           print(
             "[OneStepTimeline] Skipping unreadable timeline frame: \(error.localizedDescription)")
@@ -63,7 +95,7 @@ struct OneStepTimelineFrames {
             NSLocalizedDescriptionKey: "No screenshots could be loaded for timeline generation."
           ])
       }
-      return OneStepTimelineFrames(directory: directory, frames: frames)
+      return OneStepTimelineFrames(directory: directory, frames: frames, sampledAt: sampledAt)
     }.value
   }
 }

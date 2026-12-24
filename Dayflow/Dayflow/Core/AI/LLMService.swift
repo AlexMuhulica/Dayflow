@@ -877,7 +877,9 @@ final class LLMService: LLMServicing {
   }
 
   var batchingConfig: BatchingConfig {
-    .standard
+    let primary = (try? LLMProviderRoutingStore.load())?.primary
+    return primary == .gemini && GeminiTransportPreferences.usesAntigravityCLI()
+      ? .quotaSaving : .standard
   }
 
   /// The stretch of timeline a batch's new cards replace. Providers that were shown only the

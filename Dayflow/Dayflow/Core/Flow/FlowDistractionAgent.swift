@@ -738,7 +738,7 @@ final class FlowDistractionAgent: ObservableObject {
             errorText = result.failureMessage(toolName: "Claude CLI")
           }
         case .antigravity:
-          let agyModel = GeminiTransportPreferences.loadModel().flowModelID
+          let agyModel = GeminiTransportPreferences.loadModel().lightModelID
           let earlier = history.map { "\($0.role == "user" ? "Dayflow" : "You"): \($0.content)" }
           let agyPrompt = [
             briefing,

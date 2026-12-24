@@ -58,8 +58,9 @@ enum AntigravityModel: String, Codable, CaseIterable {
     }
   }
 
-  /// Fast sibling model used for ~60s Flow distraction checks so turns stay responsive.
-  var flowModelID: String {
+  /// The same model with little thinking, for the frequent calls: Flow checks and timeline
+  /// batches. In side-by-side runs the timeline cards were as detailed as with medium.
+  var lightModelID: String {
     switch self {
     case .heliumHigh, .heliumMedium, .heliumLow:
       return AntigravityModel.heliumLow.rawValue
@@ -477,6 +478,13 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
 
   // MARK: - One-Step Timeline Generation
 
+  /// One frame per minute for longer batches, never fewer than a standard batch gets.
+  static func timelineFrameCount(for screenshots: [Screenshot]) -> Int {
+    let times = screenshots.map(\.capturedAt)
+    let minutes = ((times.max() ?? 0) - (times.min() ?? 0)) / 60
+    return min(30, max(ClaudeTranscriptionInputBuilder.maximumFrameCount, minutes))
+  }
+
   /// Generates timeline cards directly from a batch of screenshots using `agy -p`.
   func generateTimeline(
     screenshots: [Screenshot],
@@ -494,11 +502,12 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
     }
 
     let callStart = Date()
-    let model = GeminiTransportPreferences.loadModel().rawValue
+    let model = GeminiTransportPreferences.loadModel().lightModelID
     let frames = try await OneStepTimelineFrames.write(
       screenshots,
       maxHeight: Self.timelineFrameMaxHeight,
-      directoryPrefix: "Dayflow-agy-timeline"
+      directoryPrefix: "Dayflow-agy-timeline",
+      maxFrames: Self.timelineFrameCount(for: screenshots)
     )
     defer { frames.cleanup() }
 
@@ -711,9 +720,7 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
     labelFormatter.locale = Locale(identifier: "en_US_POSIX")
     labelFormatter.timeZone = TimeZone.current
     let frameLines: String = frames.frames.enumerated().map { index, frame -> String in
-      let label = labelFormatter.string(
-        from: Date(timeIntervalSince1970: TimeInterval(frame.capturedAt)))
-      return "Image " + String(index + 1) + " (" + label + "): " + frame.url.path
+      "Image " + String(index + 1) + " (" + frame.label(labelFormatter) + "): " + frame.url.path
     }.joined(separator: "\n")
 
     var text =
@@ -729,7 +736,7 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
       + formatTimestampForPrompt(frames.windowStart) + " to "
       + formatTimestampForPrompt(frames.windowEnd)
       + ") using your file-reading tool. Do not run shell commands or inspect any other files:\n"
-    text += frameLines + "\n\n"
+    text += frameLines + "\n" + frames.unchangedNote + "\n"
     text += CodexTimelinePrompt.outputBlock
     if let accessibilityLog {
       text += ClaudeTimelinePrompt.accessibilityLogSection(accessibilityLog)

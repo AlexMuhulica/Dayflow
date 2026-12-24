@@ -62,9 +62,9 @@ final class AntigravityCLIProviderTests: XCTestCase {
   }
 
   func testFlowModelMapsHeliumVariantsToFastLowModel() {
-    XCTAssertEqual(AntigravityModel.heliumHigh.flowModelID, "gemini-helium-low")
-    XCTAssertEqual(AntigravityModel.heliumMedium.flowModelID, "gemini-helium-low")
-    XCTAssertEqual(AntigravityModel.heliumLow.flowModelID, "gemini-helium-low")
+    XCTAssertEqual(AntigravityModel.heliumHigh.lightModelID, "gemini-helium-low")
+    XCTAssertEqual(AntigravityModel.heliumMedium.lightModelID, "gemini-helium-low")
+    XCTAssertEqual(AntigravityModel.heliumLow.lightModelID, "gemini-helium-low")
   }
 
   func testParseEnvelopeDecodesTokenUsage() {
@@ -195,6 +195,19 @@ final class AntigravityCLIProviderTests: XCTestCase {
     XCTAssertTrue(GeminiTransportPreferences.usesAntigravityCLI(defaults: defaults))
     GeminiTransportPreferences.saveMode(.apiKey, defaults: defaults)
     XCTAssertFalse(GeminiTransportPreferences.usesAntigravityCLI(defaults: defaults))
+  }
+
+  func testLongerBatchesGetOneFramePerMinute() {
+    func batch(minutes: Int) -> [Screenshot] {
+      (0...(minutes * 3)).map {
+        Screenshot(
+          id: Int64($0), capturedAt: 1_800_000_000 + $0 * 20, filePath: "", fileSize: nil,
+          idleSecondsAtCapture: nil, isDeleted: false)
+      }
+    }
+    XCTAssertEqual(AntigravityCLIProvider.timelineFrameCount(for: batch(minutes: 6)), 15)
+    XCTAssertEqual(AntigravityCLIProvider.timelineFrameCount(for: batch(minutes: 30)), 30)
+    XCTAssertEqual(AntigravityCLIProvider.timelineFrameCount(for: batch(minutes: 90)), 30)
   }
 
   func testAntigravityRunsCannotActOnTheMac() {
