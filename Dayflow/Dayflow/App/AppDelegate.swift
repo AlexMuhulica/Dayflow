@@ -196,6 +196,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     DailyRecapScheduler.shared.start()
 
     // Flow desktop overlay (creature toasts/nudges) tracks the session mirror
+    LocalFlowSessionStore.shared.onLinkedSessionFinished = { taskID, seconds, completed in
+      SmartTaskStore.shared.recordFocus(taskId: taskID, seconds: seconds, completed: completed)
+    }
     LocalFlowSessionStore.shared.start()
     FlowOverlayController.shared.start()
     FlowEarlyBirdController.shared.start()

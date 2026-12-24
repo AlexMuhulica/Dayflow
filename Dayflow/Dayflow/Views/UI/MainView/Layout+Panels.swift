@@ -69,6 +69,8 @@ extension MainView {
           .padding(15)
       case .chat:
         ChatPanelView()
+      case .tasks:
+        TasksView()
       case .flow:
         Color.clear
       case .agents:

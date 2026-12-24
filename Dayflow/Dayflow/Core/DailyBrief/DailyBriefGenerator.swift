@@ -317,8 +317,14 @@ enum DailyBriefGenerator {
         from: input.recentBriefs, today: input.day)
     }
     let basePrompt = DailyBriefPrompt.build(template: template, values: partValues)
-    let prompt =
+    var prompt =
       part == .extras ? adaptedExtrasPrompt(basePrompt, for: input.provider) : basePrompt
+    // These tasks also land in the Tasks tab, so they follow the app's output language.
+    if part == .docket, input.provider != .claude,
+      let language = LLMOutputLanguagePreferences.languageInstruction(forJSON: true)
+    {
+      prompt += "\n\n" + language
+    }
     let transcriptURL = DailyBriefStore.transcriptURL(for: input.day, part: part)
 
     let run: StructuredClaudeResult
@@ -447,6 +453,14 @@ enum DailyBriefGenerator {
   }
 
   // MARK: - Cards
+
+  /// A day's activity as prompt text, one card per line with its details. Empty without any.
+  static func activityLines(forDay day: String) -> String {
+    let cards = nonIdleCards(
+      StorageManager.shared.fetchTimelineCards(forDay: day),
+      categories: CategoryPersistence.loadPersistedCategories())
+    return cardLines(cards, includesDetail: true)
+  }
 
   private static func nonIdleCards(_ cards: [TimelineCard], categories: [TimelineCategory])
     -> [TimelineCard]
@@ -1044,6 +1058,8 @@ enum DailyBriefGenerator {
         "attach": arraySchema(stringSchema),
         "thread": stringSchema,
         "newThreadApp": ["type": "string", "enum": ["claude", "codex"]],
+        "estimateMinutes": ["type": "integer"],
+        "area": ["type": "string", "enum": SmartTaskArea.allCases.map(\.rawValue)],
         "why": stringSchema,
       ], required: ["title", "prompt", "agent", "why"])
     let completedItem = objectSchema(
@@ -1470,7 +1486,8 @@ enum DailyBriefGenerator {
           people: nonEmpty(people), links: nonEmpty(links),
           prompt: clean(item.prompt), agent: item.agent, feedback: nonEmpty(feedback),
           feedbackSummary: clean(item.feedbackSummary), feedbackUrl: webURL(item.feedbackUrl),
-          attach: nonEmpty(attach), thread: thread, newThreadApp: newThreadApp)
+          attach: nonEmpty(attach), thread: thread, newThreadApp: newThreadApp,
+          estimateMinutes: item.estimateMinutes, area: clean(item.area))
       })
 
     result.keepTracking = nonEmpty(

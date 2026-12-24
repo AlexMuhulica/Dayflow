@@ -82,6 +82,10 @@ struct DailyBriefDocketItem: Codable, Hashable, Sendable {
   /// For a new thread, the app the brief judged best for it: "claude" or "codex". Nil leaves
   /// it to the agent picked in the gear menu.
   var newThreadApp: String?
+  /// Focused minutes the task would take the user. Used by the Tasks tab.
+  var estimateMinutes: Int?
+  /// A `SmartTaskArea` name.
+  var area: String?
 }
 
 struct DailyBriefTrackingItem: Codable, Hashable, Sendable {

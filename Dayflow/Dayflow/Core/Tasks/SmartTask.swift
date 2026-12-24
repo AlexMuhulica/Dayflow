@@ -1,0 +1,202 @@
+//
+//  SmartTask.swift
+//  Dayflow
+//
+//  A task or note. Tasks come from the user, from a brain dump, or from what Dayflow
+//  saw on the timeline; the last kind waits in the inbox until the user accepts it.
+//
+
+import Foundation
+import GRDB
+
+enum SmartTaskKind: String, Codable, Sendable {
+  case task
+  case note
+}
+
+enum SmartTaskStatus: String, Codable, Sendable {
+  /// Found by Dayflow, not accepted yet.
+  case suggested
+  case open
+  case done
+  /// A rejected suggestion. Kept so the same thing isn't suggested again.
+  case dismissed
+}
+
+enum SmartTaskSource: String, Codable, Sendable {
+  case manual
+  case brainDump
+  case tracking
+}
+
+enum SmartTaskPriority: String, Codable, CaseIterable, Sendable {
+  case high
+  case normal
+  case low
+
+  var sortRank: Int {
+    switch self {
+    case .high: return 0
+    case .normal: return 1
+    case .low: return 2
+    }
+  }
+}
+
+/// The kind of work, so estimates can be learned separately for each.
+enum SmartTaskArea: String, Codable, CaseIterable, Sendable {
+  case study
+  case writing
+  case coding
+  case research
+  case creative
+  case communication
+  case admin
+  case other
+
+  var displayName: String {
+    switch self {
+    case .study: return "Lernen"
+    case .writing: return "Schreiben"
+    case .coding: return "Programmieren"
+    case .research: return "Recherche"
+    case .creative: return "Gestaltung"
+    case .communication: return "Kommunikation"
+    case .admin: return "Organisation"
+    case .other: return "Sonstiges"
+    }
+  }
+}
+
+enum SmartTaskEstimateSource: String, Codable, Sendable {
+  case ai
+  case manual
+}
+
+struct SmartTask: Codable, Identifiable, Equatable, Sendable {
+  var id: String = UUID().uuidString
+  var kind: SmartTaskKind = .task
+  var status: SmartTaskStatus = .open
+  var source: SmartTaskSource = .manual
+  var title: String
+  var notes: String = ""
+  /// Why Dayflow suggested it: what it saw on the timeline.
+  var evidence: String = ""
+  var area: SmartTaskArea = .other
+  var priority: SmartTaskPriority = .normal
+  /// yyyy-MM-dd
+  var dueDay: String?
+  /// The untouched estimate from the model or the user. Learning compares this number with
+  /// reality; the corrected one would feed its own correction back into itself.
+  var estimateMinutes: Int?
+  var estimateSource: SmartTaskEstimateSource = .ai
+  /// What the app showed as the plan when the task was finished.
+  var plannedMinutes: Int?
+  /// Focused time from Flow sessions started for this task.
+  var trackedSeconds: Int = 0
+  /// How long the user says it took. Wins over the tracked time.
+  var reportedMinutes: Int?
+  /// The brain dump it came from.
+  var dumpId: String?
+  var createdAt: Date = Date()
+  var completedAt: Date?
+
+  /// The best known real duration, or nil when nobody measured it.
+  var actualMinutes: Int? {
+    if let reportedMinutes { return reportedMinutes }
+    return trackedSeconds >= 60 ? Int((Double(trackedSeconds) / 60).rounded()) : nil
+  }
+
+  /// Titles that differ only in case, accents, punctuation, or spacing are the same task.
+  static func fingerprint(_ title: String) -> String {
+    title
+      .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+      .components(separatedBy: CharacterSet.alphanumerics.inverted)
+      .filter { !$0.isEmpty }
+      .joined(separator: " ")
+  }
+}
+
+/// The raw text of a brain dump, kept as typed.
+struct BrainDump: Codable, Identifiable, Equatable, Sendable {
+  var id: String = UUID().uuidString
+  var text: String
+  var createdAt: Date = Date()
+}
+
+// MARK: - Database
+
+extension SmartTask: FetchableRecord, PersistableRecord {
+  static let databaseTableName = "smart_tasks"
+}
+
+extension BrainDump: FetchableRecord, PersistableRecord {
+  static let databaseTableName = "brain_dumps"
+}
+
+enum SmartTaskSchema {
+  static func create(in db: Database) throws {
+    try db.execute(
+      sql: """
+            CREATE TABLE IF NOT EXISTS smart_tasks (
+                id TEXT NOT NULL PRIMARY KEY,
+                kind TEXT NOT NULL,
+                status TEXT NOT NULL,
+                source TEXT NOT NULL,
+                title TEXT NOT NULL,
+                notes TEXT NOT NULL,
+                evidence TEXT NOT NULL,
+                area TEXT NOT NULL,
+                priority TEXT NOT NULL,
+                dueDay TEXT,
+                estimateMinutes INTEGER,
+                estimateSource TEXT NOT NULL,
+                plannedMinutes INTEGER,
+                trackedSeconds INTEGER NOT NULL DEFAULT 0,
+                reportedMinutes INTEGER,
+                dumpId TEXT,
+                createdAt DATETIME NOT NULL,
+                completedAt DATETIME
+            );
+            CREATE INDEX IF NOT EXISTS idx_smart_tasks_status ON smart_tasks(status, createdAt);
+
+            CREATE TABLE IF NOT EXISTS brain_dumps (
+                id TEXT NOT NULL PRIMARY KEY,
+                text TEXT NOT NULL,
+                createdAt DATETIME NOT NULL
+            );
+        """)
+  }
+}
+
+/// Where tasks are kept. Tests use their own.
+protocol SmartTaskPersisting {
+  func loadTasks() -> [SmartTask]
+  func save(_ tasks: [SmartTask])
+  func delete(taskIds: [String])
+  func save(_ dump: BrainDump)
+}
+
+extension StorageManager: SmartTaskPersisting {
+  func loadTasks() -> [SmartTask] {
+    (try? timedRead("loadSmartTasks") { db in try SmartTask.fetchAll(db) }) ?? []
+  }
+
+  func save(_ tasks: [SmartTask]) {
+    do {
+      try timedWrite("saveSmartTasks") { db in
+        for task in tasks { try task.save(db) }
+      }
+    } catch {
+      print("[Tasks] Could not save: \(error)")
+    }
+  }
+
+  func delete(taskIds: [String]) {
+    _ = try? timedWrite("deleteSmartTasks") { db in try SmartTask.deleteAll(db, keys: taskIds) }
+  }
+
+  func save(_ dump: BrainDump) {
+    try? timedWrite("saveBrainDump") { db in try dump.save(db) }
+  }
+}

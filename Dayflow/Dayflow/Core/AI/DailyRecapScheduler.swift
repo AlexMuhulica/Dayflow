@@ -42,6 +42,8 @@ final class DailyRecapScheduler: @unchecked Sendable {
       // overnight still builds the brief once the new day starts at 4am.
       Task { @MainActor in
         DailyBriefStore.shared.runIfNeeded(trigger: "timer")
+        SmartTaskStore.shared.detectDailyIfNeeded(
+          briefStillPending: DailyBriefStore.shared.willBringTasksToday)
       }
     }
     timer.resume()

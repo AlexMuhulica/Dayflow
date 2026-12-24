@@ -403,7 +403,7 @@ struct SettingsProvidersTabView: View {
           }
 
           Text(
-            "Chat, Daily Brief und Recaps nutzen das gewählte Modell. Timeline und Flow nutzen die sparsame Low-Variante (\(viewModel.selectedAntigravityModel.lightModelID)). Die Timeline wird alle 30 Minuten aktualisiert, um dein Kontingent zu schonen."
+            "Chat, Aufgaben, Daily Brief und Recaps nutzen das gewählte Modell. Timeline und Flow nutzen die sparsame Low-Variante (\(viewModel.selectedAntigravityModel.lightModelID)). Die Timeline wird alle 30 Minuten aktualisiert, um dein Kontingent zu schonen."
           )
           .font(.custom("Figtree", size: 11))
           .foregroundColor(SettingsStyle.meta)

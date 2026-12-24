@@ -675,6 +675,9 @@ final class StorageManager: StorageManaging, @unchecked Sendable {
               ON chat_messages(conversation_id, sort_order);
           """)
 
+      // Tasks, notes, and brain dumps
+      try SmartTaskSchema.create(in: db)
+
       // Migration: Add soft delete column to timeline_cards if it doesn't exist
       let timelineCardsColumns = try db.columns(in: "timeline_cards").map { $0.name }
       if !timelineCardsColumns.contains("is_deleted") {
