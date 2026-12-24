@@ -108,7 +108,7 @@ final class DailyBriefStore: ObservableObject {
     return nil
   }
 
-  /// Whether this user's Daily brief includes the Docket section (Claude Code only).
+  /// Whether this user's Daily brief includes the Docket section (what to do today).
   var includesDocket: Bool {
     activeProvider?.includesDocket ?? false
   }
@@ -230,6 +230,10 @@ final class DailyBriefStore: ObservableObject {
   /// Empty means use the part's defaultTemplate.
   func promptOverride(for part: DailyBriefGenerator.Part) -> String {
     UserDefaults.standard.string(forKey: Self.promptOverrideKey(part)) ?? ""
+  }
+
+  func defaultTemplate(for part: DailyBriefGenerator.Part) -> String {
+    part.defaultTemplate(for: activeProvider ?? .claude)
   }
 
   func setPromptOverride(_ text: String, for part: DailyBriefGenerator.Part) {

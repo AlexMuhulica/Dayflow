@@ -144,7 +144,6 @@ struct DailyBriefPageView: View {
   // MARK: Docket
 
   /// The card stack, or a short message when there's nothing to stack yet.
-  /// Providers that run extras-only (Codex, Gemini) omit the docket placeholder cleanly.
   @ViewBuilder
   private func docketArea(viewportHeight: CGFloat) -> some View {
     if store.brief == nil {
@@ -818,7 +817,7 @@ private struct DailyBriefPromptEditor: View {
 
       HStack {
         Button("Reset \(part.displayName.lowercased()) to default") {
-          drafts[part] = part.defaultTemplate
+          drafts[part] = store.defaultTemplate(for: part)
         }
         Spacer()
         Button("Cancel") { isPresented = false }
@@ -828,7 +827,7 @@ private struct DailyBriefPromptEditor: View {
             let draft = drafts[part] ?? ""
             let isDefault =
               draft.trimmingCharacters(in: .whitespacesAndNewlines)
-              == part.defaultTemplate.trimmingCharacters(in: .whitespacesAndNewlines)
+              == store.defaultTemplate(for: part).trimmingCharacters(in: .whitespacesAndNewlines)
             store.setPromptOverride(isDefault ? "" : draft, for: part)
           }
           isPresented = false
@@ -842,7 +841,7 @@ private struct DailyBriefPromptEditor: View {
       for part in DailyBriefGenerator.Part.allCases {
         drafts[part] =
           store.hasPromptOverride(for: part)
-          ? store.promptOverride(for: part) : part.defaultTemplate
+          ? store.promptOverride(for: part) : store.defaultTemplate(for: part)
       }
     }
   }

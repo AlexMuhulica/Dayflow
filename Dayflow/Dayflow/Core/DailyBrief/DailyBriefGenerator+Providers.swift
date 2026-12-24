@@ -3,11 +3,11 @@
 //  Dayflow
 //
 //  Multi-provider support for the Daily brief:
-//  - Claude Code: full brief (Docket on Opus + connectors, Extras on Haiku isolated).
-//  - ChatGPT / Codex CLI: Extras (reading, news, completed yesterday) via `codex exec`
-//    with live web search and strict JSON output schema.
-//  - Gemini (BYOK): Extras via Gemini 4 Hydrogen (`thinkingLevel: MEDIUM`) with
-//    Google Search grounding and URL context.
+//  - Claude Code: Docket on Opus + connectors, Extras on Haiku isolated.
+//  - ChatGPT / Codex CLI: both parts via `codex exec` with live web search and a strict
+//    JSON output schema.
+//  - Gemini: both parts via the Antigravity CLI, or with an API key via Gemini 4 Hydrogen
+//    (`thinkingLevel: MEDIUM`) with Google Search grounding and URL context.
 //
 
 import Foundation
@@ -36,12 +36,11 @@ extension DailyBriefGenerator {
       }
     }
 
-    /// Which parts of the brief this provider runs. Claude runs both Docket and Extras;
-    /// ChatGPT/Codex and Gemini run Extras (reading, industry news, completed yesterday).
+    /// Which parts of the brief this provider runs. Claude's docket run can also search the
+    /// user's connectors; Codex and Gemini find tasks in the timeline alone.
     var parts: [Part] {
       switch self {
-      case .claude: return [.docket, .extras]
-      case .chatGPT, .gemini: return [.extras]
+      case .claude, .chatGPT, .gemini: return [.docket, .extras]
       }
     }
 

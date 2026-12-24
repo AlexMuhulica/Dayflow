@@ -174,10 +174,10 @@ final class DailyBriefCommandOptionsTests: XCTestCase {
 
     XCTAssertEqual(DailyBriefGenerator.Provider.claude.parts, [.docket, .extras])
     XCTAssertTrue(DailyBriefGenerator.Provider.claude.includesDocket)
-    XCTAssertEqual(DailyBriefGenerator.Provider.chatGPT.parts, [.extras])
-    XCTAssertFalse(DailyBriefGenerator.Provider.chatGPT.includesDocket)
-    XCTAssertEqual(DailyBriefGenerator.Provider.gemini.parts, [.extras])
-    XCTAssertFalse(DailyBriefGenerator.Provider.gemini.includesDocket)
+    XCTAssertEqual(DailyBriefGenerator.Provider.chatGPT.parts, [.docket, .extras])
+    XCTAssertTrue(DailyBriefGenerator.Provider.chatGPT.includesDocket)
+    XCTAssertEqual(DailyBriefGenerator.Provider.gemini.parts, [.docket, .extras])
+    XCTAssertTrue(DailyBriefGenerator.Provider.gemini.includesDocket)
   }
 
   func testBuildCodexCommandPartsForDailyBriefVsDefault() {
@@ -365,5 +365,13 @@ final class DailyBriefCommandOptionsTests: XCTestCase {
       content.order.append("industry_news")
     }
     return DailyBrief(day: day, sourceDay: day, generatedAt: Date(), content: content)
+  }
+
+  func testEveryBriefProviderFindsTasks() {
+    for provider in DailyBriefGenerator.Provider.allCases {
+      XCTAssertTrue(provider.includesDocket, provider.rawValue)
+    }
+    XCTAssertFalse(
+      DailyBriefGenerator.Part.docket.defaultTemplate(for: .gemini).contains("connectors and"))
   }
 }
