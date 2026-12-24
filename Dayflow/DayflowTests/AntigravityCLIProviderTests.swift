@@ -119,8 +119,8 @@ final class AntigravityCLIProviderTests: XCTestCase {
 
     let last5h = store.summaryLast5Hours(now: now)
     XCTAssertEqual(last5h.calls, 1)
-    XCTAssertEqual(last5h.uncachedInputTokens, 6_000)
-    XCTAssertEqual(last5h.cacheHitPercentage, 85)
+    XCTAssertEqual(last5h.inputTokens, 40_000)
+    XCTAssertEqual(last5h.cacheHitPercentage, 46)
 
     let last7d = store.summaryLast7Days(now: now)
     XCTAssertEqual(last7d.calls, 2)
@@ -158,5 +158,65 @@ final class AntigravityCLIProviderTests: XCTestCase {
     let structuredData = try XCTUnwrap(AntigravityCLIProvider.extractStructuredOutputData(from: raw))
     let decoded = try JSONSerialization.jsonObject(with: structuredData) as? [String: Any]
     XCTAssertEqual(decoded?["order"] as? [String], ["completed_yesterday"])
+  }
+
+  func testEveryRunUsesTheSlimAgent() throws {
+    let args = AntigravityCLIProvider.buildArguments(prompt: "x", model: "m")
+    let flag = try XCTUnwrap(args.firstIndex(of: "--agent"))
+    XCTAssertEqual(args[flag + 1], AntigravityAgentDefinition.name)
+
+    let folder = FileManager.default.temporaryDirectory
+      .appendingPathComponent("AgyAgentTests-\(UUID().uuidString)", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try AntigravityAgentDefinition.install(in: folder, tools: [.readFile, .finish])
+    let text = try String(
+      contentsOf: folder.appendingPathComponent(".agents/agents/dayflow/agent.md"), encoding: .utf8)
+    XCTAssertTrue(text.contains("excludeDefaultComponents: true"))
+    XCTAssertTrue(text.contains("tools:\n  - read_file\n  - finish\n---"))
+    XCTAssertFalse(AntigravityAgentDefinition.markdown(tools: []).contains("tools:"))
+  }
+
+  func testResumedTurnsCountOnlyTheirOwnTokens() {
+    func usage(_ input: Int, _ output: Int, _ cached: Int) -> AntigravityJSONEnvelope.Usage {
+      .init(
+        input_tokens: input, output_tokens: output, thinking_tokens: 0, cache_read_tokens: cached,
+        total_tokens: input + output)
+    }
+    XCTAssertEqual(
+      usage(45_969, 633, 113_690).subtracting(usage(38_598, 22, 0)), usage(7_371, 611, 113_690))
+  }
+
+  func testOnlyTheChosenModeDecidesBetweenCLIAndAPIKey() throws {
+    let suite = "AntigravityCLIProviderTests.\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+
+    GeminiTransportPreferences.saveMode(.antigravityCLI, defaults: defaults)
+    XCTAssertTrue(GeminiTransportPreferences.usesAntigravityCLI(defaults: defaults))
+    GeminiTransportPreferences.saveMode(.apiKey, defaults: defaults)
+    XCTAssertFalse(GeminiTransportPreferences.usesAntigravityCLI(defaults: defaults))
+  }
+
+  func testAntigravityRunsCannotActOnTheMac() {
+    let args = AntigravityCLIProvider.buildArguments(prompt: "x", model: "m")
+    XCTAssertFalse(args.contains("--dangerously-skip-permissions"))
+    XCTAssertTrue(args.contains("--settings"))
+
+    let denied = AntigravityPermissions.denyRules(home: "/Users/me")
+    for rule in ["command(*)", "mcp(*)", "write_file(*)", "read_url(*)", "read_file(/Users/me)"] {
+      XCTAssertTrue(denied.contains(rule), rule)
+    }
+  }
+
+  func testToolCallsAreReadFromPlainText() {
+    let answer = """
+      ```dayflow_tool
+      {"name": "fetchTimeline", "args": {"date": "2026-12-23"}}
+      ```
+      """
+    let calls = TextToolCallProtocol.calls(in: answer)
+    XCTAssertEqual(calls.map(\.name), ["fetchTimeline"])
+    XCTAssertEqual(calls.first?.args["date"] as? String, "2026-12-23")
+    XCTAssertTrue(TextToolCallProtocol.calls(in: "A normal answer.").isEmpty)
   }
 }

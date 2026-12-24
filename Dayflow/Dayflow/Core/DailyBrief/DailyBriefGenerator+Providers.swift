@@ -490,7 +490,6 @@ extension DailyBriefGenerator {
         transcriptURL: transcriptURL,
         tooLongMessage: tooLongMessage,
         useFastModel: tools.isEmpty,
-        workingDirectory: workingDirectory,
         additionalDirectories: additionalDirectories
       )
     }
@@ -628,7 +627,6 @@ extension DailyBriefGenerator {
     transcriptURL: URL?,
     tooLongMessage: String,
     useFastModel: Bool,
-    workingDirectory: URL?,
     additionalDirectories: [String]
   ) throws -> StructuredClaudeResult {
     let selected = GeminiTransportPreferences.loadModel()
@@ -653,12 +651,13 @@ extension DailyBriefGenerator {
       result = try AntigravityCLIProvider.shared.runTurnBlocking(
         prompt: prompt,
         model: activeModel,
-        workingDirectory: workingDirectory ?? tempDir,
+        workingDirectory: tempDir,
         additionalDirectories: additionalDirectories,
         jsonSchemaPath: schemaURL.path,
         timeoutSeconds: timeoutSeconds,
         cleanupAfterRun: true,
-        usageSource: .dailyBrief
+        usageSource: .dailyBrief,
+        tools: useFastModel ? [] : [.searchWeb, .readFile]
       )
     } catch {
       let msg = error.localizedDescription

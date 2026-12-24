@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import os
 
 // MARK: - Preferences
 
@@ -102,9 +103,10 @@ enum GeminiTransportPreferences {
     defaults.set(model.rawValue, forKey: modelKey)
   }
 
-  /// True when Gemini should run via the Antigravity CLI instead of an API key.
+  /// True when Gemini should run via the Antigravity CLI instead of an API key. A missing `agy`
+  /// surfaces as an error: falling back would spend the API key the user opted out of.
   static func usesAntigravityCLI(defaults: UserDefaults = .standard) -> Bool {
-    loadMode(defaults: defaults) == .antigravityCLI && AntigravityCLIProvider.isInstalled()
+    loadMode(defaults: defaults) == .antigravityCLI
   }
 }
 
@@ -130,6 +132,16 @@ struct AntigravityJSONEnvelope: Decodable, Sendable {
     let thinking_tokens: Int?
     let cache_read_tokens: Int?
     let total_tokens: Int?
+
+    func subtracting(_ earlier: Usage) -> Usage {
+      func rest(_ field: KeyPath<Usage, Int?>) -> Int? {
+        self[keyPath: field].map { max(0, $0 - (earlier[keyPath: field] ?? 0)) }
+      }
+      return Usage(
+        input_tokens: rest(\.input_tokens), output_tokens: rest(\.output_tokens),
+        thinking_tokens: rest(\.thinking_tokens), cache_read_tokens: rest(\.cache_read_tokens),
+        total_tokens: rest(\.total_tokens))
+    }
   }
 
   let conversation_id: String?
@@ -155,12 +167,10 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
   /// Resolves the `agy` CLI binary path across standard macOS user/Homebrew locations and login shell.
   static func executablePath(refresh: Bool = false) -> String? {
     executableLock.lock()
-    if hasCheckedExecutable && !refresh {
-      let cached = cachedExecutablePath
-      executableLock.unlock()
-      return cached
-    }
+    let cached = cachedExecutablePath
+    let hasChecked = hasCheckedExecutable
     executableLock.unlock()
+    if let cached, !refresh { return cached }
 
     let fm = FileManager.default
     let home = fm.homeDirectoryForCurrentUser.path
@@ -172,7 +182,9 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
     ]
 
     var resolved = candidates.first(where: { fm.isExecutableFile(atPath: $0) })
-    if resolved == nil {
+    // `agy` replaces its own binary when it updates, so a miss is looked up again each time. Only
+    // the slow login-shell lookup is limited to once.
+    if resolved == nil, refresh || !hasChecked {
       let shell = LoginShellRunner.run("command -v agy", timeout: 5)
       let path = shell.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
       if shell.exitCode == 0, !path.isEmpty, fm.isExecutableFile(atPath: path) {
@@ -205,7 +217,8 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
       "--model", model,
       "--output-format", "json",
       "--disable-slash-commands",
-      "--dangerously-skip-permissions",
+      "--agent", AntigravityAgentDefinition.name,
+      "--settings", AntigravityPermissions.settingsJSON(),
       "--print-timeout", "\(max(10, Int(timeoutSeconds.rounded())))s",
     ]
     if let jsonSchemaPath, !jsonSchemaPath.isEmpty {
@@ -277,7 +290,8 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
     jsonSchemaPath: String? = nil,
     timeoutSeconds: TimeInterval = 180,
     cleanupAfterRun: Bool = false,
-    usageSource: AntigravityUsageSource = .other
+    usageSource: AntigravityUsageSource = .other,
+    tools: [AntigravityTool] = []
   ) throws -> AntigravityRunResult {
     guard let binary = Self.executablePath() else {
       throw NSError(
@@ -310,6 +324,9 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
       }
     }
 
+    try AntigravityAgentDefinition.install(
+      in: resolvedWorkDir, tools: jsonSchemaPath == nil ? tools : tools + [.finish])
+
     let args = Self.buildArguments(
       prompt: prompt,
       model: chosenModel,
@@ -326,7 +343,8 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
       timeoutSeconds: timeoutSeconds + 15
     )
 
-    recordUsageIfSuccessful(result, model: chosenModel, source: usageSource)
+    recordUsageIfSuccessful(
+      result, model: chosenModel, source: usageSource, resumed: conversationId)
     if cleanupAfterRun, let cid = result.conversationId {
       Self.cleanupConversation(id: cid)
     }
@@ -343,7 +361,8 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
     jsonSchemaPath: String? = nil,
     timeoutSeconds: TimeInterval = 180,
     cleanupAfterRun: Bool = false,
-    usageSource: AntigravityUsageSource = .other
+    usageSource: AntigravityUsageSource = .other,
+    tools: [AntigravityTool] = []
   ) async throws -> AntigravityRunResult {
     let task = Task.detached(priority: .utility) { () -> AntigravityRunResult in
       try self.runTurnBlocking(
@@ -355,7 +374,8 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
         jsonSchemaPath: jsonSchemaPath,
         timeoutSeconds: timeoutSeconds,
         cleanupAfterRun: cleanupAfterRun,
-        usageSource: usageSource
+        usageSource: usageSource,
+        tools: tools
       )
     }
 
@@ -369,16 +389,17 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
   private func recordUsageIfSuccessful(
     _ result: AntigravityRunResult,
     model: String,
-    source: AntigravityUsageSource
+    source: AntigravityUsageSource,
+    resumed: String?
   ) {
     guard result.exitCode == 0 else { return }
-    let u = result.usage
+    let u = Self.usageOfThisTurn(result, resumed: resumed)
     let inputTokens = u?.input_tokens ?? 0
     let cacheReadTokens = u?.cache_read_tokens ?? 0
     let outputTokens = u?.output_tokens ?? 0
     let thinkingTokens = u?.thinking_tokens ?? 0
     let totalTokens = u?.total_tokens ?? (inputTokens + outputTokens)
-    let duration = result.durationSeconds ?? result.finishedAt.timeIntervalSince(result.startedAt)
+    let duration = result.finishedAt.timeIntervalSince(result.startedAt)
     AntigravityUsageStore.shared.record(
       AntigravityUsageEntry(
         timestamp: result.finishedAt,
@@ -394,9 +415,27 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
     )
   }
 
+  /// Conversation totals after the last turn, for conversations that may be resumed.
+  private static let conversationTotals = OSAllocatedUnfairLock(
+    initialState: [String: AntigravityJSONEnvelope.Usage]())
+
+  /// agy reports totals for the whole conversation, so a resumed turn costs the difference.
+  private static func usageOfThisTurn(
+    _ result: AntigravityRunResult, resumed: String?
+  ) -> AntigravityJSONEnvelope.Usage? {
+    guard let total = result.usage else { return nil }
+    let previous = conversationTotals.withLock { totals in
+      let previous = resumed.flatMap { totals[$0] }
+      if let id = result.conversationId { totals[id] = total }
+      return previous
+    }
+    return previous.map(total.subtracting) ?? total
+  }
+
   /// Deletes a temporary `agy` conversation in the background so Dayflow does not
   /// clutter the user's Antigravity history.
   static func cleanupConversation(id: String) {
+    conversationTotals.withLock { $0[id] = nil }
     guard !id.isEmpty, let binary = executablePath() else { return }
     Task.detached(priority: .background) {
       let process = Process()
@@ -434,66 +473,6 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
       output: result.response
     )
     return (result.response.trimmingCharacters(in: .whitespacesAndNewlines), log)
-  }
-
-  // MARK: - Dashboard Chat
-
-  func generateDashboardChatStreaming(
-    systemInstruction: String,
-    prompt: String,
-    history: [DashboardChatTurn],
-    sessionId: String?
-  ) -> AsyncThrowingStream<ChatStreamEvent, Error> {
-    AsyncThrowingStream { continuation in
-      let task = Task {
-        do {
-          let fullPrompt: String
-          if sessionId != nil {
-            fullPrompt = prompt
-          } else {
-            var lines: [String] = []
-            let trimmedSystem = systemInstruction.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmedSystem.isEmpty {
-              lines.append(trimmedSystem)
-            }
-            if !history.isEmpty {
-              let transcript = history.map { "\($0.role.promptLabel): \($0.content)" }
-                .joined(separator: "\n\n")
-              lines.append("Conversation so far:\n\(transcript)")
-            }
-            if !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              history.last?.content != prompt
-            {
-              lines.append("User: \(prompt)")
-            }
-            fullPrompt = lines.joined(separator: "\n\n")
-          }
-
-          let result = try await self.runTurn(
-            prompt: fullPrompt,
-            conversationId: sessionId,
-            timeoutSeconds: 180,
-            cleanupAfterRun: false,
-            usageSource: .chat
-          )
-          try self.validateResult(result)
-
-          if let cid = result.conversationId {
-            continuation.yield(.sessionStarted(id: cid))
-          }
-          let reply = result.response.trimmingCharacters(in: .whitespacesAndNewlines)
-          if !reply.isEmpty {
-            continuation.yield(.textDelta(reply))
-          }
-          continuation.yield(.complete(text: reply))
-          continuation.finish()
-        } catch {
-          continuation.yield(.error(error.localizedDescription))
-          continuation.finish(throwing: error)
-        }
-      }
-      continuation.onTermination = { _ in task.cancel() }
-    }
   }
 
   // MARK: - One-Step Timeline Generation
@@ -568,7 +547,8 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
           additionalDirectories: [frames.directory.path],
           timeoutSeconds: 240,
           cleanupAfterRun: true,
-          usageSource: .timeline
+          usageSource: .timeline,
+          tools: [.readFile]
         )
         try validateResult(run)
 
@@ -680,7 +660,7 @@ final class AntigravityCLIProvider: TimelineOutputSupporting, @unchecked Sendabl
 
   // MARK: - Private Helpers
 
-  private func validateResult(_ result: AntigravityRunResult) throws {
+  func validateResult(_ result: AntigravityRunResult) throws {
     guard result.exitCode == 0 else {
       let detail = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
       let fallback = result.rawStdout.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -82,12 +82,12 @@ final class FlowDistractionAgent: ObservableObject {
       }
     }
 
-    /// Dayflow Pro and direct Gemini API run stateless HTTP checks per tick rather than
-    /// keeping a local CLI session with a filesystem.
-    var isStateless: Bool { self == .dayflow || self == .gemini }
+    /// Dayflow Pro and Gemini run a self-contained check per tick. For Gemini through agy a
+    /// resumed conversation would send every earlier screenshot again on each check.
+    var isStateless: Bool { self == .dayflow || self == .gemini || self == .antigravity }
 
-    /// Codex, Claude and Antigravity CLI keep the session timeline as a file they edit in
-    /// place; stateless engines have no file system, so they answer inline.
+    /// Codex and Claude keep the session timeline as a file they edit in place; stateless
+    /// engines answer inline.
     var editsTimelineFile: Bool { !isStateless }
 
     var label: String {
@@ -382,34 +382,6 @@ final class FlowDistractionAgent: ObservableObject {
       var sessionId: String?
       var replyText = ""
       var errorText: String?
-      if engine == .antigravity {
-        let agyModel = GeminiTransportPreferences.loadModel().flowModelID
-        do {
-          let result = try await AntigravityCLIProvider.shared.runTurn(
-            prompt: prompt,
-            model: agyModel,
-            workingDirectory: directory,
-            additionalDirectories: [directory.path],
-            timeoutSeconds: 90,
-            cleanupAfterRun: false,
-            usageSource: .flow
-          )
-          if result.exitCode == 0, let cid = result.conversationId {
-            sessionId = cid
-            replyText = result.response
-          } else {
-            errorText =
-              result.stderr.isEmpty ? "Antigravity CLI exited \(result.exitCode)" : result.stderr
-          }
-        } catch {
-          errorText = error.localizedDescription
-        }
-        await MainActor.run {
-          FlowDistractionAgent.shared.finishStart(
-            generation: gen, sessionId: sessionId, reply: replyText, error: errorText)
-        }
-        return
-      }
       if engine == .claude {
         // The id is ours, so the first turn doesn't need to stream to learn it.
         let id = UUID().uuidString.lowercased()
@@ -767,17 +739,23 @@ final class FlowDistractionAgent: ObservableObject {
           }
         case .antigravity:
           let agyModel = GeminiTransportPreferences.loadModel().flowModelID
-          let agyPrompt =
-            "Read the local screenshot file \(shotURL.path) first, then answer.\n" + prompt
+          let earlier = history.map { "\($0.role == "user" ? "Dayflow" : "You"): \($0.content)" }
+          let agyPrompt = [
+            briefing,
+            earlier.isEmpty
+              ? "" : "EARLIER CHECKS THIS SESSION\n" + earlier.joined(separator: "\n\n"),
+            "CURRENT CHECK\nRead the local screenshot file \(shotURL.path) first, then answer.\n"
+              + prompt,
+          ].filter { !$0.isEmpty }.joined(separator: "\n\n")
           let result = try await AntigravityCLIProvider.shared.runTurn(
             prompt: agyPrompt,
             model: agyModel,
             workingDirectory: directory,
             additionalDirectories: [directory.path],
-            conversationId: sessionId,
             timeoutSeconds: max(timeout, 90),
-            cleanupAfterRun: false,
-            usageSource: .flow
+            cleanupAfterRun: true,
+            usageSource: .flow,
+            tools: [.readFile]
           )
           if result.exitCode == 0 {
             replyText = result.response
@@ -1622,9 +1600,7 @@ final class FlowDistractionAgent: ObservableObject {
       Task.detached(priority: .utility) { CodexSessionCleanup(threadID: sessionId).cleanup() }
     case .claude:
       Task.detached(priority: .utility) { ClaudeSessionCleanup(sessionID: sessionId).cleanup() }
-    case .antigravity:
-      AntigravityCLIProvider.cleanupConversation(id: sessionId)
-    case .gemini, .dayflow:
+    case .antigravity, .gemini, .dayflow:
       break
     }
   }
