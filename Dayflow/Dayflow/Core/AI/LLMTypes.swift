@@ -161,6 +161,15 @@ struct BatchingConfig {
     maxGap: 2 * 60,  // Split batches if gap exceeds 2 minutes
     cardLookbackDuration: 45 * 60  // Build cards with a 45-minute lookback window
   )
+
+  /// For a subscription with a weekly limit: every call sends the instructions and rewrites the
+  /// recent cards, so half as many calls cost little more than half. The timeline is up to 30
+  /// minutes behind instead of 15.
+  static let quotaSaving = BatchingConfig(
+    targetDuration: 30 * 60,
+    maxGap: 2 * 60,
+    cardLookbackDuration: 60 * 60
+  )
 }
 
 struct AppSites: Codable {

@@ -235,9 +235,7 @@ extension CodexProvider {
     labelFormatter.timeZone = TimeZone.current
     // The CLI attaches images ahead of the text, so each label names its image by position.
     let frameLines = frames.frames.enumerated().map { index, frame in
-      let label = labelFormatter.string(
-        from: Date(timeIntervalSince1970: TimeInterval(frame.capturedAt)))
-      return "Image " + String(index + 1) + ": frame at " + label
+      "Image " + String(index + 1) + ": frame at " + frame.label(labelFormatter)
     }.joined(separator: "\n")
 
     // Explicit concatenation keeps screen-derived text in previous cards from being interpolated.
@@ -254,7 +252,7 @@ extension CodexProvider {
       + " frames are attached to this message as images, in order, covering "
       + formatTimestampForPrompt(frames.windowStart) + " to "
       + formatTimestampForPrompt(frames.windowEnd) + ":\n"
-    text += frameLines + "\n\n"
+    text += frameLines + "\n" + frames.unchangedNote + "\n"
     text += "Do not run commands or use tools; everything you need is in this message.\n\n"
     text += CodexTimelinePrompt.outputBlock
     if let accessibilityLog {

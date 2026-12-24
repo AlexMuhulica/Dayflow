@@ -213,7 +213,7 @@ extension ClaudeProvider {
       "New screenshots: " + String(frames.frames.count) + " frames, covering "
       + formatTimestampForPrompt(frames.windowStart) + " to "
       + formatTimestampForPrompt(frames.windowEnd)
-      + ". Each is attached below, labeled with its time.\n\n"
+      + ". Each is attached below, labeled with its time.\n" + frames.unchangedNote + "\n"
     text += "Do not narrate or summarize individual frames before the answer.\n\n"
     text += ClaudeTimelinePrompt.outputBlock
     if let accessibilityLog {
@@ -229,9 +229,7 @@ extension ClaudeProvider {
     labelFormatter.locale = Locale(identifier: "en_US_POSIX")
     labelFormatter.timeZone = TimeZone.current
     return frames.frames.map { frame in
-      let label = labelFormatter.string(
-        from: Date(timeIntervalSince1970: TimeInterval(frame.capturedAt)))
-      return ClaudeInlineImage(label: "Frame at " + label, path: frame.url.path)
+      ClaudeInlineImage(label: "Frame at " + frame.label(labelFormatter), path: frame.url.path)
     }
   }
 

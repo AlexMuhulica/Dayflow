@@ -630,7 +630,7 @@ extension DailyBriefGenerator {
     additionalDirectories: [String]
   ) throws -> StructuredClaudeResult {
     let selected = GeminiTransportPreferences.loadModel()
-    let activeModel = useFastModel ? selected.flowModelID : selected.rawValue
+    let activeModel = useFastModel ? selected.lightModelID : selected.rawValue
 
     let tempDir = FileManager.default.temporaryDirectory
       .resolvingSymlinksInPath()
