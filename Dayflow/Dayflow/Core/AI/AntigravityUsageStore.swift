@@ -41,10 +41,6 @@ struct AntigravityUsageEntry: Codable, Identifiable, Equatable, Sendable {
   var thinkingTokens: Int
   var totalTokens: Int
   var durationSeconds: Double
-
-  var uncachedInputTokens: Int {
-    max(0, inputTokens - cacheReadTokens)
-  }
 }
 
 struct AntigravityUsageSummary: Equatable, Sendable {
@@ -55,13 +51,11 @@ struct AntigravityUsageSummary: Equatable, Sendable {
   var thinkingTokens: Int = 0
   var totalTokens: Int = 0
 
-  var uncachedInputTokens: Int {
-    max(0, inputTokens - cacheReadTokens)
-  }
-
+  /// agy counts cached input separately: `inputTokens` holds only what was new.
   var cacheHitPercentage: Int {
-    guard inputTokens > 0 else { return 0 }
-    return Int((Double(cacheReadTokens) / Double(inputTokens) * 100).rounded())
+    let input = inputTokens + cacheReadTokens
+    guard input > 0 else { return 0 }
+    return Int((Double(cacheReadTokens) / Double(input) * 100).rounded())
   }
 }
 

@@ -1763,8 +1763,7 @@ final class LLMService: LLMServicing {
         return AntigravityCLIProvider.shared.generateDashboardChatStreaming(
           systemInstruction: request.systemInstruction ?? "",
           prompt: request.prompt,
-          history: request.history,
-          sessionId: request.sessionId
+          history: request.history
         )
       }
       guard let gemini = makeGeminiProvider() else {

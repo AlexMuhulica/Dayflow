@@ -61,7 +61,7 @@ struct AntigravityUsageCardView: View {
         )
         statBox(
           title: "Input (neu)",
-          value: AntigravityUsageStore.formatTokenCount(summary.uncachedInputTokens),
+          value: AntigravityUsageStore.formatTokenCount(summary.inputTokens),
           subtitle: summary.inputTokens > 0
             ? "\(summary.cacheHitPercentage)% Cache" : "kein Cache"
         )
@@ -86,7 +86,7 @@ struct AntigravityUsageCardView: View {
                 .font(.custom("Figtree", size: 11.5).monospacedDigit())
                 .foregroundColor(SettingsStyle.secondary)
               Text(
-                "\(AntigravityUsageStore.formatTokenCount(item.summary.uncachedInputTokens)) neu / \(AntigravityUsageStore.formatTokenCount(item.summary.outputTokens)) out"
+                "\(AntigravityUsageStore.formatTokenCount(item.summary.inputTokens)) neu / \(AntigravityUsageStore.formatTokenCount(item.summary.outputTokens)) out"
               )
               .font(.custom("Figtree", size: 11.5).monospacedDigit())
               .foregroundColor(SettingsStyle.meta)
