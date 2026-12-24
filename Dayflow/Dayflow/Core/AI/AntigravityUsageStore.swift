@@ -16,6 +16,7 @@ enum AntigravityUsageSource: String, Codable, CaseIterable, Sendable {
   case dailyBrief
   case chat
   case recap
+  case tasks
   case other
 
   var displayName: String {
@@ -25,6 +26,7 @@ enum AntigravityUsageSource: String, Codable, CaseIterable, Sendable {
     case .dailyBrief: return "Daily Brief"
     case .chat: return "Chat"
     case .recap: return "Daily Recap"
+    case .tasks: return "Aufgaben"
     case .other: return "Sonstige"
     }
   }

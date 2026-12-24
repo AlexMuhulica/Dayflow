@@ -17,6 +17,8 @@ struct LocalFlowTask: Codable, Identifiable, Equatable {
   var isCompleted: Bool = false
   var completedByFlow: Bool = false
   var createdAt: Date = Date()
+  /// The Tasks tab entry this goal stands for, when the session was started from there.
+  var linkedTaskID: String? = nil
 }
 
 struct LocalFlowDistractionInterval: Codable, Equatable {
@@ -61,6 +63,8 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
     var activeBreakSpans: [FlowSessionTimeline.Span] = []
     var activeSessionGoals: [String] = []
     var activeSessionStartedAt: Date?
+    var activeLinkedTaskID: String?
+    var activeSessionMinutes: Int?
   }
 
   @Published var tasks: [LocalFlowTask] = []
@@ -76,7 +80,14 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
   private var activeBreakSpans: [FlowSessionTimeline.Span] = []
   private var activeSessionGoals: [String] = []
   private var activeSessionStartedAt: Date?
+  private var activeLinkedTaskID: String?
+  /// The planned length, when it differs from the length picked in the Flow tab.
+  private var activeSessionMinutes: Int?
   private var finalizingManually = false
+
+  /// Called when a session started from the Tasks tab ends: task id, focused seconds, and
+  /// whether its goal was checked off.
+  var onLinkedSessionFinished: ((String, Int, Bool) -> Void)?
 
   private let fileURL: URL
   private let mirror: FlowSessionMirror
@@ -124,6 +135,15 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
     tasks.filter { !$0.isCompleted }
   }
 
+  /// The open goals of the running session. A session for one task leaves the other goals out,
+  /// except those added while it runs.
+  private var sessionTasks: [LocalFlowTask] {
+    guard let linked = activeLinkedTaskID, let startedAt = activeSessionStartedAt else {
+      return openTasks
+    }
+    return openTasks.filter { $0.linkedTaskID == linked || $0.createdAt > startedAt }
+  }
+
   func addTask(_ rawTitle: String) {
     let title = rawTitle.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !title.isEmpty else { return }
@@ -162,22 +182,44 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
 
   // MARK: - Session lifecycle
 
+  /// Starts a session for one entry of the Tasks tab. False when a session is already running.
+  @discardableResult
+  func startSession(forTask taskID: String, title: String, minutes: Int, now: Date = Date())
+    -> Bool
+  {
+    guard !mirror.isSessionOn else { return false }
+    tasks.removeAll { $0.linkedTaskID == taskID }
+    var goal = LocalFlowTask(title: title, linkedTaskID: taskID)
+    goal.createdAt = now
+    tasks.append(goal)
+    startSession(now: now, linkedTaskID: taskID, minutes: minutes)
+    return true
+  }
+
   func startSession(now: Date = Date()) {
+    startSession(now: now, linkedTaskID: nil, minutes: nil)
+  }
+
+  private func startSession(now: Date, linkedTaskID: String?, minutes: Int?) {
     start()
     lastCompletedSession = nil
     activeDistractions = []
     activeBreakSpans = []
     activeSessionStartedAt = now
-    activeSessionGoals = openTasks.map(\.title)
+    activeLinkedTaskID = linkedTaskID
+    activeSessionMinutes = minutes
+    activeSessionGoals = sessionTasks.map(\.title)
 
     let startedTs = Int(now.timeIntervalSince1970)
-    let endsTs = alwaysOn ? nil : startedTs + max(1, durationMinutes) * 60
-    let goalTasks = openTasks.map { FlowGoalTask(id: $0.id, title: $0.title) }
+    // A session for one task has its own length, whatever the Flow tab is set to.
+    let isOpenEnded = alwaysOn && minutes == nil
+    let endsTs = isOpenEnded ? nil : startedTs + max(1, minutes ?? durationMinutes) * 60
+    let goalTasks = sessionTasks.map { FlowGoalTask(id: $0.id, title: $0.title) }
 
     var snapshot = FlowNativeSnapshot()
     snapshot.phase = .active
     snapshot.alertStyle = alertStyle
-    snapshot.alwaysOn = alwaysOn
+    snapshot.alwaysOn = isOpenEnded
     snapshot.sessionStartedAt = startedTs
     snapshot.sessionEndsAt = endsTs
     snapshot.goals = goalTasks.map(\.title)
@@ -363,7 +405,7 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
       startedAt: startedAt,
       endedAt: max(startedAt, now),
       alertStyle: mirror.snapshot.alertStyle,
-      plannedMinutes: mirror.snapshot.alwaysOn ? nil : durationMinutes,
+      plannedMinutes: mirror.snapshot.alwaysOn ? nil : activeSessionMinutes ?? durationMinutes,
       goals: activeSessionGoals,
       completedGoals: completedTitles,
       focusedSeconds: metrics.focusedSeconds,
@@ -384,12 +426,20 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
     activeBreakSpans = []
     activeSessionGoals = []
     activeSessionStartedAt = nil
+    activeSessionMinutes = nil
+    if let linked = activeLinkedTaskID {
+      let isCompleted = tasks.contains { $0.linkedTaskID == linked && $0.isCompleted }
+      activeLinkedTaskID = nil
+      // The Tasks tab owns this entry; Flow's own goal list goes back to what it was.
+      tasks.removeAll { $0.linkedTaskID == linked }
+      onLinkedSessionFinished?(linked, record.focusedSeconds, isCompleted)
+    }
     save()
   }
 
   private func syncGoalsToMirror() {
     var snapshot = mirror.snapshot
-    let open = openTasks.map { FlowGoalTask(id: $0.id, title: $0.title) }
+    let open = sessionTasks.map { FlowGoalTask(id: $0.id, title: $0.title) }
     snapshot.goals = open.map(\.title)
     snapshot.goalTasks = open
     mirror.apply(snapshot)
@@ -443,7 +493,9 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
       activeDistractions: activeDistractions,
       activeBreakSpans: activeBreakSpans,
       activeSessionGoals: activeSessionGoals,
-      activeSessionStartedAt: activeSessionStartedAt
+      activeSessionStartedAt: activeSessionStartedAt,
+      activeLinkedTaskID: activeLinkedTaskID,
+      activeSessionMinutes: activeSessionMinutes
     )
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
@@ -466,5 +518,7 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
     activeBreakSpans = state.activeBreakSpans
     activeSessionGoals = state.activeSessionGoals
     activeSessionStartedAt = state.activeSessionStartedAt
+    activeLinkedTaskID = state.activeLinkedTaskID
+    activeSessionMinutes = state.activeSessionMinutes
   }
 }

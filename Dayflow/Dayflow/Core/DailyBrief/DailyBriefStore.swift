@@ -412,6 +412,14 @@ final class DailyBriefStore: ObservableObject {
     UserDefaults.standard.set([day: count], forKey: Self.attemptsKey)
   }
 
+  /// Whether a brief that finds tasks is running or will still run on its own today.
+  var willBringTasksToday: Bool {
+    guard isFeatureEnabled, includesDocket else { return false }
+    let today = Self.todayDayString()
+    return isRunning
+      || (brief?.day != today && automaticAttempts(for: today) < Self.maxAutomaticAttemptsPerDay)
+  }
+
   /// Called when the app becomes active and on a timer. Runs the brief in the
   /// background the first time it is eligible each day.
   func runIfNeeded(trigger: String) {
@@ -514,6 +522,10 @@ final class DailyBriefStore: ObservableObject {
       brief = newBrief
       persistBrief()
       runState = .idle
+      let docketName = DailyBriefGenerator.Part.docket.rawValue
+      if provider.includesDocket, stats.failedParts?[docketName] == nil {
+        SmartTaskStore.shared.importDocket(content.docket ?? [])
+      }
       // A retry happens while the brief is open, so only announce automatic runs.
       if trigger != "retry" && !isPresented && isFeatureEnabled {
         showsReadyNotice = true

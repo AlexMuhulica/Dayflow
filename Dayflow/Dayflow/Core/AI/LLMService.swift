@@ -130,6 +130,11 @@ protocol LLMServicing {
     _ batchId: Int64, progressHandler: ((LLMProcessingStep) -> Void)?,
     completion: @escaping (Result<ProcessedBatchResult, Error>) -> Void)
   func generateText(prompt: String) async throws -> String
+  /// One answer to a self-contained prompt from whichever provider the user picked, with the
+  /// provider's own tools (shell, files, connectors) switched off. For prompts that carry
+  /// text from the screen, the web, or notes.
+  func generateIsolatedText(prompt: String, usageSource: AntigravityUsageSource) async throws
+    -> String
   func generateTextStreaming(prompt: String) -> AsyncThrowingStream<String, Error>
   /// Rich chat streaming with thinking, tool calls, and text events.
   /// - Parameter sessionId: Optional session ID to resume a previous conversation

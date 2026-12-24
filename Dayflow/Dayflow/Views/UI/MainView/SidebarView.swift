@@ -21,6 +21,7 @@ enum SidebarIcon: CaseIterable {
   case daily
   case weekly
   case chat
+  case tasks
   case flow
   case agents
   case bug
@@ -32,6 +33,7 @@ enum SidebarIcon: CaseIterable {
     case .daily: return "DailyIcon"
     case .weekly: return "WeeklyIcon"
     case .chat: return "ChatIcon"
+    case .tasks: return nil
     case .flow: return "FlowIcon"
     case .agents: return "AgentsIcon"
     case .bug: return nil
@@ -41,6 +43,7 @@ enum SidebarIcon: CaseIterable {
 
   var systemNameFallback: String? {
     switch self {
+    case .tasks: return "checklist"
     case .flow: return "water.waves"
     case .agents: return "sparkles"
     case .bug: return "exclamationmark.bubble.fill"
@@ -61,6 +64,7 @@ enum SidebarIcon: CaseIterable {
         localized: "sidebar.weekly", defaultValue: "Weekly",
         comment: "Short sidebar label for the weekly recap view.")
     case .chat: return String(localized: "Chat")
+    case .tasks: return "Aufgaben"
     case .flow: return String(localized: "Flow")
     case .agents: return String(localized: "Agents")
     case .bug: return String(localized: "Support")
@@ -74,6 +78,7 @@ enum SidebarIcon: CaseIterable {
     case .daily: return "daily"
     case .weekly: return "weekly"
     case .chat: return "dashboard"
+    case .tasks: return "tasks"
     case .flow: return "flow"
     case .agents: return "agents"
     case .bug: return "bug_report"
@@ -85,6 +90,7 @@ enum SidebarIcon: CaseIterable {
 struct SidebarView: View {
   @Binding var selectedIcon: SidebarIcon
   @ObservedObject private var badgeManager = NotificationBadgeManager.shared
+  @ObservedObject private var taskStore = SmartTaskStore.shared
 
   var body: some View {
     VStack(alignment: .center, spacing: SidebarMetrics.itemSpacing) {
@@ -108,6 +114,8 @@ struct SidebarView: View {
       return badgeManager.flowWaitlistUnreadCount > 0
     case .daily:
       return badgeManager.hasPendingDailyRecap
+    case .tasks:
+      return !taskStore.suggestions.isEmpty
     default:
       return false
     }
