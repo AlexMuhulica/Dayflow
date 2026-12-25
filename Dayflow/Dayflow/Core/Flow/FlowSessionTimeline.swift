@@ -91,10 +91,7 @@ final class FlowSessionTimeline: ObservableObject {
 
   /// Where the timeline lives on disk (Application Support/Dayflow/).
   let fileURL: URL = {
-    let base =
-      FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-      ?? FileManager.default.temporaryDirectory
-    let directory = base.appendingPathComponent("Dayflow", isDirectory: true)
+    let directory = FlowStorage.directory
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     return directory.appendingPathComponent("flow-session-timeline.json")
   }()

@@ -93,6 +93,7 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
   private let mirror: FlowSessionMirror
   private var cancellables: Set<AnyCancellable> = []
   private var started = false
+  private var isLoading = false
 
   init(
     fileURL: URL? = nil,
@@ -101,10 +102,7 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
     if let fileURL {
       self.fileURL = fileURL
     } else {
-      let base =
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-        ?? FileManager.default.temporaryDirectory
-      let dir = base.appendingPathComponent("Dayflow", isDirectory: true)
+      let dir = FlowStorage.directory
       try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
       self.fileURL = dir.appendingPathComponent("local-flow-state.json")
     }
@@ -484,6 +482,9 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
   // MARK: - Persistence
 
   private func save() {
+    // Loading sets the same properties whose changes save. Without this, the first of them
+    // would write the half-loaded state over the history that hasn't been read back yet.
+    guard !isLoading else { return }
     let state = PersistedState(
       tasks: tasks,
       alertStyle: alertStyle,
@@ -509,6 +510,8 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     guard let state = try? decoder.decode(PersistedState.self, from: data) else { return }
+    isLoading = true
+    defer { isLoading = false }
     tasks = state.tasks
     alertStyle = state.alertStyle
     durationMinutes = state.durationMinutes

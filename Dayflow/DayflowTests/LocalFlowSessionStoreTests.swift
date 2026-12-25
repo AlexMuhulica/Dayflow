@@ -34,7 +34,8 @@ final class LocalFlowSessionStoreTests: XCTestCase {
     let firstId = store.tasks[0].id
     store.startSession(now: Date(timeIntervalSince1970: 1_000))
     XCTAssertEqual(FlowSessionMirror.shared.snapshot.phase, .active)
-    XCTAssertEqual(FlowSessionMirror.shared.snapshot.goals, ["Write Flow UI", "Ship Gemini support"])
+    XCTAssertEqual(
+      FlowSessionMirror.shared.snapshot.goals, ["Write Flow UI", "Ship Gemini support"])
 
     // Simulate agent marking first task completed.
     store.sendEvent("tasksCompleted", payload: ["ids": [firstId]])
@@ -88,5 +89,27 @@ final class LocalFlowSessionStoreTests: XCTestCase {
     XCTAssertEqual(store2.alertStyle, .feisty)
     XCTAssertEqual(store2.durationMinutes, 45)
     XCTAssertEqual(store2.tasks.map(\.title), ["Persisted goal"])
+  }
+
+  /// Each launch reads the file once, so the sessions have to survive that more than once.
+  func testHistorySurvivesLoading() throws {
+    let store = LocalFlowSessionStore(fileURL: stateFileURL)
+    store.start()
+    store.alertStyle = .feisty
+    store.addTask("Write the report")
+    store.startSession(now: Date(timeIntervalSince1970: 1_000))
+    store.endSession(now: Date(timeIntervalSince1970: 2_800))
+    XCTAssertEqual(store.history.count, 1)
+
+    let before = try Data(contentsOf: stateFileURL)
+    XCTAssertEqual(LocalFlowSessionStore(fileURL: stateFileURL).history.count, 1)
+    XCTAssertEqual(try Data(contentsOf: stateFileURL), before)
+    XCTAssertEqual(LocalFlowSessionStore(fileURL: stateFileURL).history.count, 1)
+  }
+
+  func testTestsStayAwayFromTheUsersFlowFiles() {
+    let temporary = FileManager.default.temporaryDirectory.path
+    XCTAssertTrue(FlowStorage.directory.path.hasPrefix(temporary))
+    XCTAssertTrue(FlowSessionTimeline.shared.fileURL.path.hasPrefix(temporary))
   }
 }
