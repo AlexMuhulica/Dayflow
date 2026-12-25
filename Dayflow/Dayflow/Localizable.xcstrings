@@ -10500,6 +10500,16 @@
         }
       }
     },
+    "Agents recap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agenten-Rückblick"
+          }
+        }
+      }
+    },
     "AI output follows the app language by default. Enter a language to override it, or reset to follow the app language. Existing summaries stay unchanged." : {
       "localizations" : {
         "de" : {
@@ -18012,6 +18022,16 @@
         }
       }
     },
+    "Claude models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude-Modelle"
+          }
+        }
+      }
+    },
     "Claude Opus" : {
       "localizations" : {
         "de" : {
@@ -24712,6 +24732,16 @@
         }
       }
     },
+    "Daily brief: reading and news" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tägliches Briefing: Lesetipps und News"
+          }
+        }
+      }
+    },
     "Daily generation returned no usable items for %@." : {
       "localizations" : {
         "de" : {
@@ -24800,6 +24830,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每日回顧以全新方式呈現你的一天，並快速轉換成站立會議進度更新。"
+          }
+        }
+      }
+    },
+    "Daily recap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesrückblick"
           }
         }
       }
@@ -32351,6 +32391,16 @@
         }
       }
     },
+    "Effort" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denkaufwand"
+          }
+        }
+      }
+    },
     "Email" : {
       "localizations" : {
         "de" : {
@@ -35469,6 +35519,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aus Timeline erkennen"
+          }
+        }
+      }
+    },
+    "Finding and planning tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben erkennen und planen"
           }
         }
       }
@@ -40896,6 +40956,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在隱藏截圖中的密碼、API 金鑰、卡片與銀行帳戶資訊。"
+          }
+        }
+      }
+    },
+    "High effort" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel nachdenken"
           }
         }
       }
@@ -47183,6 +47253,16 @@
         }
       }
     },
+    "Low effort" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenig nachdenken"
+          }
+        }
+      }
+    },
     "Lower %@ limit?" : {
       "localizations" : {
         "de" : {
@@ -47937,6 +48017,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "中等"
+          }
+        }
+      }
+    },
+    "Medium effort" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittel nachdenken"
           }
         }
       }
@@ -63662,6 +63752,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "正在執行工具"
+          }
+        }
+      }
+    },
+    "Runs all day while Dayflow records." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft den ganzen Tag, solange Dayflow aufnimmt."
+          }
+        }
+      }
+    },
+    "Runs every few moments during a session." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft während einer Session alle paar Augenblicke."
           }
         }
       }
@@ -80511,6 +80621,16 @@
         }
       }
     },
+    "Used whenever Dayflow runs through the Claude CLI. Bigger models and more effort use up your Claude limit faster." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt immer, wenn Dayflow über die Claude CLI läuft. Größere Modelle und mehr Denkaufwand verbrauchen dein Claude-Limit schneller."
+          }
+        }
+      }
+    },
     "Useful, but needs work" : {
       "localizations" : {
         "de" : {
@@ -84030,6 +84150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wieder Arbeitstag: %@"
+          }
+        }
+      }
+    },
+    "Working on tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben bearbeiten"
           }
         }
       }

@@ -17,7 +17,7 @@ extension LLMService {
     let text: String
     switch try LLMProviderRoutingStore.load().primary {
     case .claude:
-      text = try await ClaudeProvider().generateText(prompt: prompt, model: "sonnet").text
+      text = try await ClaudeProvider().generateText(prompt: prompt, for: .taskSorting)
     case .chatGPT:
       text = try await Self.isolatedCodexText(prompt: prompt)
     case .gemini where GeminiTransportPreferences.usesAntigravityCLI():

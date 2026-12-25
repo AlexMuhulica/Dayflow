@@ -24,9 +24,9 @@ final class DailyBriefCommandOptionsTests: XCTestCase {
       candidatesDirectory: runDirectory.appendingPathComponent("candidates"))
   }
 
-  func testModelSplitUsesOpusForDocketAndHaikuForExtras() {
-    XCTAssertEqual(DailyBriefGenerator.Part.docket.model, "opus")
-    XCTAssertEqual(DailyBriefGenerator.Part.extras.model, "haiku")
+  func testEachPartFollowsItsOwnModelChoice() {
+    XCTAssertEqual(DailyBriefGenerator.Part.docket.claudeFeature, .dailyBrief)
+    XCTAssertEqual(DailyBriefGenerator.Part.extras.claudeFeature, .dailyBriefNews)
   }
 
   /// Docket keeps ToolSearch + Read + user connectors so it can inspect Slack/email/transcripts.
@@ -62,7 +62,7 @@ final class DailyBriefCommandOptionsTests: XCTestCase {
     let parts = runner.buildClaudeCommandParts(
       prompt: "ignored",
       imagePaths: [],
-      model: DailyBriefGenerator.model,
+      model: "sonnet",
       disableTools: false,
       profile: .structuredOutput(opts)
     )

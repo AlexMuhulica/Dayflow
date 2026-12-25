@@ -3,7 +3,7 @@
 //  Dayflow
 //
 //  Multi-provider support for the Daily brief:
-//  - Claude Code: Docket on Opus + connectors, Extras on Haiku isolated.
+//  - Claude Code: Docket with connectors, Extras isolated; models from ClaudeModelPreferences.
 //  - ChatGPT / Codex CLI: both parts via `codex exec` with live web search and a strict
 //    JSON output schema.
 //  - Gemini: both parts via the Antigravity CLI, or with an API key via Gemini 4 Hydrogen

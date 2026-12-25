@@ -91,7 +91,7 @@ enum DailyRecapProvider: String, Codable, CaseIterable, Sendable {
     case .chatgpt:
       return String(localized: "GPT-6 Astra")
     case .claude:
-      return String(localized: "Claude Opus")
+      return "Claude \(ClaudeModelPreferences.choice(for: .dailyRecap).model.title)"
     case .none:
       return String(localized: "No provider selected (Daily off)")
     }
@@ -109,7 +109,7 @@ enum DailyRecapProvider: String, Codable, CaseIterable, Sendable {
     case .chatgpt:
       return String(localized: "GPT-6 Astra")
     case .claude:
-      return String(localized: "Claude Opus")
+      return "Claude \(ClaudeModelPreferences.choice(for: .dailyRecap).model.title)"
     case .none:
       return String(localized: "Turns off Daily recap generation until you pick another provider.")
     }
@@ -141,7 +141,7 @@ enum DailyRecapProvider: String, Codable, CaseIterable, Sendable {
     case .chatgpt:
       return "gpt-6-astra"
     case .claude:
-      return "opus"
+      return ClaudeModelPreferences.choice(for: .dailyRecap).model.rawValue
     case .none:
       return nil
     }
@@ -217,7 +217,8 @@ struct DailyStandupGenerationMetadata: Codable, Equatable, Sendable {
       return modelOrTool == "gpt-5.6-sol"
         ? String(localized: "GPT-5.6 Sol") : String(localized: "GPT-6 Astra")
     case .claude:
-      return String(localized: "Claude Opus")
+      // Recaps from before the model could be chosen came from Opus.
+      return "Claude \((modelOrTool.flatMap(ClaudeModel.init(rawValue:)) ?? .opus).title)"
     case .none:
       return String(localized: "No provider")
     }

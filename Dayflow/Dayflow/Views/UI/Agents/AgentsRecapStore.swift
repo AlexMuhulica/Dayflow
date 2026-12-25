@@ -32,7 +32,6 @@ final class AgentsRecapStore: ObservableObject {
   /// How long the headless sweep may take before we give up. A heavy day of
   /// sessions has been observed to exceed 15 minutes, so allow 30.
   private static let runTimeoutSeconds: TimeInterval = 1800
-  private static let model = "claude-fable-5"
 
   struct RecapRunError: Error, Sendable {
     let message: String
@@ -189,6 +188,7 @@ final class AgentsRecapStore: ObservableObject {
       at: outputURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
     let runner = ChatCLIProcessRunner()
+    let choice = ClaudeModelPreferences.choice(for: .agentsRecap)
     let home = URL(fileURLWithPath: NSHomeDirectory())
 
     let runResult: ChatCLIRunResult
@@ -197,7 +197,8 @@ final class AgentsRecapStore: ObservableObject {
         tool: .claude,
         prompt: prompt,
         workingDirectory: home,
-        model: model,
+        model: choice.model.rawValue,
+        reasoningEffort: choice.effort.rawValue,
         timeoutSeconds: runTimeoutSeconds
       )
     } catch {
