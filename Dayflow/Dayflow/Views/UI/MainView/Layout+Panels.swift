@@ -54,9 +54,7 @@ extension MainView {
         .layoutPriority(1)
       Spacer()
     }
-    // The glass panel stays clear of the window buttons above it.
-    .padding(.top, theme.isGlass ? 26 : 0)
-    .frame(width: theme.isGlass ? 88 : 80)
+    .frame(width: 80)
     .fixedSize(horizontal: true, vertical: false)
     .frame(maxHeight: .infinity)
     .layoutPriority(1)
@@ -66,37 +64,32 @@ extension MainView {
   private var rightPanel: some View {
     // Right column: Main white panel including header + content
     ZStack {
-      Group {
-        switch selectedIcon {
-        case .settings:
-          SettingsView()
-            .padding(15)
-        case .chat:
-          ChatPanelView()
-        case .today:
-          TodayView()
-        case .tasks:
-          TasksView()
-        case .flow:
-          Color.clear
-        case .agents:
-          AgentPlaybackView()
-        case .daily:
-          DailyView(selectedDate: $selectedDate)
-        case .weekly:
-          WeeklyView()
-        case .bug:
-          BugReportView()
-            .padding(15)
-        case .timeline:
-          GeometryReader { geo in
-            timelinePanel(geo: geo)
-          }
+      switch selectedIcon {
+      case .settings:
+        SettingsView()
+          .padding(15)
+      case .chat:
+        ChatPanelView()
+      case .today:
+        TodayView()
+      case .tasks:
+        TasksView()
+      case .flow:
+        Color.clear
+      case .agents:
+        AgentPlaybackView()
+      case .daily:
+        DailyView(selectedDate: $selectedDate)
+      case .weekly:
+        WeeklyView()
+      case .bug:
+        BugReportView()
+          .padding(15)
+      case .timeline:
+        GeometryReader { geo in
+          timelinePanel(geo: geo)
         }
       }
-      // Shapes and fonts are fixed when a view is built, so a new design builds the tab again.
-      // Settings do that themselves, so the page with the switch stays open.
-      .id(selectedIcon != .settings && theme.isGlass)
 
       // Outside the switch so it keeps its web view while another tab shows.
       if flowAlive || selectedIcon == .flow {
@@ -108,7 +101,7 @@ extension MainView {
     }
     .padding(0)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .clipShape(mainPanelShape)
+    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     .background {
       if selectedIcon != .agents || !theme.isDark {
         mainPanelBackground
@@ -116,12 +109,8 @@ extension MainView {
     }
   }
 
-  private var mainPanelShape: SwiftUI.RoundedRectangle {
-    SwiftUI.RoundedRectangle(cornerRadius: theme.isGlass ? 20 : 8, style: .continuous)
-  }
-
   private var mainPanelBackground: some View {
-    let shape = mainPanelShape
+    let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
     return
       shape
       .fill(theme.panelFill)
@@ -181,7 +170,7 @@ extension MainView {
     }
   }
 
-  private var timelineContent: some View {
+  var timelineContent: some View {
     VStack(alignment: .leading, spacing: 12) {
       TabFilterBar(
         categories: categoryStore.editableCategories,
@@ -259,7 +248,7 @@ extension MainView {
     .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 
-  private var cardsToReviewPromptCount: Int {
+  var cardsToReviewPromptCount: Int {
     guard cardsToReviewCount > 0 else { return 0 }
     if hasRecentTimelineReviewRating || hasAnyTimelineReviewRating == false {
       return cardsToReviewCount
@@ -307,10 +296,8 @@ extension MainView {
   // Figma: the right panel is its own inset card (5pt from the panel edges,
   // 6pt radius, hairline border) rather than a flush column.
   private func timelineRightColumn(geo: GeometryProxy) -> some View {
-    // In glass it runs parallel to the corner of the main panel around it.
-    let inset: CGFloat = theme.isGlass ? 6 : 5
-    let shape = SwiftUI.RoundedRectangle(
-      cornerRadius: theme.isGlass ? 14 : 6, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+    let inset: CGFloat = 5
 
     return ZStack(alignment: .topLeading) {
       switch timelineMode {
@@ -339,7 +326,7 @@ extension MainView {
   }
 
   @ViewBuilder
-  private func dayTimelineInspectorContent(geo: GeometryProxy) -> some View {
+  func dayTimelineInspectorContent(geo: GeometryProxy) -> some View {
     let reviewPromptCount = cardsToReviewPromptCount
 
     if let activity = selectedActivity {
@@ -390,7 +377,7 @@ extension MainView {
   }
 
   @ViewBuilder
-  private func weekTimelineInspectorContent(geo: GeometryProxy) -> some View {
+  func weekTimelineInspectorContent(geo: GeometryProxy) -> some View {
     if let activity = selectedActivity, isWeekTimelineInspectorVisible {
       timelineActivityInspector(activity: activity, geo: geo)
         .id(activity.id)
@@ -428,7 +415,7 @@ extension MainView {
       )
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .allowsHitTesting(!feedbackModalVisible)
-      .padding(.bottom, rateSummaryFooterHeight)
+      .padding(.bottom, theme.isGlass ? 42 : rateSummaryFooterHeight)
 
       if !feedbackModalVisible {
         TimelineRateSummaryView(
@@ -526,7 +513,17 @@ extension MainView {
       .frame(minWidth: stylePreviewAfter ? 122 : 104)
       .frame(height: stylePreviewAfter ? 26 : 23)
       .foregroundColor(textColor)
-      .modifier(TimelineFooterPill(fill: background, stroke: stroke))
+      .background(background)
+      .background {
+        if theme.isDark {
+          Rectangle().fill(.ultraThinMaterial)
+        }
+      }
+      .clipShape(RoundedRectangle(cornerRadius: 7))
+      .overlay(
+        RoundedRectangle(cornerRadius: 7)
+          .strokeBorder(stroke, lineWidth: 1)
+      )
       .contentShape(Rectangle())
     }
     .buttonStyle(ShrinkButtonStyle())

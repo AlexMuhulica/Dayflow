@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-/// The peach glass of the timeline header, for whatever is switched on. In the glass look it is
-/// a raised capsule in neutral colors.
+/// The peach glass of the timeline header, for whatever is switched on.
 struct DayflowGlassCapsule: View {
   @Environment(\.dayflowTheme) private var theme
 
@@ -17,7 +16,6 @@ struct DayflowGlassCapsule: View {
     shape.fill(theme.controlFill)
       .overlay(InnerGlow(shape: shape, color: theme.controlInnerGlow, radius: 3))
       .overlay(shape.strokeBorder(theme.controlBorder, lineWidth: 0.75))
-      .shadow(color: .black.opacity(theme.isGlass ? 0.12 : 0), radius: 2, y: 1)
   }
 }
 
@@ -26,10 +24,12 @@ struct DayflowCapsuleBackground: ViewModifier {
   var isOn = false
 
   func body(content: Content) -> some View {
+    if theme.isGlass { content.modifier(GlassCapsule(isOn: isOn)) } else { classic(content) }
+  }
+
+  private func classic(_ content: Content) -> some View {
     content.background {
-      if isOn, theme.isGlass {
-        Capsule(style: .continuous).fill(theme.accent.opacity(theme.isDark ? 0.3 : 0.18))
-      } else if isOn {
+      if isOn {
         DayflowGlassCapsule()
       } else {
         Capsule(style: .continuous).fill(theme.secondaryButtonFill)
@@ -117,6 +117,20 @@ struct DayflowSegments<Value: Hashable>: View {
   let options: [DayflowOption<Value>]
 
   var body: some View {
+    if theme.isGlass {
+      Picker("", selection: $selection) {
+        ForEach(options, id: \.value) { Text($0.title).tag($0.value) }
+      }
+      .pickerStyle(.segmented)
+      .labelsHidden()
+      .controlSize(.large)
+      .fixedSize()
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     HStack(spacing: 0) {
       ForEach(options, id: \.value) { option in
         let isSelected = option.value == selection
@@ -157,8 +171,20 @@ struct DayflowSegments<Value: Hashable>: View {
 }
 
 /// A button that is a capsule; the filled one is the main action.
-struct DayflowPillButtonStyle: ButtonStyle {
+struct DayflowPillButtonStyle: PrimitiveButtonStyle {
   var isPrimary = false
+
+  func makeBody(configuration: Configuration) -> some View {
+    if DayflowDesignStore.isGlass {
+      Button(configuration).buttonStyle(GlassContentButtonStyle(isPrimary: isPrimary))
+    } else {
+      Button(configuration).buttonStyle(ClassicPillButtonStyle(isPrimary: isPrimary))
+    }
+  }
+}
+
+private struct ClassicPillButtonStyle: ButtonStyle {
+  let isPrimary: Bool
 
   func makeBody(configuration: Configuration) -> some View {
     Pill(isPrimary: isPrimary) { configuration.label }
@@ -185,25 +211,33 @@ struct DayflowPill: ViewModifier {
   let isPrimary: Bool
 
   func body(content: Content) -> some View {
+    if theme.isGlass {
+      content
+        .font(.system(size: 13))
+        .padding(.horizontal, 12)
+        .frame(height: DayflowCapsuleLabel.height)
+        .modifier(GlassCapsule(isPrimary: isPrimary))
+    } else {
+      classic(content)
+    }
+  }
+
+  private func classic(_ content: Content) -> some View {
     content
       .font(.custom("Figtree", size: 13).weight(.medium))
       .foregroundColor(isPrimary ? theme.primaryButtonText : theme.secondaryButtonText)
       .padding(.horizontal, 12)
       .padding(.vertical, 7)
       .background {
-        if theme.isGlass {
-          DayflowGlass(shape: Capsule(), tint: isPrimary ? theme.primaryButtonFill : nil)
-        } else {
-          Capsule().fill(isPrimary ? theme.primaryButtonFill : theme.secondaryButtonFill)
-            .overlay {
-              if isPrimary {
-                InnerGlow(shape: Capsule(), color: theme.primaryButtonInnerGlow, radius: 3)
-              }
+        Capsule().fill(isPrimary ? theme.primaryButtonFill : theme.secondaryButtonFill)
+          .overlay {
+            if isPrimary {
+              InnerGlow(shape: Capsule(), color: theme.primaryButtonInnerGlow, radius: 3)
             }
-            .overlay(
-              Capsule().strokeBorder(
-                isPrimary ? theme.primaryButtonBorder : theme.secondaryButtonBorder, lineWidth: 1))
-        }
+          }
+          .overlay(
+            Capsule().strokeBorder(
+              isPrimary ? theme.primaryButtonBorder : theme.secondaryButtonBorder, lineWidth: 1))
       }
       .contentShape(Capsule())
   }

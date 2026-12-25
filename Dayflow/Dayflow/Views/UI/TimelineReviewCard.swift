@@ -49,7 +49,7 @@ struct TimelineReviewCard: View {
   var body: some View {
     ZStack(alignment: .top) {
       RoundedRectangle(cornerRadius: 8)
-        .fill(Color.white)
+        .fill(ReviewTone.card)
         .shadow(color: Color.black.opacity(0.18), radius: 14, x: 0, y: 8)
 
       VStack(spacing: 0) {
@@ -100,7 +100,7 @@ struct TimelineReviewCard: View {
         VStack(alignment: .leading, spacing: 12) {
           Text(activity.title)
             .font(.custom("InstrumentSerif-Regular", size: 24))
-            .foregroundColor(Color.black)
+            .foregroundColor(ReviewTone.ink("000000"))
             .lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -113,7 +113,7 @@ struct TimelineReviewCard: View {
           ScrollView(.vertical, showsIndicators: true) {
             Text(summaryText)
               .font(.custom("Figtree", size: 14).weight(.medium))
-              .foregroundColor(Color(hex: "333333"))
+              .foregroundColor(ReviewTone.ink("333333"))
               .lineSpacing(3)
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding(.trailing, 4)
@@ -126,7 +126,7 @@ struct TimelineReviewCard: View {
             Spacer()
             Text(progressText)
               .font(.custom("Figtree", size: 10).weight(.medium))
-              .foregroundColor(Color(hex: "AFAFAF"))
+              .foregroundColor(ReviewTone.soft("AFAFAF"))
           }
         }
         .frame(maxHeight: .infinity, alignment: .top)

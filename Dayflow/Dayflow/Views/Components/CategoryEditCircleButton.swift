@@ -10,9 +10,20 @@ struct CategoryEditCircleButton: View {
   var accessibilityLabel: String = String(localized: "Edit categories")
 
   var body: some View {
+    if theme.isGlass {
+      Button(accessibilityLabel, systemImage: "pencil", action: action)
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+        .help(accessibilityLabel)
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     let resolvedIconSize = iconSize ?? diameter * 0.6
 
-    Button(action: action) {
+    return Button(action: action) {
       Image("CategoryEditButton")
         .resizable()
         .renderingMode(.template)

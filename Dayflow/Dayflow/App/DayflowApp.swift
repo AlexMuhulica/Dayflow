@@ -18,6 +18,7 @@ struct AppRootView: View {
   @State private var goalFlowPresentation: DayGoalFlowPresentation? = nil
   @State private var isShowingGettingStartedTour = false
   @State private var isGettingStartedTourReplay = false
+  @ObservedObject private var design = DayflowDesignStore.shared
   /// True while the Spring card (or the booking page it opens) is up.
   @State private var isShowingSpringSplash = false
 
@@ -103,11 +104,31 @@ struct AppRootView: View {
         showSurveyIfEligible(source: "launch")
       }
     }
+    .sheet(
+      item: Binding(
+        get: { design.isGlass ? goalFlowPresentation : nil },
+        set: { if design.isGlass { goalFlowPresentation = $0 } })
+    ) { presentation in
+      GlassDayGoalSheet(presentation: presentation)
+        .resolveDayflowTheme()
+    }
+    .sheet(
+      isPresented: Binding(
+        get: { design.isGlass && isShowingGettingStartedTour },
+        set: { if !$0, design.isGlass, isShowingGettingStartedTour { finishGettingStartedTour() } })
+    ) {
+      GettingStartedTourView(
+        isReplay: isGettingStartedTourReplay, onFinish: finishGettingStartedTour
+      )
+      .resolveDayflowTheme()
+    }
     .sheet(item: $whatsNewNote, onDismiss: handleWhatsNewDismissed) { note in
       ZStack {
         // Backdrop
-        Color.black.opacity(0.4)
-          .ignoresSafeArea()
+        if !design.isGlass {
+          Color.black.opacity(0.4)
+            .ignoresSafeArea()
+        }
 
         WhatsNewView(releaseNote: note) {
           closeWhatsNew()
@@ -119,7 +140,7 @@ struct AppRootView: View {
 
   @ViewBuilder
   private var goalFlowOverlay: some View {
-    if let goalFlowPresentation {
+    if let goalFlowPresentation, !design.isGlass {
       DayGoalFlowOverlay(
         presentation: goalFlowPresentation,
         onDismiss: {
@@ -137,7 +158,7 @@ struct AppRootView: View {
 
   @ViewBuilder
   private var gettingStartedTourOverlay: some View {
-    if isShowingGettingStartedTour {
+    if isShowingGettingStartedTour, !design.isGlass {
       GettingStartedTourOverlay(
         isReplay: isGettingStartedTourReplay, onFinish: finishGettingStartedTour
       )
@@ -450,6 +471,7 @@ struct DayflowApp: App {
       // Inline background behind the main app UI only
       .background {
         MainWindowRegistrationView()
+        GlassWindowChrome(isGlass: didOnboard && design.isGlass)
 
         if didOnboard {
           DayflowWindowBackground()
@@ -460,8 +482,12 @@ struct DayflowApp: App {
       }
       // Use an explicit scheme even for System; clearing an override can lag until focus changes.
       .preferredColorScheme(
-        didOnboard ? appearance.colorScheme(system: systemAppearance.colorScheme) : .light
+        !didOnboard
+          ? .light
+          : design.isGlass && design.showsDarkPage
+            ? .dark : appearance.colorScheme(system: systemAppearance.colorScheme)
       )
+      .tint(design.tint)
       .resolveDayflowTheme()
       .resolveStylePreview()
       .onAppear {

@@ -93,9 +93,10 @@ struct TimelineCalendarPopover: View {
     @Environment(\.dayflowTheme) private var theme
 
     func body(content: Content) -> some View {
-      let shape = RoundedRectangle(cornerRadius: theme.isGlass ? 12 : 8, style: .continuous)
+      let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
       if theme.isGlass {
-        content.background { DayflowGlass(shape: shape, tint: theme.popoverFill) }
+        // The system's popover is the surface.
+        content
       } else {
         content
           .background {

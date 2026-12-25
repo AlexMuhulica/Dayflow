@@ -5,11 +5,13 @@ import SwiftUI
 extension ChatView {
   var chatContent: some View {
     VStack(alignment: .leading, spacing: 0) {
-      chatHeaderBar
+      if !theme.isGlass { chatHeaderBar }
       messagesArea
 
-      Divider()
-        .background(theme.dailyGridBorder)
+      if !theme.isGlass {
+        Divider()
+          .background(theme.dailyGridBorder)
+      }
 
       // Input area
       inputArea
@@ -248,6 +250,17 @@ extension ChatView {
     }
   }
 
+  var historyPanel: some View {
+    ChatHistoryPanel(
+      conversations: chatService.conversations,
+      currentConversationID: chatService.currentConversationID,
+      isProcessing: chatService.isProcessing,
+      onSelect: { openConversation($0) },
+      onDelete: { chatService.deleteConversation(id: $0.id) },
+      onNewChat: { resetConversation() }
+    )
+  }
+
   // MARK: - Debug Panel
 
   var debugPanel: some View {
@@ -294,14 +307,7 @@ extension ChatView {
         .padding(12)
       }
     }
-    .frame(width: 350)
-    .background(theme.chatSidePanelFill)
-    .overlay(
-      Rectangle()
-        .fill(theme.dailyGridBorder)
-        .frame(width: 1),
-      alignment: .leading
-    )
+    .modifier(ChatSidePanel(width: 350))
   }
 
   // MARK: - Memory Panel
@@ -378,14 +384,7 @@ extension ChatView {
       }
       .padding(12)
     }
-    .frame(width: 360)
-    .background(theme.chatSidePanelFill)
-    .overlay(
-      Rectangle()
-        .fill(theme.dailyGridBorder)
-        .frame(width: 1),
-      alignment: .leading
-    )
+    .modifier(ChatSidePanel(width: 360))
   }
 
   // MARK: - Welcome View
@@ -393,25 +392,29 @@ extension ChatView {
   var welcomeView: some View {
     VStack(spacing: 0) {
       ZStack {
-        RoundedRectangle(cornerRadius: 24, style: .continuous)
-          .fill(theme.summaryCardFill)
-          .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-              .stroke(theme.summaryCardBorder, lineWidth: 1)
-          )
-          .shadow(color: theme.summaryCardShadow, radius: 20, x: 0, y: 10)
+        if !theme.isGlass {
+          RoundedRectangle(cornerRadius: 24, style: .continuous)
+            .fill(theme.summaryCardFill)
+            .overlay(
+              RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(theme.summaryCardBorder, lineWidth: 1)
+            )
+            .shadow(color: theme.summaryCardShadow, radius: 20, x: 0, y: 10)
+        }
 
         VStack(spacing: 16) {
           HStack(alignment: .center, spacing: 12) {
-            ZStack {
-              Circle()
-                .fill(theme.controlFill)
-                .overlay(Circle().strokeBorder(theme.controlBorder, lineWidth: 0.75))
-              Image(systemName: "bubble.left.and.bubble.right.fill")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(theme.accentText)
+            if !theme.isGlass {
+              ZStack {
+                Circle()
+                  .fill(theme.controlFill)
+                  .overlay(Circle().strokeBorder(theme.controlBorder, lineWidth: 0.75))
+                Image(systemName: "bubble.left.and.bubble.right.fill")
+                  .font(.system(size: 18, weight: .semibold))
+                  .foregroundColor(theme.accentText)
+              }
+              .frame(width: 42, height: 42)
             }
-            .frame(width: 42, height: 42)
 
             VStack(alignment: .leading, spacing: 2) {
               Text("Ask about your Dayflow data")
@@ -658,9 +661,11 @@ extension ChatView {
       )
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      Rectangle()
-        .fill(theme.inputBorder)
-        .frame(height: 1)
+      if !theme.isGlass {
+        Rectangle()
+          .fill(theme.inputBorder)
+          .frame(height: 1)
+      }
 
       // Bottom toolbar
       HStack(spacing: 8) {
@@ -690,67 +695,72 @@ extension ChatView {
           )
         }
 
-        // Send button
-        Button(action: { submitCurrentInputIfAllowed() }) {
-          ZStack {
-            if chatService.isProcessing {
-              ProgressView()
-                .scaleEffect(0.6)
-                .tint(Color.white)
-            } else {
-              Image(systemName: "arrow.up")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(.white)
-            }
-          }
-          .frame(width: 32, height: 32)
-          .background(
-            canSubmitCurrentInput
-              ? LinearGradient(
-                colors: [Color(hex: "FAA457"), Color(hex: "F96E00")],
-                startPoint: .top,
-                endPoint: .bottom
-              )
-              : LinearGradient(
-                colors: [theme.textMuted, theme.textMuted.opacity(0.8)],
-                startPoint: .top,
-                endPoint: .bottom
-              )
-          )
-          .clipShape(Circle())
-          .overlay(
-            Circle()
-              .stroke(Color.white.opacity(0.55), lineWidth: 0.8)
-          )
-          .shadow(
-            color: canSubmitCurrentInput ? Color(hex: "D37E2D").opacity(0.35) : Color.clear,
-            radius: 8,
-            x: 0,
-            y: 3
-          )
+        if theme.isGlass {
+          GlassSendButton(action: submitCurrentInputIfAllowed)
+            .disabled(!canSubmitCurrentInput)
+        } else {
+          classicSendButton
         }
-        .buttonStyle(PressScaleButtonStyle(isEnabled: canSubmitCurrentInput))
-        .disabled(!canSubmitCurrentInput)
       }
       .padding(.horizontal, 12)
       .padding(.vertical, 9)
       .frame(minHeight: 48)
     }
-    .background(
-      RoundedRectangle(cornerRadius: 16, style: .continuous)
-        .fill(theme.inputFill)
-    )
-    .overlay(
-      RoundedRectangle(cornerRadius: 16, style: .continuous)
-        .stroke(composerBorderColor, lineWidth: isInputFocused ? 1.2 : 1)
-    )
-    .shadow(color: theme.summaryCardShadow, radius: 14, x: 0, y: 6)
+    .modifier(ChatComposerSurface(border: composerBorderColor, isFocused: isInputFocused))
     .animation(.easeOut(duration: 0.16), value: isInputFocused)
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
   }
 
+  private var classicSendButton: some View {
+    Button(action: { submitCurrentInputIfAllowed() }) {
+      ZStack {
+        if chatService.isProcessing {
+          ProgressView()
+            .scaleEffect(0.6)
+            .tint(Color.white)
+        } else {
+          Image(systemName: "arrow.up")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundColor(.white)
+        }
+      }
+      .frame(width: 32, height: 32)
+      .background(
+        canSubmitCurrentInput
+          ? LinearGradient(
+            colors: [Color(hex: "FAA457"), Color(hex: "F96E00")],
+            startPoint: .top,
+            endPoint: .bottom
+          )
+          : LinearGradient(
+            colors: [theme.textMuted, theme.textMuted.opacity(0.8)],
+            startPoint: .top,
+            endPoint: .bottom
+          )
+      )
+      .clipShape(Circle())
+      .overlay(
+        Circle()
+          .stroke(Color.white.opacity(0.55), lineWidth: 0.8)
+      )
+      .shadow(
+        color: canSubmitCurrentInput ? Color(hex: "D37E2D").opacity(0.35) : Color.clear,
+        radius: 8,
+        x: 0,
+        y: 3
+      )
+    }
+    .buttonStyle(PressScaleButtonStyle(isEnabled: canSubmitCurrentInput))
+    .disabled(!canSubmitCurrentInput)
+  }
+
+  @ViewBuilder
   var providerToggle: some View {
+    if theme.isGlass { glassProviderMenu } else { classicProviderToggle }
+  }
+
+  private var classicProviderToggle: some View {
     HStack(spacing: 6) {
       ProviderTogglePill(
         title: String(localized: "Gemini"),

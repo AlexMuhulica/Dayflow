@@ -6,10 +6,14 @@ struct PrivacyShieldUpgradeModal: View {
   @ObservedObject private var shield = PrivacyShield.shared
 
   private let accent = Color(hex: "F3854B")
-  private let ink = Color(hex: "1F1B18")
-  private let body2 = Color(hex: "4A4440")
+  private let ink = DayflowDesignStore.isGlass ? Color.primary : Color(hex: "1F1B18")
+  private let body2 = DayflowDesignStore.isGlass ? Color.secondary : Color(hex: "4A4440")
 
   var body: some View {
+    if DayflowDesignStore.isGlass { card } else { classicModal }
+  }
+
+  private var classicModal: some View {
     ZStack {
       // The window behind is blurred by MainView; this only dims it a little and closes on click.
       Color.black.opacity(0.08)
@@ -17,33 +21,37 @@ struct PrivacyShieldUpgradeModal: View {
         .contentShape(Rectangle())
         .onTapGesture { close(method: "backdrop") }
 
-      // Sized to the text, with the demo half stretched to the same height.
-      HStack(spacing: 0) {
-        details
-          .frame(width: 366)
-        demo
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-      }
-      .frame(width: 720)
-      .fixedSize(horizontal: false, vertical: true)
-      .background(Color.white)
-      .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-      .overlay(alignment: .topTrailing) {
-        Button(action: { close(method: "close_button") }) {
-          Image(systemName: "xmark")
-            .font(.system(size: 10, weight: .semibold))
-            .foregroundColor(.white)
-            .frame(width: 22, height: 22)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .pointingHandCursorOnHover()
-        .padding(8)
-        .accessibilityLabel(Text("Close"))
-      }
-      .shadow(color: .black.opacity(0.18), radius: 24, x: 0, y: 8)
+      card
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .shadow(color: .black.opacity(0.18), radius: 24, x: 0, y: 8)
     }
     .onExitCommand { close(method: "escape") }
+  }
+
+  /// Sized to the text, with the demo half stretched to the same height.
+  private var card: some View {
+    HStack(spacing: 0) {
+      details
+        .frame(width: 366)
+      demo
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    .frame(width: 720)
+    .fixedSize(horizontal: false, vertical: true)
+    .background(DayflowDesignStore.isGlass ? Color.clear : Color.white)
+    .overlay(alignment: .topTrailing) {
+      Button(action: { close(method: "close_button") }) {
+        Image(systemName: "xmark")
+          .font(.system(size: 10, weight: .semibold))
+          .foregroundColor(.white)
+          .frame(width: 22, height: 22)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .pointingHandCursorOnHover()
+      .padding(8)
+      .accessibilityLabel(Text("Close"))
+    }
   }
 
   private var details: some View {

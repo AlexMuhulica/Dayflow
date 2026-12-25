@@ -32,12 +32,21 @@ struct DayflowSurfaceButton<Content: View>: View {
   private let hoverAnim = Animation.spring(response: 0.22, dampingFraction: 0.85)
   private let pressAnim = Animation.spring(response: 0.26, dampingFraction: 0.75)
 
-  /// A capsule in glass; the radius only has to be more than half the height.
-  private var shape: SwiftUI.RoundedRectangle {
-    SwiftUI.RoundedRectangle(cornerRadius: theme.isGlass ? 100 : cornerRadius)
+  var body: some View {
+    if theme.isGlass {
+      Button(action: action) {
+        HStack(spacing: 8, content: content)
+          .frame(minWidth: minWidth.map { max(0, $0 - 28) })
+      }
+      .buttonStyle(
+        GlassContentButtonStyle(
+          isPrimary: foreground == .white || foreground == theme.primaryButtonText))
+    } else {
+      classic
+    }
   }
 
-  var body: some View {
+  private var classic: some View {
     Button(action: {
       withAnimation(pressAnim) { isPressed = true }
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
@@ -56,18 +65,16 @@ struct DayflowSurfaceButton<Content: View>: View {
       .background(background)
       .overlay(
         Group {
-          if theme.isGlass {
-            shape.strokeBorder(theme.panelBorder.opacity(0.35), lineWidth: 0.75)
-          } else if isSecondaryStyle {
-            shape
+          if isSecondaryStyle {
+            RoundedRectangle(cornerRadius: cornerRadius)
               .inset(by: 0.75)
               .stroke(Color(red: 0.25, green: 0.17, blue: 0), lineWidth: 1.5)
           } else if showOverlayStroke {
-            shape
+            RoundedRectangle(cornerRadius: cornerRadius)
               .inset(by: 0.75)
               .stroke(.white.opacity(0.17), lineWidth: 1.5)
           } else {
-            shape
+            RoundedRectangle(cornerRadius: cornerRadius)
               .inset(by: 0.5)
               .stroke(isHovered ? borderColor.opacity(1.0) : borderColor, lineWidth: 1)
           }
@@ -77,21 +84,21 @@ struct DayflowSurfaceButton<Content: View>: View {
         Group {
           if let innerGlowColor {
             InnerGlow(
-              shape: shape,
+              shape: RoundedRectangle(cornerRadius: cornerRadius),
               color: innerGlowColor,
               radius: 3
             )
           }
         }
       )
-      .clipShape(shape)
-      .if(isSecondaryStyle && !theme.isGlass) { view in
+      .cornerRadius(cornerRadius)
+      .if(isSecondaryStyle) { view in
         view
           .shadow(color: .black.opacity(0.25), radius: 0.25, x: 0, y: 0.5)
           .shadow(color: .black.opacity(0.16), radius: 0.5, x: 0, y: 1)
           .shadow(color: .black.opacity(0.3), radius: 6, x: 0, y: 2)
       }
-      .if(!isSecondaryStyle || theme.isGlass) { view in
+      .if(!isSecondaryStyle) { view in
         view
           .shadow(
             color: .black.opacity(showShadow ? (isHovered ? 0.10 : 0.06) : 0),

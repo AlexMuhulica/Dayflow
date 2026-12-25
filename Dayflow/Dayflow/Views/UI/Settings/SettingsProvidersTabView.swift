@@ -402,6 +402,7 @@ struct SettingsProvidersTabView: View {
             }
           }
           .pickerStyle(.menu)
+          .tint(nil)
           .onChange(of: viewModel.selectedAntigravityModel) { _, newValue in
             viewModel.persistAntigravityModelSelection(newValue)
           }

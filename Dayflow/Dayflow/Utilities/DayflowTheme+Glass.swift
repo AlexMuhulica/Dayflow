@@ -2,8 +2,8 @@
 //  DayflowTheme+Glass.swift
 //  Dayflow
 //
-//  The palettes of the glass look: neutral greys and hairlines on frosted glass, with
-//  Dayflow's orange kept for what is selected and for the main action.
+//  The palettes of the glass look: the system's label colors on a neutral frosted window.
+//  Dayflow's orange is only for what is selected and for the one main action.
 //
 
 import SwiftUI
@@ -11,45 +11,33 @@ import SwiftUI
 extension DayflowTheme {
   static let glassLight = DayflowTheme.light.glass(
     GlassTones(
-      ink: Color(hex: "1D1D1F"), inkSoft: Color(hex: "55555A"), inkFaint: Color(hex: "6E6E73"),
-      inkFaintest: Color(hex: "86868B"),
-      accent: Color(hex: "F0722F"), accentText: Color(hex: "D9591A"),
-      fill: Color.white.opacity(0.62), recess: Color.black.opacity(0.055),
-      hairline: Color.black.opacity(0.08), solid: Color(hex: "F7F5F6"),
-      windowBackground: AnyShapeStyle(
-        LinearGradient(
-          stops: [
-            .init(color: Color(hex: "B9D3FB"), location: 0),
-            .init(color: Color(hex: "D9CFF7"), location: 0.42),
-            .init(color: Color(hex: "FFD0B4"), location: 1),
-          ], startPoint: .topLeading, endPoint: .bottomTrailing)),
-      panel: Color.white.opacity(0.72), panelBorder: Color.white.opacity(0.85)))
+      ink: Color(nsColor: .labelColor), inkSoft: Color(nsColor: .secondaryLabelColor),
+      inkFaint: Color(nsColor: .secondaryLabelColor),
+      inkFaintest: Color(nsColor: .tertiaryLabelColor),
+      accent: Color(hex: "F0722F"), accentText: Color(hex: "D2541A"),
+      card: Color.white.opacity(0.75), recess: Color.black.opacity(0.055),
+      hairline: Color.black.opacity(0.08), solid: Color(hex: "F6F6F7"),
+      window: Color(hex: "F6F6F7").opacity(0.86)))
 
   static let glassDark = DayflowTheme.dark.glass(
     GlassTones(
-      ink: Color.white.opacity(0.95), inkSoft: Color.white.opacity(0.72),
-      inkFaint: Color.white.opacity(0.6), inkFaintest: Color.white.opacity(0.48),
+      ink: Color(nsColor: .labelColor), inkSoft: Color(nsColor: .secondaryLabelColor),
+      inkFaint: Color(nsColor: .secondaryLabelColor),
+      inkFaintest: Color(nsColor: .tertiaryLabelColor),
       accent: Color(hex: "FF8A4C"), accentText: Color(hex: "FF9A66"),
-      fill: Color.white.opacity(0.09), recess: Color.black.opacity(0.24),
-      hairline: Color.white.opacity(0.13), solid: Color(hex: "262733"),
-      windowBackground: AnyShapeStyle(
-        LinearGradient(
-          stops: [
-            .init(color: Color(hex: "1E2A45"), location: 0),
-            .init(color: Color(hex: "29264A"), location: 0.5),
-            .init(color: Color(hex: "452B45"), location: 1),
-          ], startPoint: .topLeading, endPoint: .bottomTrailing)),
-      panel: Color(hex: "181A28").opacity(0.55), panelBorder: Color.white.opacity(0.12)))
+      card: Color.white.opacity(0.07), recess: Color.white.opacity(0.08),
+      hairline: Color.white.opacity(0.1), solid: Color(hex: "1E1E20"),
+      window: Color(hex: "1E1E20").opacity(0.8)))
 
   private struct GlassTones {
     let ink, inkSoft, inkFaint, inkFaintest: Color
     let accent, accentText: Color
-    /// Raised above the panel, sunk into it, and the line around both.
-    let fill, recess, hairline: Color
-    /// What the panel looks like when nothing may shine through.
+    /// Raised above the page, sunk into it, and the line between things.
+    let card, recess, hairline: Color
+    /// What the page looks like when nothing may shine through.
     let solid: Color
-    let windowBackground: AnyShapeStyle
-    let panel, panelBorder: Color
+    /// Laid over the blurred desktop.
+    let window: Color
   }
 
   /// Everything not named here keeps its classic value, above all the colors of charts.
@@ -57,20 +45,12 @@ extension DayflowTheme {
     var theme = self
     theme.isGlass = true
 
-    theme.windowBackground = tones.windowBackground
-    theme.panelFill = AnyShapeStyle(tones.panel)
-    theme.panelBorder = tones.panelBorder
-    theme.panelShadow = Color.black.opacity(isDark ? 0.3 : 0.1)
+    theme.windowBackground = AnyShapeStyle(tones.window)
+    theme.panelFill = AnyShapeStyle(Color.clear)
+    theme.panelBorder = .clear
+    theme.panelShadow = .clear
     theme.panelInnerGlow = .clear
     theme.panelSolid = tones.solid
-
-    theme.sidebarSelectedFill = Self.flat(tones.accent.opacity(isDark ? 0.24 : 0.15))
-    theme.sidebarSelectedBorder = .clear
-    theme.sidebarSelectedShadow = .clear
-    theme.sidebarLabel = tones.inkSoft
-    theme.sidebarLabelActive = tones.accentText
-    theme.sidebarIcon = tones.inkSoft
-    theme.sidebarIconActive = tones.accentText
 
     theme.textPrimary = tones.ink
     theme.textSecondary = tones.inkSoft
@@ -79,70 +59,88 @@ extension DayflowTheme {
     theme.accent = tones.accent
     theme.accentText = tones.accentText
 
-    theme.controlFill = isDark ? Color.white.opacity(0.2) : Color.white.opacity(0.95)
-    theme.controlBorder = isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.05)
+    theme.controlFill = isDark ? Color.white.opacity(0.18) : Color.white
+    theme.controlBorder = .clear
+    theme.controlInnerGlow = .clear
     theme.controlText = tones.ink
     theme.segmentTrackFill = tones.recess
     theme.segmentTrackBorder = .clear
     theme.segmentInactiveText = tones.inkSoft
     theme.editButtonFill = tones.recess
     theme.editButtonBorder = .clear
+    theme.editButtonInnerGlow = .clear
 
-    theme.chipFill = tones.fill
-    theme.chipBorder = tones.hairline
+    theme.chipFill = tones.recess
+    theme.chipBorder = .clear
     theme.chipText = tones.ink
     theme.hourLabel = tones.inkFaint
-    theme.hourLabelFuture = tones.inkFaint.opacity(0.6)
+    theme.hourLabelFuture = tones.inkFaintest
     theme.hourLine = tones.hairline
 
-    theme.cardFill = isDark ? Color.white.opacity(0.09) : Color.white.opacity(0.85)
+    theme.cardFill = tones.card
     theme.cardBorder = tones.hairline
+    theme.cardInnerGlow = .clear
     theme.cardTitle = tones.ink
     theme.cardTime = tones.inkFaint
+    theme.cardFailedFill = tones.accent.opacity(0.12)
+    theme.pausedCardGradient = Self.flat(tones.recess)
+    theme.pausedCardText = tones.inkSoft
 
-    theme.rightPanelFill = isDark ? Color.white.opacity(0.05) : Color.white.opacity(0.5)
-    theme.rightPanelBorder = tones.panelBorder.opacity(isDark ? 0.7 : 1)
-    theme.rightPanelShadow = Color.black.opacity(isDark ? 0 : 0.05)
+    theme.rightPanelFill = .clear
+    theme.rightPanelBorder = .clear
+    theme.rightPanelShadow = .clear
     theme.rightPanelDivider = tones.hairline
-    theme.targetsFill = tones.fill
-    theme.targetsBorder = tones.hairline
-    theme.summaryCardFill = tones.fill
+    theme.targetsFill = .clear
+    theme.targetsBorder = .clear
+    theme.targetsTrackFill = tones.recess
+    theme.targetsTrackBorder = .clear
+    theme.targetsBubbleFill = tones.solid
+    theme.targetsBubbleBorder = tones.hairline
+    theme.summaryCardFill = tones.card
     theme.summaryCardBorder = tones.hairline
     theme.summaryCardShadow = .clear
-    theme.summaryValue = tones.accentText
+    theme.summaryCardInnerGlow = .clear
+    theme.summaryValue = tones.ink
+    theme.donutRingBackground = .clear
+    theme.donutCenterFill = .clear
+    theme.donutShadow = .clear
 
     theme.secondaryButtonFill = tones.recess
     theme.secondaryButtonBorder = .clear
     theme.secondaryButtonText = tones.ink
-    // Darker than the accent, so white text on it stays readable.
-    theme.primaryButtonFill = Color(hex: isDark ? "DD5F26" : "E5601A")
-    theme.primaryButtonBorder = Color.white.opacity(0.3)
+    // The same as the app's accent color. Darker than the text accent, so white text on it stays readable.
+    theme.primaryButtonFill = Color(hex: isDark ? "E96A2C" : "E5601A")
+    theme.primaryButtonBorder = .clear
+    theme.primaryButtonInnerGlow = .clear
 
-    theme.popoverFill = isDark ? tones.solid.opacity(0.55) : Color.white.opacity(0.55)
+    theme.popoverFill = tones.solid
     theme.popoverBorder = tones.hairline
-    theme.sheetCardFill = tones.fill
+    theme.sheetOverlay = Color.black.opacity(isDark ? 0.45 : 0.25)
+    theme.sheetCardFill = tones.card
     theme.sheetCardBorder = tones.hairline
-    theme.sheetPanelFill = tones.fill
+    theme.sheetPanelFill = tones.card
     theme.sheetPanelBorder = tones.hairline
     theme.sheetInnerBoxFill = tones.recess
     theme.sheetInnerBoxBorder = .clear
 
-    theme.dailyGridFill = tones.fill
+    theme.dailyGridFill = tones.card
     theme.dailyGridBorder = tones.hairline
-    theme.dailyTotalsFill = tones.recess
+    theme.dailyTotalsFill = .clear
+    theme.dailyEmptyCell = tones.recess
     theme.dailyDistractionTrack = tones.recess
     theme.dailyDistractionTrackBorder = .clear
-    theme.standupCardGradient = Self.flat(tones.fill)
+    theme.standupCardGradient = Self.flat(tones.card)
     theme.standupCardBorder = tones.hairline
-    theme.standupBlockersFill = tones.recess
+    theme.standupBlockersFill = .clear
     theme.standupBlockersBorder = .clear
 
-    theme.inputFill = isDark ? Color.white.opacity(0.08) : Color.white.opacity(0.75)
+    theme.inputFill = isDark ? Color.white.opacity(0.07) : Color.white.opacity(0.85)
     theme.inputBorder = tones.hairline
+    theme.chatBackground = AnyShapeStyle(Color.clear)
     theme.chatSoftAccentFill = tones.accent.opacity(0.14)
-    theme.chatSoftAccentBorder = tones.accent.opacity(0.25)
+    theme.chatSoftAccentBorder = .clear
     theme.chatSidePanelFill = tones.solid
-    theme.chatSidePanelHeaderFill = tones.recess
+    theme.chatSidePanelHeaderFill = .clear
     theme.chatCodeFill = tones.recess
     return theme
   }

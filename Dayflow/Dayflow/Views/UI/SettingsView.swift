@@ -21,6 +21,20 @@ struct SettingsView: View {
 
     var id: String { rawValue }
 
+    /// Only the glass look has symbols here.
+    var symbol: String {
+      switch self {
+      case .account: return "person.crop.circle"
+      case .permissions: return "checkmark.shield"
+      case .storage: return "internaldrive"
+      case .privacy: return "hand.raised"
+      case .providers: return "sparkles"
+      case .aiTools: return "terminal"
+      case .data: return "square.and.arrow.up"
+      case .other: return "slider.horizontal.3"
+      }
+    }
+
     var title: String {
       switch self {
       case .account: return String(localized: "Account")
@@ -135,7 +149,47 @@ struct SettingsView: View {
     }
   }
 
+  @ViewBuilder
   private var mainContent: some View {
+    if theme.isGlass { glassContent } else { classicContent }
+  }
+
+  /// Like System Settings: the areas in a list, their settings in grouped boxes.
+  private var glassContent: some View {
+    HStack(alignment: .top, spacing: 0) {
+      List(
+        selection: Binding<SettingsTab?>(
+          get: { selectedTab }, set: { if let new = $0 { selectedTab = new } })
+      ) {
+        ForEach(SettingsTab.allCases) { tab in
+          Label {
+            Text(tab.title)
+          } icon: {
+            GlassSidebarSymbol(name: tab.symbol)
+          }
+          .tag(tab)
+        }
+      }
+      .listStyle(.sidebar)
+      .scrollContentBackground(.hidden)
+      .safeAreaInset(edge: .bottom, alignment: .leading) { sidebarFooter.padding(16) }
+      .frame(width: 206)
+
+      ScrollView(.vertical) {
+        VStack(alignment: .leading, spacing: 24) {
+          tabContent
+        }
+        .frame(maxWidth: contentMaxWidth, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 28)
+        .frame(maxWidth: .infinity)
+      }
+    }
+    .navigationSubtitle(selectedTab.title)
+  }
+
+  private var classicContent: some View {
     HStack(alignment: .top, spacing: 32) {
       sidebar
         .frame(maxHeight: .infinity, alignment: .topLeading)

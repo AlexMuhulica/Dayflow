@@ -20268,6 +20268,16 @@
         }
       }
     },
+    "Color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe"
+          }
+        }
+      }
+    },
     "com.dayflow.filmstripgen.sync" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -27839,6 +27849,16 @@
         }
       }
     },
+    "Dayflow sorts your activities by these names and descriptions. The more you describe, the better it fits." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow ordnet deine Aktivitäten nach diesen Namen und Beschreibungen ein. Je genauer du beschreibst, desto besser passt es."
+          }
+        }
+      }
+    },
     "Dayflow stores all recordings locally on your Mac, and can process everything privately on your device using local AI models." : {
       "localizations" : {
         "de" : {
@@ -28920,6 +28940,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "刪除對話"
+          }
+        }
+      }
+    },
+    "Delete “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ löschen?"
+          }
+        }
+      }
+    },
+    "Description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung"
           }
         }
       }
@@ -30075,6 +30115,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你有推薦碼嗎？"
+          }
+        }
+      }
+    },
+    "Doesn’t count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt nicht"
           }
         }
       }
@@ -31377,10 +31427,24 @@
       }
     },
     "Each morning, Codex reads yesterday's timeline and puts together personalized reading, news, and a recap. Runs on your ChatGPT plan." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Morgen liest Codex die Zeitleiste von gestern und stellt dir Lesestoff, Nachrichten und einen Rückblick zusammen. Läuft über deinen ChatGPT-Tarif."
+          }
+        }
+      }
     },
     "Each morning, Gemini reads yesterday's timeline and puts together personalized reading, news, and a recap. Uses your Gemini API key." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Morgen liest Gemini die Zeitleiste von gestern und stellt dir Lesestoff, Nachrichten und einen Rückblick zusammen. Verwendet deinen Gemini-API-Schlüssel."
+          }
+        }
+      }
     },
     "Each morning's brief adds what you finished the day before." : {
       "localizations" : {
@@ -31805,6 +31869,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "編輯類別以計算專注時間。"
+          }
+        }
+      }
+    },
+    "Edit categories…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorien bearbeiten …"
           }
         }
       }
@@ -39426,6 +39500,16 @@
         }
       }
     },
+    "Go to a day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu einem Tag springen"
+          }
+        }
+      }
+    },
     "Goals for this session" : {
       "localizations" : {
         "de" : {
@@ -42754,6 +42838,16 @@
         }
       }
     },
+    "In detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Detail"
+          }
+        }
+      }
+    },
     "In Flow now" : {
       "localizations" : {
         "de" : {
@@ -42939,6 +43033,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Input (neu)"
+          }
+        }
+      }
+    },
+    "Inspector" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersicht"
           }
         }
       }
@@ -47111,6 +47215,16 @@
         }
       }
     },
+    "Look back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückblick"
+          }
+        }
+      }
+    },
     "Looking for Claude Code on this Mac." : {
       "localizations" : {
         "de" : {
@@ -48812,6 +48926,16 @@
         }
       }
     },
+    "More" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        }
+      }
+    },
     "More for %@" : {
       "localizations" : {
         "de" : {
@@ -49303,6 +49427,16 @@
         }
       }
     },
+    "Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
     "Needed to tell a private window apart from an ordinary one." : {
       "localizations" : {
         "de" : {
@@ -49605,6 +49739,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "新增和重新處理的時間軸卡片會預先產生縮時影片並儲存在磁碟上，而非在需要時才產生。這會占用更多儲存空間和背景處理資源。"
+          }
+        }
+      }
+    },
+    "New category" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Kategorie"
           }
         }
       }
@@ -55854,6 +55998,16 @@
         }
       }
     },
+    "Pause recording" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme pausieren"
+          }
+        }
+      }
+    },
     "paused" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -57448,6 +57602,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按 ⌘V 貼上"
+          }
+        }
+      }
+    },
+    "Previous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
           }
         }
       }
@@ -62861,6 +63025,16 @@
         }
       }
     },
+    "Resume recording" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme fortsetzen"
+          }
+        }
+      }
+    },
     "Retries on its own" : {
       "localizations" : {
         "de" : {
@@ -66685,6 +66859,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示更多選項：Gemini、OpenRouter、本機 AI"
+          }
+        }
+      }
+    },
+    "Show or hide the summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übersicht ein- oder ausblenden"
           }
         }
       }
@@ -79544,6 +79728,16 @@
         }
       }
     },
+    "Until I resume" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis ich fortsetze"
+          }
+        }
+      }
+    },
     "Untitled" : {
       "localizations" : {
         "de" : {
@@ -81353,6 +81547,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "驗證"
+          }
+        }
+      }
+    },
+    "View" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darstellung"
           }
         }
       }
@@ -84528,6 +84732,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "昨天"
+          }
+        }
+      }
+    },
+    "Yesterday %@ · last week %@ a day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern %@ · letzte Woche %@ pro Tag"
           }
         }
       }

@@ -35,7 +35,8 @@ struct TabFilterBar: View {
       ZStack(alignment: .topLeading) {
         HStack(spacing: chipButtonSpacing) {
           visibleChipRow(width: chipRowFrameWidth)
-          editButton
+          // In the glass look it is in the toolbar's menu.
+          if !theme.isGlass { editButton }
         }
         .frame(width: availableWidth, height: editButtonSize, alignment: .leading)
         .overlay(alignment: .trailing) {

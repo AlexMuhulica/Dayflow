@@ -18,8 +18,8 @@ import SwiftUI
 
 enum SettingsStyle {
   // Spacing
-  static let sectionSpacing: CGFloat = 44
-  static let rowVerticalPadding: CGFloat = 14
+  static var sectionSpacing: CGFloat { DayflowDesignStore.isGlass ? 28 : 44 }
+  static var rowVerticalPadding: CGFloat { DayflowDesignStore.isGlass ? 7 : 14 }
 
   // Type colors (resolve per appearance; dark values mirror the timeline tokens)
   static let text = Color.dayflowAdaptive(
@@ -131,9 +131,18 @@ struct SettingsSection<Content: View, Trailing: View>: View {
         Spacer(minLength: 12)
         trailing()
       }
-      .padding(.bottom, 14)
+      .padding(.bottom, DayflowDesignStore.isGlass ? 10 : 14)
+      .padding(.horizontal, DayflowDesignStore.isGlass ? 4 : 0)
 
-      content()
+      if DayflowDesignStore.isGlass {
+        content()
+          .padding(.horizontal, 16)
+          .padding(.vertical, 10)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .modifier(TaskCardBackground())
+      } else {
+        content()
+      }
     }
   }
 }
@@ -175,7 +184,7 @@ struct SettingsRow<Trailing: View>: View {
         VStack(alignment: .leading, spacing: 3) {
           Text(label)
             .font(.custom("Figtree", size: 14))
-            .fontWeight(.semibold)
+            .fontWeight(DayflowDesignStore.isGlass ? .regular : .semibold)
             .foregroundColor(SettingsStyle.text)
             .fixedSize(horizontal: false, vertical: true)
           if let subtitle {
@@ -227,6 +236,25 @@ struct SettingsPrimaryButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    Button(action: action) {
+      HStack(spacing: 6) {
+        if isLoading {
+          ProgressView().controlSize(.small)
+        } else if let systemImage {
+          Image(systemName: systemImage)
+        }
+        Text(title)
+      }
+    }
+    .buttonStyle(GlassContentButtonStyle(isPrimary: true))
+    .disabled(isDisabled || isLoading)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 8) {
         if isLoading {
@@ -262,6 +290,22 @@ struct SettingsSecondaryButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    Button(action: action) {
+      HStack(spacing: 5) {
+        if let systemImage { Image(systemName: systemImage) }
+        Text(title)
+      }
+    }
+    .buttonStyle(.bordered)
+    .buttonBorderShape(.capsule)
+    .disabled(isDisabled)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 6) {
         if let systemImage {
@@ -292,6 +336,21 @@ struct SettingsLinkButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    Button(action: action) {
+      HStack(spacing: 4) {
+        Text(title)
+        if let systemImage { Image(systemName: systemImage).imageScale(.small) }
+      }
+    }
+    .buttonStyle(.link)
+    .tint(SettingsStyle.ink)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 5) {
         Text(title)
@@ -371,12 +430,14 @@ struct SettingsToggle: View {
   @Binding var isOn: Bool
 
   var body: some View {
-    Toggle("", isOn: $isOn)
-      .toggleStyle(.switch)
-      .tint(theme.isGlass ? theme.accent : nil)
-      .labelsHidden()
-      .scaleEffect(0.72, anchor: .trailing)
-      .pointingHandCursor()
+    let toggle = Toggle("", isOn: $isOn).toggleStyle(.switch).labelsHidden()
+    if theme.isGlass {
+      toggle.controlSize(.small)
+    } else {
+      toggle
+        .scaleEffect(0.72, anchor: .trailing)
+        .pointingHandCursor()
+    }
   }
 }
 

@@ -32,6 +32,58 @@ struct BugReportView: View {
   }
 
   var body: some View {
+    Group {
+      if theme.isGlass { glassPage } else { classicPage }
+    }
+    .onAppear {
+      SupportChatSession.shared.setVisible(true)
+      AnalyticsService.shared.screen("support_chat")
+    }
+    .onDisappear { SupportChatSession.shared.setVisible(false) }
+  }
+
+  /// The chat is the page; the other ways to get in touch are in the toolbar.
+  private var glassPage: some View {
+    VStack(spacing: 16) {
+      Text(Self.explanation)
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+      // The web view must not have a say in the size of the window.
+      Color.clear.overlay { chatCard }
+    }
+    .frame(maxWidth: 680, maxHeight: .infinity)
+    .padding(.top, 12)
+    .padding([.horizontal, .bottom], 24)
+    .frame(maxWidth: .infinity)
+    .glassToolbar {
+      ToolbarItemGroup(placement: .primaryAction) {
+        Button("Email", systemImage: "envelope", action: composeEmail)
+          .help("Email")
+        Button("Book a call", systemImage: "phone", action: bookCall)
+          .help("Book a call")
+        Menu {
+          Button("Join Discord", systemImage: "bubble.left.and.text.bubble.right") { openDiscord() }
+          Divider()
+          Button("Copy email", systemImage: "doc.on.doc", action: copyEmail)
+          Button("Copy debug logs", systemImage: "ladybug", action: copyDebugLogs)
+            .disabled(isCopyingDebugLogs)
+        } label: {
+          Label(
+            "More", systemImage: didCopyEmail || didCopyDebugLogs ? "checkmark" : "ellipsis"
+          )
+          .contentTransition(.symbolEffect(.replace))
+        }
+        .menuIndicator(.hidden)
+        .help("More")
+      }
+    }
+  }
+
+  private static let explanation: LocalizedStringKey =
+    "Bugs, feedback, questions, anything. Send a note below and we'll reply right here. Debug logs come along by default so we can actually fix things; uncheck the box if you'd rather not."
+
+  private var classicPage: some View {
     VStack(spacing: 24) {
       VStack(spacing: 10) {
         Text("Thanks for using Dayflow")
@@ -39,7 +91,7 @@ struct BugReportView: View {
           .foregroundColor(theme.textPrimary)
 
         Text(
-          "Bugs, feedback, questions, anything. Send a note below and we'll reply right here. Debug logs come along by default so we can actually fix things; uncheck the box if you'd rather not."
+          Self.explanation
         )
         .font(.custom("Figtree", size: 16))
         .foregroundColor(theme.textSecondary)
@@ -57,11 +109,6 @@ struct BugReportView: View {
     .padding(.top, 48)
     .padding(.bottom, 28)
     .padding(.horizontal, 48)
-    .onAppear {
-      SupportChatSession.shared.setVisible(true)
-      AnalyticsService.shared.screen("support_chat")
-    }
-    .onDisappear { SupportChatSession.shared.setVisible(false) }
   }
 
   // MARK: Chat

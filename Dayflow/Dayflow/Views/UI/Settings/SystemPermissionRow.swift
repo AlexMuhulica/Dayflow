@@ -59,6 +59,16 @@ struct SystemPermissionRow: View {
     dark: NSColor.white.withAlphaComponent(0.6))
 
   var body: some View {
+    if DayflowDesignStore.isGlass {
+      GlassPermissionRow(
+        title: title, detail: detail, isGranted: isGranted, isEnabled: isEnabled,
+        onGrant: onGrant, onQuitAndReopen: onQuitAndReopen)
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     HStack(alignment: .center, spacing: 12) {
       VStack(alignment: .leading, spacing: 3) {
         Text(title)

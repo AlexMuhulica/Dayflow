@@ -85,7 +85,11 @@ struct DailyBulletCard: View {
       VStack(alignment: .leading, spacing: 18 * scale) {
         Text(title)
           .font(.custom("InstrumentSerif-Regular", size: (stylePreviewAfter ? 20 : 24) * scale))
-          .foregroundStyle(theme.isDark ? theme.textSecondary : StandupStyle.headingColor)
+          .foregroundStyle(
+            theme.isGlass
+              ? theme.textPrimary
+              : theme.isDark ? theme.textSecondary : StandupStyle.headingColor
+          )
           .frame(maxWidth: .infinity, alignment: .leading)
 
         itemListEditor
@@ -108,12 +112,14 @@ struct DailyBulletCard: View {
     .overlay(
       cardShape
         .stroke(
-          theme.isDark ? theme.standupCardBorder : StandupStyle.strokeColor,
+          theme.isGlass
+            ? theme.cardBorder : theme.isDark ? theme.standupCardBorder : StandupStyle.strokeColor,
           lineWidth: 0.75
         )
     )
     .shadow(
-      color: theme.isDark ? Color.black.opacity(0.1) : StandupStyle.shadowColor,
+      color: theme.isGlass
+        ? .clear : theme.isDark ? Color.black.opacity(0.1) : StandupStyle.shadowColor,
       radius: theme.isDark ? 8 : StandupStyle.shadowBlur,
       x: 0,
       y: theme.isDark ? 4 : StandupStyle.shadowDistance
@@ -343,7 +349,9 @@ struct DailyBlockersSection: View {
     VStack(alignment: .leading, spacing: 8 * scale) {
       TextField("Blockers", text: $title)
         .font(.custom("Figtree-Medium", size: 14 * scale))
-        .foregroundStyle(theme.isDark ? theme.textSecondary : StandupStyle.headingColor)
+        .foregroundStyle(
+          theme.isDark || theme.isGlass ? theme.textSecondary : StandupStyle.headingColor
+        )
         .textFieldStyle(.plain)
 
       HStack(alignment: .center, spacing: 8 * scale) {

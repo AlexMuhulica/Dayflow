@@ -170,7 +170,7 @@ extension DailyView {
 
           Spacer(minLength: 0)
 
-          actionButtons(scale: scale)
+          if !theme.isGlass { actionButtons(scale: scale) }
         }
       } else {
         Text(heading)

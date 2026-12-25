@@ -138,7 +138,7 @@ struct PausePillView: View {
       // "After" mode matches the primary "Set goals" button instead of
       // the gradient.
       ZStack {
-        if !theme.isGlass { theme.controlFill.opacity(phase == .paused ? 0 : 1) }
+        theme.controlFill.opacity(phase == .paused ? 0 : 1)
         if stylePreviewAfter {
           theme.primaryButtonFill.opacity(phase == .paused ? 1 : 0)
         } else {
@@ -186,7 +186,7 @@ struct PausePillView: View {
           phase == .paused
             ? (stylePreviewAfter
               ? theme.primaryButtonBorder : Color(hex: "FFE1C9"))
-            : (theme.isGlass ? .clear : theme.controlBorder),
+            : theme.controlBorder,
           lineWidth: phase == .paused && stylePreviewAfter ? 1 : 0.75
         )
         .allowsHitTesting(false)
@@ -194,7 +194,6 @@ struct PausePillView: View {
     }
     .frame(width: pillWidth, height: 32)
     .clipShape(Capsule())
-    .background { if theme.isGlass { DayflowGlass(shape: Capsule()) } }
     .contentShape(Capsule())
     .onTapGesture(perform: handlePillTap)
     .simultaneousGesture(

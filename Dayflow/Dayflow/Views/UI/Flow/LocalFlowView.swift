@@ -76,7 +76,7 @@ struct LocalFlowView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .clipped()
+    .modifier(FlowPageClip())
     .onAppear {
       store.start()
     }
@@ -84,27 +84,37 @@ struct LocalFlowView: View {
 
   // MARK: - Background & Header
 
+  @ViewBuilder
   private var background: some View {
-    FlowWaitlistBackgroundView()
+    let picture = FlowWaitlistBackgroundView()
       .blur(radius: 10, opaque: true)
       .overlay(Color(red: 28 / 255, green: 44 / 255, blue: 54 / 255).opacity(0.62))
+    if DayflowDesignStore.isGlass {
+      // Runs on under the toolbar and the sidebar.
+      picture.ignoresSafeArea()
+    } else {
+      picture
+    }
   }
 
   private var header: some View {
     VStack(spacing: 6) {
-      Text("Flow")
-        .font(.custom("InstrumentSerif-Regular", size: 58))
-        .tracking(-0.6)
-        .foregroundStyle(
-          LinearGradient(
-            stops: [
-              .init(color: Color(hex: "FFC49F"), location: 0.2),
-              .init(color: Color.white.opacity(0.85), location: 1),
-            ],
-            startPoint: .top,
-            endPoint: .bottom
+      // In the glass look the name is in the toolbar.
+      if !DayflowDesignStore.isGlass {
+        Text("Flow")
+          .font(.custom("InstrumentSerif-Regular", size: 58))
+          .tracking(-0.6)
+          .foregroundStyle(
+            LinearGradient(
+              stops: [
+                .init(color: Color(hex: "FFC49F"), location: 0.2),
+                .init(color: Color.white.opacity(0.85), location: 1),
+              ],
+              startPoint: .top,
+              endPoint: .bottom
+            )
           )
-        )
+      }
 
       HStack(spacing: 8) {
         statusBadge
@@ -184,54 +194,64 @@ struct LocalFlowView: View {
 
       optionsDisclosure
 
-      HStack(spacing: 12) {
-        Button {
-          store.startSession()
-        } label: {
-          HStack(spacing: 8) {
-            Image(systemName: "play.fill")
-              .font(.system(size: 12, weight: .semibold))
-            Text("Start Flow session")
-              .font(.custom("Figtree", size: 14).weight(.semibold))
-          }
-          .foregroundColor(.white)
-          .frame(maxWidth: .infinity)
-          .frame(height: 42)
-          .background(Capsule().fill(peach))
-          .overlay(Capsule().stroke(Color(hex: "F4C8B1"), lineWidth: 0.75))
-          .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .pointingHandCursor()
-
-        Button {
-          if store.alertStyle == .relentless {
-            FlowStrictWall.shared.raise(
-              message: FlowSessionMirror.wallFallback, goal: store.openTasks.first?.title,
-              app: nil, isPreview: true)
-          } else {
-            mirror.debugNudge(variant: settings.nudgeVariant, escalated: false)
-          }
-        } label: {
-          HStack(spacing: 6) {
-            Image(systemName: "eye")
-              .font(.system(size: 12))
-            Text("Test overlay")
-              .font(.custom("Figtree", size: 13).weight(.medium))
-          }
-          .foregroundColor(.white.opacity(0.9))
-          .padding(.horizontal, 16)
-          .frame(height: 42)
-          .background(Capsule().fill(Color.white.opacity(0.12)))
-          .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
-          .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .pointingHandCursor()
+      if DayflowDesignStore.isGlass {
+        GlassFlowStartRow(start: { store.startSession() }, preview: showPreview)
+      } else {
+        classicStartRow
       }
     }
     .padding(26)
     .background(glassCardBackground)
+  }
+
+  private var classicStartRow: some View {
+    HStack(spacing: 12) {
+      Button {
+        store.startSession()
+      } label: {
+        HStack(spacing: 8) {
+          Image(systemName: "play.fill")
+            .font(.system(size: 12, weight: .semibold))
+          Text("Start Flow session")
+            .font(.custom("Figtree", size: 14).weight(.semibold))
+        }
+        .foregroundColor(.white)
+        .frame(maxWidth: .infinity)
+        .frame(height: 42)
+        .background(Capsule().fill(peach))
+        .overlay(Capsule().stroke(Color(hex: "F4C8B1"), lineWidth: 0.75))
+        .contentShape(Capsule())
+      }
+      .buttonStyle(.plain)
+      .pointingHandCursor()
+
+      Button(action: showPreview) {
+        HStack(spacing: 6) {
+          Image(systemName: "eye")
+            .font(.system(size: 12))
+          Text("Test overlay")
+            .font(.custom("Figtree", size: 13).weight(.medium))
+        }
+        .foregroundColor(.white.opacity(0.9))
+        .padding(.horizontal, 16)
+        .frame(height: 42)
+        .background(Capsule().fill(Color.white.opacity(0.12)))
+        .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
+        .contentShape(Capsule())
+      }
+      .buttonStyle(.plain)
+      .pointingHandCursor()
+    }
+  }
+
+  private func showPreview() {
+    if store.alertStyle == .relentless {
+      FlowStrictWall.shared.raise(
+        message: FlowSessionMirror.wallFallback, goal: store.openTasks.first?.title,
+        app: nil, isPreview: true)
+    } else {
+      mirror.debugNudge(variant: settings.nudgeVariant, escalated: false)
+    }
   }
 
   private func goalsSection(isActiveSession: Bool) -> some View {
@@ -363,16 +383,29 @@ struct LocalFlowView: View {
         .font(.custom("Figtree", size: 13).weight(.semibold))
         .foregroundColor(.white.opacity(0.9))
 
-      HStack(spacing: 8) {
-        ForEach(Self.durationPresets, id: \.self) { minutes in
-          let selected = !store.alwaysOn && store.durationMinutes == minutes
-          pillChoice(String(localized: "\(minutes) min"), selected: selected) {
-            store.alwaysOn = false
-            store.durationMinutes = minutes
+      if DayflowDesignStore.isGlass {
+        GlassFlowChoice(
+          title: String(localized: "Duration"),
+          options: Self.durationPresets.map { ($0, String(localized: "\($0) min")) }
+            + [(0, String(localized: "Open-ended"))],
+          selection: Binding(
+            get: { store.alwaysOn ? 0 : store.durationMinutes },
+            set: {
+              store.alwaysOn = $0 == 0
+              if $0 > 0 { store.durationMinutes = $0 }
+            }))
+      } else {
+        HStack(spacing: 8) {
+          ForEach(Self.durationPresets, id: \.self) { minutes in
+            let selected = !store.alwaysOn && store.durationMinutes == minutes
+            pillChoice(String(localized: "\(minutes) min"), selected: selected) {
+              store.alwaysOn = false
+              store.durationMinutes = minutes
+            }
           }
-        }
-        pillChoice(String(localized: "Open-ended"), selected: store.alwaysOn) {
-          store.alwaysOn = true
+          pillChoice(String(localized: "Open-ended"), selected: store.alwaysOn) {
+            store.alwaysOn = true
+          }
         }
       }
     }
@@ -474,9 +507,16 @@ struct LocalFlowView: View {
               .font(.custom("Figtree", size: 12))
               .foregroundColor(.white.opacity(0.75))
               .frame(width: 72, alignment: .leading)
-            ForEach(FlowNudgeVariant.allCases, id: \.self) { variant in
-              pillChoice(variant.title, selected: settings.nudgeVariant == variant) {
-                settings.nudgeVariant = variant
+            if DayflowDesignStore.isGlass {
+              GlassFlowChoice(
+                title: String(localized: "Position:"),
+                options: FlowNudgeVariant.allCases.map { ($0, $0.title) },
+                selection: $settings.nudgeVariant)
+            } else {
+              ForEach(FlowNudgeVariant.allCases, id: \.self) { variant in
+                pillChoice(variant.title, selected: settings.nudgeVariant == variant) {
+                  settings.nudgeVariant = variant
+                }
               }
             }
           }
@@ -486,9 +526,17 @@ struct LocalFlowView: View {
               .font(.custom("Figtree", size: 12))
               .foregroundColor(.white.opacity(0.75))
               .frame(width: 72, alignment: .leading)
-            ForEach(Self.tickPresets, id: \.self) { seconds in
-              pillChoice("\(Int(seconds))s", selected: Int(settings.tickSeconds) == Int(seconds)) {
-                settings.tickSeconds = seconds
+            if DayflowDesignStore.isGlass {
+              GlassFlowChoice(
+                title: String(localized: "Interval:"),
+                options: Self.tickPresets.map { ($0, "\(Int($0))s") },
+                selection: $settings.tickSeconds)
+            } else {
+              ForEach(Self.tickPresets, id: \.self) { seconds in
+                pillChoice("\(Int(seconds))s", selected: Int(settings.tickSeconds) == Int(seconds))
+                {
+                  settings.tickSeconds = seconds
+                }
               }
             }
           }
@@ -546,89 +594,15 @@ struct LocalFlowView: View {
         }
 
         // Session Controls
-        HStack(spacing: 10) {
-          if mirror.snapshot.phase == .onBreak {
-            Button {
-              store.resumeFromBreak()
-            } label: {
-              HStack(spacing: 6) {
-                Image(systemName: "play.fill")
-                  .font(.system(size: 12))
-                Text("Back to work")
-                  .font(.custom("Figtree", size: 13.5).weight(.semibold))
-              }
-              .foregroundColor(.white)
-              .frame(maxWidth: .infinity)
-              .frame(height: 40)
-              .background(Capsule().fill(peach))
-              .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .pointingHandCursor()
-          } else {
-            DayflowMenu {
-              [
-                DayflowMenuItem(title: String(localized: "5-minute break")) {
-                  store.startBreak(minutes: 5)
-                },
-                DayflowMenuItem(title: String(localized: "10-minute break")) {
-                  store.startBreak(minutes: 10)
-                },
-                DayflowMenuItem(title: String(localized: "15-minute break")) {
-                  store.startBreak(minutes: 15)
-                },
-              ]
-            } label: {
-              HStack(spacing: 6) {
-                Image(systemName: "cup.and.saucer.fill")
-                  .font(.system(size: 12))
-                Text("Break")
-                  .font(.custom("Figtree", size: 13.5).weight(.medium))
-              }
-              .foregroundColor(.white)
-              .frame(maxWidth: .infinity)
-              .frame(height: 40)
-              .background(Capsule().fill(Color.white.opacity(0.14)))
-              .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
-            }
-
-            Button {
-              agent.tickNow()
-            } label: {
-              HStack(spacing: 6) {
-                Image(systemName: "camera.viewfinder")
-                  .font(.system(size: 12))
-                Text("Check now")
-                  .font(.custom("Figtree", size: 13.5).weight(.medium))
-              }
-              .foregroundColor(.white)
-              .padding(.horizontal, 16)
-              .frame(height: 40)
-              .background(Capsule().fill(Color.white.opacity(0.14)))
-              .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
-              .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .pointingHandCursor()
-          }
-
-          Button {
-            store.endSession()
-          } label: {
-            HStack(spacing: 6) {
-              Image(systemName: "stop.fill")
-                .font(.system(size: 11))
-              Text("End session")
-                .font(.custom("Figtree", size: 13.5).weight(.semibold))
-            }
-            .foregroundColor(.white)
-            .padding(.horizontal, 18)
-            .frame(height: 40)
-            .background(Capsule().fill(coral.opacity(0.82)))
-            .contentShape(Capsule())
-          }
-          .buttonStyle(.plain)
-          .pointingHandCursor()
+        if DayflowDesignStore.isGlass {
+          GlassFlowControls(
+            isOnBreak: mirror.snapshot.phase == .onBreak,
+            resume: { store.resumeFromBreak() },
+            startBreak: { store.startBreak(minutes: $0) },
+            check: { agent.tickNow() },
+            end: { store.endSession() })
+        } else {
+          classicSessionControls
         }
 
         Divider().overlay(Color.white.opacity(0.14))
@@ -703,6 +677,93 @@ struct LocalFlowView: View {
     }
   }
 
+  private var classicSessionControls: some View {
+    HStack(spacing: 10) {
+      if mirror.snapshot.phase == .onBreak {
+        Button {
+          store.resumeFromBreak()
+        } label: {
+          HStack(spacing: 6) {
+            Image(systemName: "play.fill")
+              .font(.system(size: 12))
+            Text("Back to work")
+              .font(.custom("Figtree", size: 13.5).weight(.semibold))
+          }
+          .foregroundColor(.white)
+          .frame(maxWidth: .infinity)
+          .frame(height: 40)
+          .background(Capsule().fill(peach))
+          .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .pointingHandCursor()
+      } else {
+        DayflowMenu {
+          [
+            DayflowMenuItem(title: String(localized: "5-minute break")) {
+              store.startBreak(minutes: 5)
+            },
+            DayflowMenuItem(title: String(localized: "10-minute break")) {
+              store.startBreak(minutes: 10)
+            },
+            DayflowMenuItem(title: String(localized: "15-minute break")) {
+              store.startBreak(minutes: 15)
+            },
+          ]
+        } label: {
+          HStack(spacing: 6) {
+            Image(systemName: "cup.and.saucer.fill")
+              .font(.system(size: 12))
+            Text("Break")
+              .font(.custom("Figtree", size: 13.5).weight(.medium))
+          }
+          .foregroundColor(.white)
+          .frame(maxWidth: .infinity)
+          .frame(height: 40)
+          .background(Capsule().fill(Color.white.opacity(0.14)))
+          .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
+        }
+
+        Button {
+          agent.tickNow()
+        } label: {
+          HStack(spacing: 6) {
+            Image(systemName: "camera.viewfinder")
+              .font(.system(size: 12))
+            Text("Check now")
+              .font(.custom("Figtree", size: 13.5).weight(.medium))
+          }
+          .foregroundColor(.white)
+          .padding(.horizontal, 16)
+          .frame(height: 40)
+          .background(Capsule().fill(Color.white.opacity(0.14)))
+          .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
+          .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .pointingHandCursor()
+      }
+
+      Button {
+        store.endSession()
+      } label: {
+        HStack(spacing: 6) {
+          Image(systemName: "stop.fill")
+            .font(.system(size: 11))
+          Text("End session")
+            .font(.custom("Figtree", size: 13.5).weight(.semibold))
+        }
+        .foregroundColor(.white)
+        .padding(.horizontal, 18)
+        .frame(height: 40)
+        .background(Capsule().fill(coral.opacity(0.82)))
+        .contentShape(Capsule())
+      }
+      .buttonStyle(.plain)
+      .pointingHandCursor()
+    }
+  }
+
   private var timerHeading: String {
     if mirror.snapshot.phase == .onBreak {
       return String(localized: "On a break")
@@ -748,7 +809,9 @@ struct LocalFlowView: View {
             .foregroundColor(.white.opacity(0.75))
         }
         Spacer()
-        if isHistoryDetail {
+        if isHistoryDetail, DayflowDesignStore.isGlass {
+          Button("Back") { inspectedSession = nil }.buttonStyle(GlassContentButtonStyle())
+        } else if isHistoryDetail {
           Button {
             inspectedSession = nil
           } label: {
@@ -833,7 +896,14 @@ struct LocalFlowView: View {
         .foregroundColor(.white.opacity(0.65))
       }
 
-      if !isHistoryDetail {
+      if !isHistoryDetail, DayflowDesignStore.isGlass {
+        Button {
+          store.resetToIdle()
+        } label: {
+          Text("Plan a new session").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(GlassContentButtonStyle(isPrimary: true))
+      } else if !isHistoryDetail {
         Button {
           store.resetToIdle()
         } label: {
@@ -1084,5 +1154,12 @@ struct LocalFlowView: View {
     let base64 = String(url[url.index(after: comma)...])
     guard let data = Data(base64Encoded: base64) else { return nil }
     return NSImage(data: data)
+  }
+}
+
+/// The classic page is a framed panel; in the glass look the picture reaches the window's edge.
+private struct FlowPageClip: ViewModifier {
+  func body(content: Content) -> some View {
+    if DayflowDesignStore.isGlass { content } else { content.clipped() }
   }
 }

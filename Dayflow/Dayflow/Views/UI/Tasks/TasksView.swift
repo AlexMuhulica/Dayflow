@@ -38,7 +38,7 @@ struct TasksView: View {
     // "Today" ends at midnight, also in a window that stays open.
     TimelineView(.everyMinute) { _ in
       VStack(alignment: .leading, spacing: 16) {
-        header
+        if !theme.isGlass { header }
         if layout != .inbox { TaskQuickAdd(store: store) }
         if let task = store.doneTasks.first(where: { $0.id == askDurationID }) {
           TaskDurationQuestion(task: task) { minutes in
@@ -49,10 +49,11 @@ struct TasksView: View {
         content.frame(maxWidth: .infinity, maxHeight: .infinity)
       }
       .padding(.horizontal, 28)
-      .padding(.top, 26)
+      .padding(.top, theme.isGlass ? 12 : 26)
     }
     .overlay(alignment: .bottom) { noticeBar }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .modifier(GlassTasksToolbar(store: store, layout: $layout, filter: $filter, waiting: waiting))
     .taskResultSheet()
   }
 
@@ -159,9 +160,7 @@ struct TasksView: View {
       .font(.custom("Figtree", size: 13).weight(.medium))
       .padding(.horizontal, 16)
       .padding(.vertical, 10)
-      .background(Capsule().fill(theme.popoverFill))
-      .overlay(Capsule().strokeBorder(theme.popoverBorder, lineWidth: 1))
-      .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
+      .modifier(DayflowFloatingCapsule())
       .padding(.bottom, 24)
       .transition(.opacity)
       .task(id: notice.id) {

@@ -59,7 +59,7 @@ struct AgentPlaybackView: View {
           .renderingMode(.template)
           .scaledToFit()
           .frame(width: 48, height: 48)
-          .foregroundStyle(Color.accentColor)
+          .foregroundStyle(DayflowDesignStore.accent)
         Text(
           setupStarted
             ? (host.isReady

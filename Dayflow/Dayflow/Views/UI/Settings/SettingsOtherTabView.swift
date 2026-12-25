@@ -36,6 +36,7 @@ struct SettingsOtherTabView: View {
             }
           }
           .pickerStyle(.menu)
+          .tint(nil)
           .labelsHidden()
           .frame(width: 210)
           .onChange(of: appLanguage) {
@@ -107,6 +108,7 @@ struct SettingsOtherTabView: View {
                 }
               }
               .pickerStyle(.menu)
+              .tint(nil)
               .labelsHidden()
               .frame(width: 78)
             }

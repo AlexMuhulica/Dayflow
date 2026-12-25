@@ -40,44 +40,32 @@ private struct DayflowDesktopBlur: NSViewRepresentable {
   func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }
 
-/// The window's background: Dayflow's colors on frosted glass.
+/// The window's background: frosted, neutral, a little of the desktop shows through.
 struct DayflowGlassWindowBackground: View {
   @Environment(\.dayflowTheme) private var theme
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
   var body: some View {
-    ZStack {
-      if !reduceTransparency { DayflowDesktopBlur() }
-      GeometryReader { proxy in
-        Rectangle().fill(theme.windowBackground)
-          .frame(width: proxy.size.width, height: proxy.size.height)
-      }
-      .opacity(reduceTransparency ? 1 : (theme.isDark ? 0.72 : 0.78))
+    if reduceTransparency {
+      theme.panelSolid
+    } else {
+      DayflowDesktopBlur().overlay(Rectangle().fill(theme.windowBackground))
     }
   }
 }
 
-/// What floats over the bottom of the timeline: glass in the glass look, a small box otherwise.
-struct TimelineFooterPill: ViewModifier {
+/// A short message that floats over the content.
+struct DayflowFloatingCapsule: ViewModifier {
   @Environment(\.dayflowTheme) private var theme
-  let fill: Color
-  let stroke: Color
-  /// The copy button sits on cards that would shine through in the dark.
-  var blursInDark = true
 
   func body(content: Content) -> some View {
     if theme.isGlass {
-      content.clipShape(Capsule()).background { DayflowGlass(shape: Capsule()) }
+      content.background(DayflowGlass(shape: Capsule()))
     } else {
       content
-        .background(fill)
-        .background {
-          if theme.isDark, blursInDark {
-            Rectangle().fill(.ultraThinMaterial)
-          }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 7))
-        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(stroke, lineWidth: 1))
+        .background(Capsule().fill(theme.popoverFill))
+        .overlay(Capsule().strokeBorder(theme.popoverBorder, lineWidth: 1))
+        .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
     }
   }
 }

@@ -7,6 +7,28 @@
 
 import SwiftUI
 
+/// The surface of the chat's side panels. In the glass look the system's inspector is one.
+struct ChatSidePanel: ViewModifier {
+  @Environment(\.dayflowTheme) private var theme
+  let width: CGFloat
+
+  func body(content: Content) -> some View {
+    if theme.isGlass {
+      content.frame(maxHeight: .infinity, alignment: .top)
+    } else {
+      content
+        .frame(width: width)
+        .background(theme.chatSidePanelFill)
+        .overlay(
+          Rectangle()
+            .fill(theme.dailyGridBorder)
+            .frame(width: 1),
+          alignment: .leading
+        )
+    }
+  }
+}
+
 struct ChatHistoryPanel: View {
   @Environment(\.dayflowTheme) private var theme
 
@@ -80,14 +102,7 @@ struct ChatHistoryPanel: View {
         }
       }
     }
-    .frame(width: 280)
-    .background(theme.chatSidePanelFill)
-    .overlay(
-      Rectangle()
-        .fill(theme.dailyGridBorder)
-        .frame(width: 1),
-      alignment: .leading
-    )
+    .modifier(ChatSidePanel(width: 280))
   }
 
   private struct ConversationGroup {

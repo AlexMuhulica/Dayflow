@@ -29,9 +29,13 @@ struct ThumbRatingButtons: View {
   private var usesDarkChrome: Bool { stylePreviewAfter && theme.isDark }
 
   var body: some View {
-    HStack(spacing: 0) {
-      rateButton(for: .up)
-      rateButton(for: .down)
+    if theme.isGlass {
+      GlassThumbs(selected: selectedDirection, rate: onRate).disabled(!isEnabled)
+    } else {
+      HStack(spacing: 0) {
+        rateButton(for: .up)
+        rateButton(for: .down)
+      }
     }
   }
 
@@ -98,9 +102,11 @@ struct TimelineRateSummaryView: View {
         Text(title)
           .font(Font.custom("Figtree", size: 12).weight(.medium))
           .foregroundColor(
-            (usesDarkChrome
-              ? Color.white.opacity(0.9)
-              : Color(red: 0.49, green: 0.47, blue: 0.46))
+            (theme.isGlass
+              ? .secondary
+              : usesDarkChrome
+                ? Color.white.opacity(0.9)
+                : Color(red: 0.49, green: 0.47, blue: 0.46))
               .opacity(isEnabled ? 0.95 : 0.45)
           )
 
@@ -119,28 +125,7 @@ struct TimelineRateSummaryView: View {
         deleteButton
       }
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 3)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(
-      usesDarkChrome ? Color(hex: "494B5B") : Color(red: 0.98, green: 0.98, blue: 0.98)
-    )
-    .overlay(
-      Rectangle()
-        .inset(by: 0.5)
-        .stroke(
-          usesDarkChrome
-            ? Color.white.opacity(0.08)
-            : Color(red: 0.93, green: 0.93, blue: 0.93),
-          lineWidth: 1
-        )
-    )
-    .shadow(
-      color: usesDarkChrome
-        ? Color(red: 39 / 255, green: 47 / 255, blue: 67 / 255).opacity(0.5)
-        : Color.white.opacity(1.0),
-      radius: usesDarkChrome ? 18 : 9, x: 0, y: -4
-    )
+    .modifier(RateSummaryBar(usesDarkChrome: usesDarkChrome))
     .opacity(isEnabled ? 1 : 0.6)
     .onChange(of: activityID) {
       selectedDirection = nil
@@ -254,6 +239,45 @@ struct TimelineRateSummaryView: View {
     }
   }
 
+}
+
+/// The strip at the foot of the panel. In the glass look it is only a row of the panel.
+private struct RateSummaryBar: ViewModifier {
+  @Environment(\.dayflowTheme) private var theme
+  let usesDarkChrome: Bool
+
+  func body(content: Content) -> some View {
+    if theme.isGlass {
+      content
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    } else {
+      content
+        .padding(.horizontal, 12)
+        .padding(.vertical, 3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+          usesDarkChrome ? Color(hex: "494B5B") : Color(red: 0.98, green: 0.98, blue: 0.98)
+        )
+        .overlay(
+          Rectangle()
+            .inset(by: 0.5)
+            .stroke(
+              usesDarkChrome
+                ? Color.white.opacity(0.08)
+                : Color(red: 0.93, green: 0.93, blue: 0.93),
+              lineWidth: 1
+            )
+        )
+        .shadow(
+          color: usesDarkChrome
+            ? Color(red: 39 / 255, green: 47 / 255, blue: 67 / 255).opacity(0.5)
+            : Color.white.opacity(1.0),
+          radius: usesDarkChrome ? 18 : 9, x: 0, y: -4
+        )
+    }
+  }
 }
 
 #Preview("TimelineRateSummaryView", traits: .sizeThatFitsLayout) {

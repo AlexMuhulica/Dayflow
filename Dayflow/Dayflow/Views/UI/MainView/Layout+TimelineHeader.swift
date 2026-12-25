@@ -340,17 +340,13 @@ extension MainView {
 
   /// The peach "glass" capsule shared by the calendar pill and the selected
   /// Day/Week segment: translucent fill, hairline border, soft inner glow.
-  @ViewBuilder
   private func glassControlBackground(isEmphasized: Bool = false) -> some View {
     let shape = Capsule(style: .continuous)
-    if theme.isGlass {
-      DayflowGlass(shape: shape)
-    } else {
+    return
       shape
-        .fill(theme.controlFill)
-        .overlay(InnerGlow(shape: shape, color: theme.controlInnerGlow, radius: 3))
-        .overlay(shape.strokeBorder(theme.controlBorder, lineWidth: isEmphasized ? 1 : 0.75))
-    }
+      .fill(theme.controlFill)
+      .overlay(InnerGlow(shape: shape, color: theme.controlInnerGlow, radius: 3))
+      .overlay(shape.strokeBorder(theme.controlBorder, lineWidth: isEmphasized ? 1 : 0.75))
   }
 
   private var timelineCalendarButtonShadowColor: Color {
@@ -458,8 +454,8 @@ extension MainView {
         }) {
           ZStack {
             if isSelected {
-              modeHighlight
-                .padding(theme.isGlass ? 2 : 1)
+              glassControlBackground()
+                .padding(1)
                 .matchedGeometryEffect(
                   id: "timeline_mode_highlight",
                   in: timelineModeSwitchNamespace
@@ -498,11 +494,6 @@ extension MainView {
         .strokeBorder(theme.segmentTrackBorder, lineWidth: 0.75)
     )
     .animation(timelineModeSwitchAnimation, value: timelineMode)
-  }
-
-  @ViewBuilder
-  private var modeHighlight: some View {
-    if theme.isGlass { DayflowGlassCapsule() } else { glassControlBackground() }
   }
 
   private var timelineTodayButton: some View {
