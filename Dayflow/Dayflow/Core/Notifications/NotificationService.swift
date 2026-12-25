@@ -123,6 +123,58 @@ final class NotificationService: NSObject, ObservableObject {
     ])
   }
 
+  // MARK: - Tasks
+
+  /// Says that the work on a task is finished. Someone already looking at Dayflow sees it there.
+  func notifyTaskResult(_ result: TaskResult, taskTitle: String) {
+    guard !isDayflowInFront else { return }
+    let title: String
+    switch (result.status, result.kind) {
+    case (.failed, _): title = String(localized: "Dayflow couldn't finish this")
+    case (_, .email): title = String(localized: "An email is waiting for your OK")
+    case (_, .research): title = String(localized: "Your research is ready")
+    case (_, .code): title = String(localized: "The brief for your agent is ready")
+    default: title = String(localized: "Your preparation is ready")
+    }
+    let detail = result.errorMessage ?? result.summary
+    notifyAssistant(
+      identifier: "assistant.task.\(result.taskId)", title: title,
+      body: detail.isEmpty ? taskTitle : "\(taskTitle): \(detail)",
+      userInfo: ["task_id": result.taskId])
+  }
+
+  /// Every message of the assistant. Asks for permission the first time there is something to say.
+  func notifyAssistant(
+    identifier: String, title: String, body: String, userInfo: [String: String] = [:]
+  ) {
+    Task {
+      var status = await authorizationStatus()
+      if status == .notDetermined {
+        await requestPermission()
+        status = await authorizationStatus()
+      }
+      guard Self.canScheduleNotifications(for: status) else { return }
+      let content = UNMutableNotificationContent()
+      content.title = title
+      content.body = body
+      content.sound = .default
+      content.userInfo = userInfo
+      do {
+        try await center.add(
+          UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+      } catch {
+        print("[NotificationService] Assistant notification failed: \(error)")
+      }
+    }
+  }
+
+  /// Dayflow counts as in front only with a window on screen. An active app with every window
+  /// closed shows the user nothing.
+  private var isDayflowInFront: Bool {
+    NSApp.isActive
+      && NSApp.windows.contains { $0.isVisible && !$0.isMiniaturized && $0.canBecomeMain }
+  }
+
   /// Tells the user about a provider problem only they can fix, when Dayflow isn't in front
   /// of them. At most once a day per kind of problem. Asks for notification permission if the
   /// user was never asked, because without it nothing reaches someone who has Dayflow closed.
@@ -133,12 +185,7 @@ final class NotificationService: NSObject, ObservableObject {
       as? [String: String] ?? [:]
     guard lastSentDayByKind[payload.failureKind] != logicalDay else { return }
 
-    // Dayflow counts as in front only with a window on screen, where the card shows. An active
-    // app with every window closed shows the user nothing.
-    let windowIsOnScreen = NSApp.windows.contains {
-      $0.isVisible && !$0.isMiniaturized && $0.canBecomeMain
-    }
-    guard !(NSApp.isActive && windowIsOnScreen) else {
+    guard !isDayflowInFront else {
       noteProviderProblemNotificationSkipped(payload, reason: "app_in_front", day: logicalDay)
       return
     }
@@ -542,6 +589,8 @@ extension NotificationService: UNUserNotificationCenterDelegate {
     let isFlowNotification = identifier == "flow.waitlist.reply"
     let isGettingStartedNotification = identifier.hasPrefix("gettingStarted.")
     let isProviderProblemNotification = identifier.hasPrefix("provider.")
+    let isAssistantNotification = identifier.hasPrefix("assistant.")
+    let taskID = response.notification.request.content.userInfo["task_id"] as? String
     let actionIdentifier = response.actionIdentifier
     let signInProvider =
       (response.notification.request.content.userInfo["sign_in_provider"]
@@ -549,6 +598,7 @@ extension NotificationService: UNUserNotificationCenterDelegate {
     guard
       isDailyRecapNotification || isWeeklyUnlockNotification || isSupportNotification
         || isFlowNotification || isGettingStartedNotification || isProviderProblemNotification
+        || isAssistantNotification
     else {
       completionHandler()
       return
@@ -572,6 +622,10 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         }
         // If the main window is still opening, it picks the request up when it appears.
         ProviderProblemCenter.shared.showCardAgain()
+      } else if isAssistantNotification {
+        if let taskID { TaskAssistStore.shared.presentedTaskID = taskID }
+        AppDelegate.pendingNotificationNavigationDestination = .tasks
+        activateAppForNotificationTap()
       } else if isGettingStartedNotification {
         AnalyticsService.shared.capture("getting_started_first_cards_notification_clicked")
         AppDelegate.pendingNotificationNavigationDestination = .timeline
@@ -642,7 +696,7 @@ extension NotificationService: UNUserNotificationCenterDelegate {
       return
     }
 
-    if identifier.hasPrefix("provider.") {
+    if identifier.hasPrefix("provider.") || identifier.hasPrefix("assistant.") {
       completionHandler([.banner, .sound])
       return
     }

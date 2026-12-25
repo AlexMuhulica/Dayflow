@@ -135,6 +135,12 @@ protocol LLMServicing {
   /// text from the screen, the web, or notes.
   func generateIsolatedText(prompt: String, usageSource: AntigravityUsageSource) async throws
     -> String
+  /// The same for an answer that follows a JSON schema, optionally with the provider's web search.
+  /// - Parameter provider: Nil uses the provider picked for Dayflow.
+  func generateIsolatedJSON(
+    prompt: String, schema: [String: Any], webSearch: Bool, provider: LLMProviderID?,
+    usageSource: AntigravityUsageSource
+  ) async throws -> Data
   func generateTextStreaming(prompt: String) -> AsyncThrowingStream<String, Error>
   /// Rich chat streaming with thinking, tool calls, and text events.
   /// - Parameter sessionId: Optional session ID to resume a previous conversation

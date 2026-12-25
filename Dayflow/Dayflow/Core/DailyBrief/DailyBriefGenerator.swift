@@ -456,10 +456,13 @@ enum DailyBriefGenerator {
 
   /// A day's activity as prompt text, one card per line with its details. Empty without any.
   static func activityLines(forDay day: String) -> String {
-    let cards = nonIdleCards(
-      StorageManager.shared.fetchTimelineCards(forDay: day),
-      categories: CategoryPersistence.loadPersistedCategories())
-    return cardLines(cards, includesDetail: true)
+    activityLines(of: StorageManager.shared.fetchTimelineCards(forDay: day))
+  }
+
+  static func activityLines(of cards: [TimelineCard]) -> String {
+    cardLines(
+      nonIdleCards(cards, categories: CategoryPersistence.loadPersistedCategories()),
+      includesDetail: true)
   }
 
   private static func nonIdleCards(_ cards: [TimelineCard], categories: [TimelineCategory])
@@ -584,7 +587,7 @@ enum DailyBriefGenerator {
   // MARK: - Prompt pieces
 
   /// The Mac account's first name, since Dayflow doesn't ask for one.
-  private static func userName() -> String {
+  static func userName() -> String {
     let fullName = NSFullUserName().trimmingCharacters(in: .whitespacesAndNewlines)
     let firstName = fullName.split(separator: " ").first.map(String.init) ?? ""
     return firstName.isEmpty ? "the user" : firstName
@@ -1060,6 +1063,7 @@ enum DailyBriefGenerator {
         "newThreadApp": ["type": "string", "enum": ["claude", "codex"]],
         "estimateMinutes": ["type": "integer"],
         "area": ["type": "string", "enum": SmartTaskArea.allCases.map(\.rawValue)],
+        "assist": ["type": "string", "enum": TaskAssistKind.allCases.map(\.rawValue)],
         "why": stringSchema,
       ], required: ["title", "prompt", "agent", "why"])
     let completedItem = objectSchema(
@@ -1487,7 +1491,8 @@ enum DailyBriefGenerator {
           prompt: clean(item.prompt), agent: item.agent, feedback: nonEmpty(feedback),
           feedbackSummary: clean(item.feedbackSummary), feedbackUrl: webURL(item.feedbackUrl),
           attach: nonEmpty(attach), thread: thread, newThreadApp: newThreadApp,
-          estimateMinutes: item.estimateMinutes, area: clean(item.area))
+          estimateMinutes: item.estimateMinutes, area: clean(item.area),
+          assist: clean(item.assist))
       })
 
     result.keepTracking = nonEmpty(

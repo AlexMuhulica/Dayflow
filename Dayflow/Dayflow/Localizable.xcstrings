@@ -9171,6 +9171,26 @@
         }
       }
     },
+    "Add a recipient." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen Empfänger an."
+          }
+        }
+      }
+    },
+    "Add a subject." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen Betreff an."
+          }
+        }
+      }
+    },
     "Add API key" : {
       "localizations" : {
         "de" : {
@@ -10037,6 +10057,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ag"
+          }
+        }
+      }
+    },
+    "Agent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
           }
         }
       }
@@ -11014,6 +11044,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "上午"
+          }
+        }
+      }
+    },
+    "An email is waiting for your OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine E-Mail wartet auf deine Freigabe"
           }
         }
       }
@@ -14769,6 +14809,16 @@
         }
       }
     },
+    "Change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändern"
+          }
+        }
+      }
+    },
     "Change category" : {
       "localizations" : {
         "de" : {
@@ -16635,6 +16685,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "選擇主要和次要供應商。"
+          }
+        }
+      }
+    },
+    "Choose project folder…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektordner wählen …"
           }
         }
       }
@@ -19928,6 +19988,16 @@
         }
       }
     },
+    "Collecting information…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammelt Informationen …"
+          }
+        }
+      }
+    },
     "com.dayflow.filmstripgen.sync" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20548,6 +20618,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "完成設定"
+          }
+        }
+      }
+    },
+    "Complete task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe erledigen"
           }
         }
       }
@@ -25981,6 +26061,16 @@
         }
       }
     },
+    "Dayflow couldn't finish this" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow konnte das nicht fertigstellen"
+          }
+        }
+      }
+    },
     "Dayflow couldn't load your provider routing. Your saved providers were left unchanged." : {
       "localizations" : {
         "de" : {
@@ -26299,6 +26389,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Dayflow 每日回顧"
+          }
+        }
+      }
+    },
+    "Dayflow does the preparation. Click and hold for other options." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow übernimmt die Vorarbeit. Halte die Maustaste gedrückt für andere Möglichkeiten."
           }
         }
       }
@@ -26713,6 +26813,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Dayflow 正在將你的螢幕使用時間整理成卡片"
+          }
+        }
+      }
+    },
+    "Dayflow isn't allowed to use Mail. Turn it on in System Settings > Privacy & Security > Automation." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow darf Mail nicht verwenden. Erlaube es unter Systemeinstellungen > Datenschutz & Sicherheit > Automation."
           }
         }
       }
@@ -27934,6 +28044,26 @@
         }
       }
     },
+    "Dayflow was closed before this was finished." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow wurde beendet, bevor das fertig war."
+          }
+        }
+      }
+    },
+    "Dayflow was closed while sending. Check your sent mail before you send this again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow wurde beim Senden beendet. Sieh in deinen gesendeten E-Mails nach, bevor du noch einmal sendest."
+          }
+        }
+      }
+    },
     "Dayflow will organize your activities based on the categories you provide." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -28173,6 +28303,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "預設"
+          }
+        }
+      }
+    },
+    "Default account in Mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard-Account in Mail"
           }
         }
       }
@@ -28737,6 +28877,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已停用"
+          }
+        }
+      }
+    },
+    "Discard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwerfen"
           }
         }
       }
@@ -31091,6 +31241,16 @@
         }
       }
     },
+    "Edit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten"
+          }
+        }
+      }
+    },
     "Edit categories" : {
       "localizations" : {
         "de" : {
@@ -31915,6 +32075,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "電子郵件回覆"
+          }
+        }
+      }
+    },
+    "Email sent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail gesendet"
           }
         }
       }
@@ -34849,6 +35019,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aus Timeline erkennen"
+          }
+        }
+      }
+    },
+    "Finish editing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten beenden"
           }
         }
       }
@@ -39226,6 +39406,16 @@
         }
       }
     },
+    "Hand to agent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Agenten geben"
+          }
+        }
+      }
+    },
     "Hand-off settings" : {
       "localizations" : {
         "de" : {
@@ -39268,6 +39458,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "交接設定"
+          }
+        }
+      }
+    },
+    "Handed to an agent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An einen Agenten übergeben"
           }
         }
       }
@@ -39592,6 +39792,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "協助 Dayflow 瞭解你的工作流程"
+          }
+        }
+      }
+    },
+    "Help me" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilf mir"
           }
         }
       }
@@ -46338,6 +46548,16 @@
         }
       }
     },
+    "Mail could not do this: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail konnte das nicht ausführen: %@"
+          }
+        }
+      }
+    },
     "Main distraction pattern" : {
       "localizations" : {
         "de" : {
@@ -52580,6 +52800,16 @@
         }
       }
     },
+    "Open in Mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Mail öffnen"
+          }
+        }
+      }
+    },
     "Open notification settings" : {
       "localizations" : {
         "de" : {
@@ -55167,6 +55397,16 @@
         }
       }
     },
+    "Pick the folder the agent should work in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle den Ordner, in dem der Agent arbeiten soll."
+          }
+        }
+      }
+    },
     "Pick what you want to get done and start a session. Flow watches your screen while it runs and nudges you back when you wander off." : {
       "localizations" : {
         "de" : {
@@ -55601,6 +55841,16 @@
         }
       }
     },
+    "Please check" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte prüfen"
+          }
+        }
+      }
+    },
     "Please send feedback if you see any bugs or weird behavior!" : {
       "localizations" : {
         "de" : {
@@ -55838,6 +56088,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Position:"
+          }
+        }
+      }
+    },
+    "Prepare it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorbereiten"
           }
         }
       }
@@ -58226,6 +58486,16 @@
         }
       }
     },
+    "Ready for you to look at" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit zum Ansehen"
+          }
+        }
+      }
+    },
     "Ready to open" : {
       "localizations" : {
         "de" : {
@@ -58462,6 +58732,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "重新檢查權限"
+          }
+        }
+      }
+    },
+    "Recipient" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfänger"
           }
         }
       }
@@ -60800,6 +61080,16 @@
         }
       }
     },
+    "Research it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherchieren"
+          }
+        }
+      }
+    },
     "Researching, creating roadmap, and summarizing documents with Chat GPT for the next planning cycle" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -61489,6 +61779,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "重試"
+          }
+        }
+      }
+    },
+    "Review" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen"
           }
         }
       }
@@ -62278,6 +62578,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "僅在你要求時執行, 不會自動進行任何操作。"
+          }
+        }
+      }
+    },
+    "Same AI as Dayflow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiche KI wie Dayflow"
           }
         }
       }
@@ -63867,6 +64177,26 @@
         }
       }
     },
+    "Sending…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gesendet …"
+          }
+        }
+      }
+    },
+    "Sends the email as you see it here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendet die E-Mail genau so, wie du sie hier siehst"
+          }
+        }
+      }
+    },
     "Sent. Our team will reply here." : {
       "localizations" : {
         "de" : {
@@ -64827,6 +65157,16 @@
         }
       }
     },
+    "Show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansehen"
+          }
+        }
+      }
+    },
     "Show again" : {
       "localizations" : {
         "de" : {
@@ -65165,6 +65505,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示更多選項：Gemini、OpenRouter、本機 AI"
+          }
+        }
+      }
+    },
+    "Show result" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergebnis anzeigen"
           }
         }
       }
@@ -67098,6 +67448,16 @@
         }
       }
     },
+    "Sources" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quellen"
+          }
+        }
+      }
+    },
     "Spring gives you AI teammates in Slack that help with anything you'd ask a colleague. With autodrafts, when someone's waiting on you, a reply in your voice is already in the message box." : {
 
     },
@@ -67603,6 +67963,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在開啟 Dayflow 後一小時內開始一次專注時段，即可獲得 2 倍積分。"
+          }
+        }
+      }
+    },
+    "Start agent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent starten"
           }
         }
       }
@@ -68754,6 +69124,16 @@
         }
       }
     },
+    "Subject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betreff"
+          }
+        }
+      }
+    },
     "Submit" : {
       "localizations" : {
         "de" : {
@@ -69774,6 +70154,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "系統預設"
+          }
+        }
+      }
+    },
+    "T3 Code could not start the task. Is it open, and is the folder a project there? %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T3 Code konnte die Aufgabe nicht starten. Ist es geöffnet, und ist der Ordner dort ein Projekt? %@"
           }
         }
       }
@@ -71040,6 +71430,16 @@
         }
       }
     },
+    "Text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
     "Text only (send Apple OCR text instead of the image)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -71594,12 +71994,32 @@
         }
       }
     },
+    "The AI model took too long. Please try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das KI-Modell hat zu lange gebraucht. Bitte versuch es noch einmal."
+          }
+        }
+      }
+    },
     "The AI model's answer could not be read. Please try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Antwort des KI-Modells war nicht lesbar. Bitte versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "The brief for your agent is ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Auftrag für deinen Agenten ist fertig"
           }
         }
       }
@@ -71738,6 +72158,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "無法將 Claude 轉錄聯絡表編碼為 JPEG。"
+          }
+        }
+      }
+    },
+    "The email is empty." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die E-Mail ist leer."
           }
         }
       }
@@ -72544,6 +72974,16 @@
         }
       }
     },
+    "There is no draft." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Entwurf."
+          }
+        }
+      }
+    },
     "These need Accessibility, which lets Dayflow read the front window's title and address. Turn it on and the controls below go live right away, with no restart." : {
       "localizations" : {
         "de" : {
@@ -72864,6 +73304,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "主要模型失敗，此卡片由備用模型產生。"
+          }
+        }
+      }
+    },
+    "This didn't work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das hat nicht geklappt."
           }
         }
       }
@@ -81153,6 +81603,16 @@
         }
       }
     },
+    "What should be different? For example: shorter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was soll anders sein? Zum Beispiel: kürzer"
+          }
+        }
+      }
+    },
     "What was wrong with this answer? If you're comfortable, include what you expected instead." : {
       "localizations" : {
         "de" : {
@@ -81705,6 +82165,16 @@
         }
       }
     },
+    "Which AI writes emails, researches, and prepares tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche KI E-Mails schreibt, recherchiert und Aufgaben vorbereitet"
+          }
+        }
+      }
+    },
     "Which channel?" : {
       "localizations" : {
         "de" : {
@@ -81935,6 +82405,16 @@
         }
       }
     },
+    "Who works on tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer Aufgaben bearbeitet"
+          }
+        }
+      }
+    },
     "Whoops! I'll get back to work." : {
       "localizations" : {
         "de" : {
@@ -82083,12 +82563,42 @@
         }
       }
     },
+    "Write email" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail schreiben"
+          }
+        }
+      }
+    },
     "Writing" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schreiben"
+          }
+        }
+      }
+    },
+    "Writing the brief…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibt den Auftrag …"
+          }
+        }
+      }
+    },
+    "Writing the email…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibt die E-Mail …"
           }
         }
       }
@@ -82826,6 +83336,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "現在可以關閉此視窗了"
+          }
+        }
+      }
+    },
+    "You can close this. Dayflow tells you when it's done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst das schließen. Dayflow meldet sich, wenn es fertig ist."
           }
         }
       }
@@ -84815,6 +85335,16 @@
         }
       }
     },
+    "Your preparation is ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Vorbereitung ist fertig"
+          }
+        }
+      }
+    },
     "Your Pro access is active on this Mac and attached to your Dayflow account." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -84950,6 +85480,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的推薦獎勵已準備就緒。"
+          }
+        }
+      }
+    },
+    "Your research is ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Recherche ist fertig"
           }
         }
       }
@@ -85411,6 +85951,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "縮放"
+          }
+        }
+      }
+    },
+    "“%@” is not an email address." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist keine E-Mail-Adresse."
           }
         }
       }

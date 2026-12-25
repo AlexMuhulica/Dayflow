@@ -100,6 +100,8 @@ struct SmartTask: Codable, Identifiable, Equatable, Sendable {
   var dumpId: String?
   var createdAt: Date = Date()
   var completedAt: Date?
+  /// How Dayflow could help. Nil when nothing judged it yet.
+  var assist: TaskAssistKind?
 
   /// The best known real duration, or nil when nobody measured it.
   var actualMinutes: Int? {
@@ -166,6 +168,11 @@ enum SmartTaskSchema {
                 createdAt DATETIME NOT NULL
             );
         """)
+    let columns = try db.columns(in: "smart_tasks").map(\.name)
+    if !columns.contains("assist") {
+      try db.execute(sql: "ALTER TABLE smart_tasks ADD COLUMN assist TEXT")
+    }
+    try TaskResultSchema.create(in: db)
   }
 }
 

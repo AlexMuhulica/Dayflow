@@ -86,6 +86,8 @@ struct DailyBriefDocketItem: Codable, Hashable, Sendable {
   var estimateMinutes: Int?
   /// A `SmartTaskArea` name.
   var area: String?
+  /// A `TaskAssistKind` name: how Dayflow could help with the task.
+  var assist: String?
 }
 
 struct DailyBriefTrackingItem: Codable, Hashable, Sendable {

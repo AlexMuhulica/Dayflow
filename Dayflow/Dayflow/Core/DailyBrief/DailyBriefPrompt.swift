@@ -256,6 +256,7 @@ enum DailyBriefPrompt {
     - `due`: yyyy-MM-dd, only if the record states a date.
     - `estimateMinutes`: your honest estimate of the focused minutes it takes them to finish.
     - `area`: the kind of work.
+    - `assist`: what an assistant could do for it. \(TaskIntelligence.assistRule)
     - `prompt`: a complete prompt for an AI agent that would do the task or prepare it. Give the facts
       from the record it needs and what "done" looks like. Don't invent facts.
     - `agent`: true when an agent could do it without them, false when it needs them.

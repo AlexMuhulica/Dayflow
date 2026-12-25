@@ -22,7 +22,7 @@
 	<key>DayflowBackendURL</key>
 	<string>$(DAYFLOW_BACKEND_URL)</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Dayflow uses Automation to focus or reopen your agent sessions in the terminal.</string>
+	<string>Dayflow uses Automation to reopen your agent sessions in the terminal and to send emails you approve through Mail.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dayflow listens while you talk to Flow about your plan. Audio is only used for that conversation.</string>
 	<key>NSScreenCaptureUsageDescription</key>

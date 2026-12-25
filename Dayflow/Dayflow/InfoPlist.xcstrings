@@ -20,49 +20,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dayflow verwendet Automation, um deine Agentensitzungen im Terminal in den Vordergrund zu holen oder erneut zu öffnen."
+            "value" : "Dayflow verwendet Automation, um deine Agentensitzungen im Terminal wieder zu öffnen und um E-Mails, die du freigibst, über Mail zu senden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayflow uses Automation to focus or reopen your agent sessions in the terminal."
+            "value" : "Dayflow uses Automation to reopen your agent sessions in the terminal and to send emails you approve through Mail."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dayflow utilise l’automatisation pour afficher ou rouvrir vos sessions d’agents dans le terminal."
+            "value" : "Dayflow utilise l’automatisation pour rouvrir vos sessions d’agents dans le terminal et pour envoyer via Mail les e-mails que vous approuvez."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dayflowはオートメーションを使用して、ターミナルのエージェントセッションを前面に表示したり、開き直したりします。"
+            "value" : "Dayflowはオートメーションを使用して、ターミナルのエージェントセッションを開き直したり、承認したメールを「メール」から送信したりします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dayflow는 자동화 권한을 사용해 터미널에서 에이전트 세션으로 이동하거나 다시 엽니다."
+            "value" : "Dayflow는 자동화 권한을 사용해 터미널의 에이전트 세션을 다시 열고, 승인한 이메일을 Mail 앱으로 보냅니다."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dayflow использует автоматизацию, чтобы переключаться на сеансы агентов в терминале или открывать их заново."
+            "value" : "Dayflow использует автоматизацию, чтобы открывать сеансы агентов в терминале и отправлять через «Почту» письма, которые вы одобрили."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dayflow 使用自动化权限在终端中聚焦或重新打开你的智能体会话。"
+            "value" : "Dayflow 使用自动化权限在终端中重新打开你的智能体会话，并通过“邮件”发送你批准的电子邮件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dayflow 使用自動化權限，在終端機中切換至或重新開啟你的代理程式工作階段。"
+            "value" : "Dayflow 使用自動化權限，在終端機中重新開啟你的代理程式工作階段，並透過「郵件」傳送你核准的電子郵件。"
           }
         }
       }
