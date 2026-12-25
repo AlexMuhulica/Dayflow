@@ -10,8 +10,13 @@ import SwiftUI
 /// One click starts the help that fits the task; holding it offers the other kinds. A task with
 /// no fitting help only offers the choice.
 struct TaskAssistButton: View {
-  @ObservedObject private var assist = TaskAssistStore.shared
+  @ObservedObject private var assist: TaskAssistStore
   let task: SmartTask
+
+  init(task: SmartTask, assist: TaskAssistStore? = nil) {
+    self.task = task
+    self.assist = assist ?? .shared
+  }
 
   var body: some View {
     if assist.results[task.id] == nil {
@@ -55,8 +60,15 @@ struct TaskAssistButton: View {
 
 struct TaskAssistStatusLine: View {
   @Environment(\.dayflowTheme) private var theme
-  @ObservedObject private var assist = TaskAssistStore.shared
+  @ObservedObject private var assist: TaskAssistStore
   let taskId: String
+  let indent: CGFloat
+
+  init(taskId: String, assist: TaskAssistStore? = nil, indent: CGFloat = 34) {
+    self.taskId = taskId
+    self.assist = assist ?? .shared
+    self.indent = indent
+  }
 
   var body: some View {
     if let result = assist.results[taskId] {
@@ -92,7 +104,7 @@ struct TaskAssistStatusLine: View {
         }
       }
       .font(.custom("Figtree", size: 12.5))
-      .padding(.leading, 34)
+      .padding(.leading, indent)
     }
   }
 
@@ -148,4 +160,25 @@ struct TaskAssistProviderMenu: View {
     default: return "Gemini"
     }
   }
+}
+
+/// Shows the result picked in a list or notification, whichever tab is in front.
+private struct TaskResultPresenter: ViewModifier {
+  @ObservedObject private var assist = TaskAssistStore.shared
+
+  func body(content: Content) -> some View {
+    content.sheet(isPresented: showsResult) {
+      if let id = assist.presentedTaskID { TaskResultSheet(taskId: id) }
+    }
+  }
+
+  private var showsResult: Binding<Bool> {
+    Binding(
+      get: { assist.presentedTaskID.map { assist.results[$0] != nil } ?? false },
+      set: { if !$0 { assist.presentedTaskID = nil } })
+  }
+}
+
+extension View {
+  func taskResultSheet() -> some View { modifier(TaskResultPresenter()) }
 }

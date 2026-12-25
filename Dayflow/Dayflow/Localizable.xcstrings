@@ -3044,6 +3044,16 @@
         }
       }
     },
+    "%lld focus blocks today, next “%@” at %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute %lld Fokusblöcke, als Nächstes „%@“ um %@."
+          }
+        }
+      }
+    },
     "%lld hours" : {
       "localizations" : {
         "de" : {
@@ -3639,6 +3649,16 @@
         }
       }
     },
+    "%lld results are waiting for you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Ergebnisse warten auf dich."
+          }
+        }
+      }
+    },
     "%lld shown" : {
       "localizations" : {
         "de" : {
@@ -3737,6 +3757,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Aufgaben"
+          }
+        }
+      }
+    },
+    "%lld tasks are due." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Aufgaben sind fällig."
+          }
+        }
+      }
+    },
+    "%lld things didn't work. Please say them differently." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Sachen haben nicht geklappt. Bitte sag sie anders."
           }
         }
       }
@@ -12187,6 +12227,16 @@
         }
       }
     },
+    "At most %@ of focus time per day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens %@ Fokuszeit pro Tag"
+          }
+        }
+      }
+    },
     "At most per day" : {
       "localizations" : {
         "de" : {
@@ -14947,6 +14997,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "變更電子郵件"
+          }
+        }
+      }
+    },
+    "Changed: “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geändert: „%@“"
           }
         }
       }
@@ -18232,6 +18292,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "清除記錄"
+          }
+        }
+      }
+    },
+    "Clear the conversation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespräch leeren"
           }
         }
       }
@@ -25179,6 +25249,16 @@
         }
       }
     },
+    "Day off: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freier Tag: %@"
+          }
+        }
+      }
+    },
     "dayflow" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -29948,6 +30028,16 @@
         }
       }
     },
+    "Done: “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt: „%@“"
+          }
+        }
+      }
+    },
     "Downgrade subscription" : {
       "localizations" : {
         "de" : {
@@ -33526,6 +33616,16 @@
         }
       }
     },
+    "Everything is back as it was." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles ist wieder wie vorher."
+          }
+        }
+      }
+    },
     "Everything you completed" : {
       "localizations" : {
         "de" : {
@@ -36202,6 +36302,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fokus-Quote"
+          }
+        }
+      }
+    },
+    "Focus session started: “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Sitzung gestartet: „%@“"
           }
         }
       }
@@ -38976,6 +39086,26 @@
         }
       }
     },
+    "Good evening, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guten Abend, %@"
+          }
+        }
+      }
+    },
+    "Good morning, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guten Morgen, %@"
+          }
+        }
+      }
+    },
     "Got it" : {
       "localizations" : {
         "de" : {
@@ -39779,6 +39909,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每個影格縮放後的高度"
+          }
+        }
+      }
+    },
+    "Hello, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallo, %@"
           }
         }
       }
@@ -41288,6 +41428,36 @@
         }
       }
     },
+    "I can help with %lld tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %lld Aufgaben kann ich helfen."
+          }
+        }
+      }
+    },
+    "I can take something off your hands: “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich kann dir etwas abnehmen: „%@“."
+          }
+        }
+      }
+    },
+    "I can take this off your hands" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kann ich dir abnehmen"
+          }
+        }
+      }
+    },
     "I changed your plan" : {
       "localizations" : {
         "de" : {
@@ -41304,6 +41474,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ich habe deinen Plan an %lld Stellen geändert"
+          }
+        }
+      }
+    },
+    "I collect what you need to know, with sources." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich sammle mit Quellen, was du wissen musst."
           }
         }
       }
@@ -41400,6 +41580,26 @@
         }
       }
     },
+    "I found %lld things that may be tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe %lld Dinge gefunden, die Aufgaben sein könnten."
+          }
+        }
+      }
+    },
+    "I found something that may be a task." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe etwas gefunden, das eine Aufgabe sein könnte."
+          }
+        }
+      }
+    },
     "I have a code" : {
       "localizations" : {
         "de" : {
@@ -41442,6 +41642,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "我有邀請碼"
+          }
+        }
+      }
+    },
+    "I have nothing to change there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da gibt es für mich nichts zu ändern."
+          }
+        }
+      }
+    },
+    "I make a start that you can continue from." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich mache einen Anfang, an dem du weiterarbeiten kannst."
           }
         }
       }
@@ -41605,6 +41825,26 @@
         }
       }
     },
+    "I write the brief, you pick the agent that does it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich schreibe den Auftrag, du wählst den Agenten dafür."
+          }
+        }
+      }
+    },
+    "I write the email, you check and send it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich schreibe die Mail, du prüfst und schickst sie ab."
+          }
+        }
+      }
+    },
     "I'd like to share this answer and related logs with the developer to help improve the product." : {
       "localizations" : {
         "de" : {
@@ -41693,6 +41933,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "我願意與開發者分享此記錄，以協助改進產品。"
+          }
+        }
+      }
+    },
+    "I'll do this myself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das mache ich selbst"
           }
         }
       }
@@ -44408,6 +44658,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "登入後立即讓選單列控制器保持執行，以便立即恢復擷取。"
+          }
+        }
+      }
+    },
+    "Kept free: %@ %@–%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freigehalten: %@ %@–%@"
           }
         }
       }
@@ -49050,6 +49310,16 @@
         }
       }
     },
+    "New task: “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Aufgabe: „%@“"
+          }
+        }
+      }
+    },
     "New visualizations, data, comparisons, breakdowns, anything missing..." : {
       "localizations" : {
         "de" : {
@@ -51651,6 +51921,16 @@
         }
       }
     },
+    "Nothing is waiting for you right now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade wartet nichts auf dich."
+          }
+        }
+      }
+    },
     "Nothing new found. Your text is still in the box." : {
       "localizations" : {
         "de" : {
@@ -52578,6 +52858,26 @@
         }
       }
     },
+    "One focus block today: “%@” at %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute ein Fokusblock: „%@“ um %@."
+          }
+        }
+      }
+    },
+    "One moment…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Moment …"
+          }
+        }
+      }
+    },
     "One quick question" : {
       "localizations" : {
         "de" : {
@@ -52620,6 +52920,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "一個簡短的問題"
+          }
+        }
+      }
+    },
+    "One result is waiting for you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ergebnis wartet auf dich."
+          }
+        }
+      }
+    },
+    "One thing didn't work. Please say it differently." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Sache hat nicht geklappt. Bitte sag es anders."
           }
         }
       }
@@ -65842,6 +66162,23 @@
         }
       }
     },
+    "sidebar.today" : {
+      "comment" : "Short sidebar label for the assistant's overview of the day.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
     "sidebar.weekly" : {
       "comment" : "Short sidebar label for the weekly recap view.",
       "localizations" : {
@@ -70872,6 +71209,16 @@
         }
       }
     },
+    "Tell Dayflow what should change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag Dayflow, was sich ändern soll"
+          }
+        }
+      }
+    },
     "Tell Dayflow what you're hoping to get out of it." : {
       "localizations" : {
         "de" : {
@@ -70914,6 +71261,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "告訴 Dayflow 你希望從中獲得什麼。"
+          }
+        }
+      }
+    },
+    "Tell me in the morning what's ahead" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgens sagen, was ansteht"
           }
         }
       }
@@ -75781,6 +76138,16 @@
         }
       }
     },
+    "Today is your day off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute hast du frei."
+          }
+        }
+      }
+    },
     "Today so far. Come back tomorrow for the full day view." : {
       "localizations" : {
         "de" : {
@@ -80600,6 +80967,16 @@
         }
       }
     },
+    "Waiting for your OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf dein OK"
+          }
+        }
+      }
+    },
     "Watch the screen during sessions" : {
       "localizations" : {
         "de" : {
@@ -82863,6 +83240,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arbeitszeiten und freie Tage"
+          }
+        }
+      }
+    },
+    "Work hours: %@–%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitszeit: %@–%@"
+          }
+        }
+      }
+    },
+    "Workdays: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitstage: %@"
+          }
+        }
+      }
+    },
+    "Working again: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wieder Arbeitstag: %@"
+          }
+        }
+      }
+    },
+    "Working on “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich arbeite an „%@“"
           }
         }
       }
@@ -86355,6 +86772,26 @@
         }
       }
     },
+    "“%@” is due." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist fällig."
+          }
+        }
+      }
+    },
+    "“%@” is no longer planned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wird nicht mehr eingeplant"
+          }
+        }
+      }
+    },
     "“%@” is not an email address." : {
       "localizations" : {
         "de" : {
@@ -86371,6 +86808,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“ ist vorerst nicht mehr im Plan."
+          }
+        }
+      }
+    },
+    "“%@” is planned again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wird wieder eingeplant"
           }
         }
       }
@@ -86395,12 +86842,42 @@
         }
       }
     },
+    "“%@” not today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ heute nicht"
+          }
+        }
+      }
+    },
+    "“%@” planned: %@ %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ geplant: %@ %@"
+          }
+        }
+      }
+    },
     "“%@” took the old time." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zur alten Zeit steht jetzt „%@“ im Kalender."
+          }
+        }
+      }
+    },
+    "“I'm off on Friday” or “Move the essay to tomorrow at 10”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Freitag habe ich frei“ oder „Schieb den Aufsatz auf morgen um 10“"
           }
         }
       }

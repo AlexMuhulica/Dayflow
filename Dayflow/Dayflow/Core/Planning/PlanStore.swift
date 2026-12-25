@@ -42,6 +42,7 @@ final class PlanStore: ObservableObject {
   private var subscriptions: Set<AnyCancellable> = []
   private var timer: Timer?
   private var lastRefresh = Date.distantPast
+  private var isHoldingBack = false
   private var lastMissedNews = Date.distantPast
   private var announced: Set<String> = []
 
@@ -176,6 +177,56 @@ final class PlanStore: ObservableObject {
     apply(now: now)
   }
 
+  /// Like `move`, for a task that may not be on the plan yet: takes its next block that hasn't
+  /// started, or makes one.
+  func place(taskID: String, title: String, start: Date, minutes: Int?, now: Date = Date()) {
+    guard isOn else { return }
+    let next = upcoming(now: now).first { $0.taskId == taskID && $0.start > now }
+    var block =
+      next ?? PlanBlock(taskId: taskID, title: title, start: start, end: start)
+    if next == nil { state.blocks.append(block) }
+    let planned = planTasks().first { $0.id == taskID }?.remainingMinutes ?? Self.defaultMinutes
+    let length = minutes ?? (next == nil ? min(planned, 90) : block.minutes)
+    state.excluded.remove(taskID)
+    block.start = start
+    block.end = start.addingTimeInterval(Double(max(5, length)) * 60)
+    block.isPinned = true
+    state.blocks = state.blocks.map { $0.id == block.id ? block : $0 }
+    apply(now: now)
+  }
+
+  /// Several decisions at once, planned once at the end.
+  func performTogether(now: Date = Date(), _ decisions: () -> Void) {
+    isHoldingBack = true
+    decisions()
+    isHoldingBack = false
+    apply(now: now)
+  }
+
+  /// Goes back to an earlier plan and its rules.
+  func restore(_ earlier: PlanState, now: Date = Date()) {
+    let wasOn = isOn
+    state.settings = earlier.settings
+    state.settings.isOn = wasOn
+    state.skippedDays = earlier.skippedDays
+    state.excluded = earlier.excluded
+    if wasOn {
+      state.blocks = earlier.blocks.filter { $0.end > now }
+      state.batches = earlier.batches
+    }
+    apply(now: now)
+  }
+
+  /// The user's events in the coming days, for questions about their time.
+  func events(now: Date = Date()) -> [PlanBusyTime] {
+    guard isOn, calendarAccess.access == .granted, let id = state.calendarID,
+      let end = calendar.date(byAdding: .day, value: DayPlanner.horizonDays, to: now)
+    else { return [] }
+    return calendarAccess.busyTimes(
+      from: now, to: end, calendarID: id, ignoring: state.settings.ignoredCalendars
+    ).sorted { $0.start < $1.start }
+  }
+
   /// Lets planning move the block again.
   func unpin(_ blockID: String, now: Date = Date()) {
     guard let index = state.blocks.firstIndex(where: { $0.id == blockID }) else { return }
@@ -242,6 +293,7 @@ final class PlanStore: ObservableObject {
 
   /// Keeps the user's decision even when planning has to wait, then plans with it.
   private func apply(now: Date) {
+    guard !isHoldingBack else { return }
     save()
     refresh(now: now, tells: false)
   }

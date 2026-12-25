@@ -4,6 +4,8 @@ private enum SidebarMetrics {
   static let itemSpacing: CGFloat = 5.25
   static let scale: CGFloat = 1.1
   static let itemSize: CGFloat = 56 * scale
+  /// Items move closer together before a small window cuts the last ones off.
+  static let minItemHeight: CGFloat = 49
   static let selectedBackgroundSize: CGFloat = 30 * scale
   static let selectedBackgroundRadius: CGFloat = 10
   static let iconSize: CGFloat = 16 * scale
@@ -17,6 +19,7 @@ private enum SidebarMetrics {
 }
 
 enum SidebarIcon: CaseIterable {
+  case today
   case timeline
   case daily
   case weekly
@@ -29,6 +32,7 @@ enum SidebarIcon: CaseIterable {
 
   var assetName: String? {
     switch self {
+    case .today: return nil
     case .timeline: return "TimelineIcon"
     case .daily: return "DailyIcon"
     case .weekly: return "WeeklyIcon"
@@ -43,6 +47,7 @@ enum SidebarIcon: CaseIterable {
 
   var systemNameFallback: String? {
     switch self {
+    case .today: return "sun.max"
     case .tasks: return "checklist"
     case .flow: return "water.waves"
     case .agents: return "sparkles"
@@ -54,6 +59,10 @@ enum SidebarIcon: CaseIterable {
 
   var displayName: String {
     switch self {
+    case .today:
+      return String(
+        localized: "sidebar.today", defaultValue: "Today",
+        comment: "Short sidebar label for the assistant's overview of the day.")
     case .timeline: return String(localized: "Timeline")
     case .daily:
       return String(
@@ -74,6 +83,7 @@ enum SidebarIcon: CaseIterable {
 
   var analyticsTabName: String {
     switch self {
+    case .today: return "today"
     case .timeline: return "timeline"
     case .daily: return "daily"
     case .weekly: return "weekly"
@@ -91,6 +101,7 @@ struct SidebarView: View {
   @Binding var selectedIcon: SidebarIcon
   @ObservedObject private var badgeManager = NotificationBadgeManager.shared
   @ObservedObject private var taskStore = SmartTaskStore.shared
+  @ObservedObject private var assist = TaskAssistStore.shared
 
   var body: some View {
     VStack(alignment: .center, spacing: SidebarMetrics.itemSpacing) {
@@ -101,7 +112,8 @@ struct SidebarView: View {
           showBadge: shouldShowBadge(for: icon),
           action: { selectedIcon = icon }
         )
-        .frame(width: SidebarMetrics.itemSize, height: SidebarMetrics.itemSize)
+        .frame(width: SidebarMetrics.itemSize)
+        .frame(minHeight: SidebarMetrics.minItemHeight, maxHeight: SidebarMetrics.itemSize)
       }
     }
   }
@@ -114,6 +126,8 @@ struct SidebarView: View {
       return badgeManager.flowWaitlistUnreadCount > 0
     case .daily:
       return badgeManager.hasPendingDailyRecap
+    case .today:
+      return !assist.waiting.isEmpty
     case .tasks:
       return !taskStore.suggestions.isEmpty
     default:
@@ -149,7 +163,8 @@ struct SidebarIconButton: View {
           .minimumScaleFactor(0.75)
           .foregroundColor(labelColor)
       }
-      .frame(width: SidebarMetrics.itemSize, height: SidebarMetrics.itemSize)
+      .frame(width: SidebarMetrics.itemSize)
+      .frame(maxHeight: .infinity)
       .contentShape(Rectangle())
     }
     .buttonStyle(DayflowPressScaleButtonStyle())

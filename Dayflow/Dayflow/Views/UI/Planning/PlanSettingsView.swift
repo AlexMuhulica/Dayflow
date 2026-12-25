@@ -11,6 +11,7 @@ struct PlanSettingsView: View {
   @ObservedObject var plan: PlanStore
   @ObservedObject private var tasks = SmartTaskStore.shared
   @State private var newDayOff = Date()
+  @AppStorage(MorningOverview.enabledKey) private var showsMorning = true
 
   private var settings: PlanSettings { plan.settings }
 
@@ -71,6 +72,9 @@ struct PlanSettingsView: View {
             removable(task.title) { plan.setExcluded(task.id, false) }
           }
         }
+      }
+      Section {
+        Toggle("Tell me in the morning what's ahead", isOn: $showsMorning)
       }
       Section {
         Button("Turn planning off", role: .destructive) { plan.turnOff() }

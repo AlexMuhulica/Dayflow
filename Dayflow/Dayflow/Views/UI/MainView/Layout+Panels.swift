@@ -51,6 +51,7 @@ extension MainView {
         .frame(maxWidth: .infinity, alignment: .center)
         .offset(y: sidebarOffset)
         .opacity(sidebarOpacity)
+        .layoutPriority(1)
       Spacer()
     }
     .frame(width: 80)
@@ -69,6 +70,8 @@ extension MainView {
           .padding(15)
       case .chat:
         ChatPanelView()
+      case .today:
+        TodayView()
       case .tasks:
         TasksView()
       case .flow:

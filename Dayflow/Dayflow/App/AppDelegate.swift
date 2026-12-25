@@ -11,6 +11,7 @@ import ServiceManagement
 @MainActor
 class AppDelegate: NSObject, NSApplicationDelegate {
   enum PendingNotificationNavigationDestination: Equatable {
+    case today
     case tasks
     case daily(day: String?)
     case weekly
@@ -212,6 +213,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     PlanStore.shared.onChange = { NotificationService.shared.notifyPlanChange($0) }
     PlanStore.shared.onBlockStart = { NotificationService.shared.notifyBlockStart($0) }
     PlanStore.shared.start()
+    MorningOverview.shared.start()
     FlowOverlayController.shared.start()
     FlowEarlyBirdController.shared.start()
     DailyBriefMenuBarNotice.shared.start()

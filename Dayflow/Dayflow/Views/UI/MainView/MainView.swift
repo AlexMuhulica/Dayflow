@@ -122,6 +122,9 @@ struct MainView: View {
       .onReceive(NotificationCenter.default.publisher(for: .navigateToSupport)) { _ in
         selectedIcon = .bug
       }
+      .onReceive(NotificationCenter.default.publisher(for: .navigateToToday)) { _ in
+        selectedIcon = .today
+      }
       .onReceive(NotificationCenter.default.publisher(for: .navigateToTasks)) { _ in
         selectedIcon = .tasks
       }

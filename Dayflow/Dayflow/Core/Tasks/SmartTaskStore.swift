@@ -253,6 +253,22 @@ final class SmartTaskStore: ObservableObject {
 
   // MARK: - Editing
 
+  /// False when an open task with this title exists already.
+  func add(_ task: SmartTask) -> Bool { !insertNew([task]).isEmpty }
+
+  /// Puts earlier versions of tasks back and removes ones that were added since.
+  func restore(_ earlier: [SmartTask], removing added: [String]) {
+    remove(ids: added)
+    // Focus time counted in the meantime really happened.
+    for var task in earlier {
+      if let current = tasks.first(where: { $0.id == task.id }) {
+        task.trackedSeconds = current.trackedSeconds
+      }
+      update(task)
+    }
+    relearn()
+  }
+
   func complete(_ id: String, now: Date = Date()) {
     guard let task = tasks.first(where: { $0.id == id }), task.status != .done else { return }
     let planned = plannedMinutes(for: task)

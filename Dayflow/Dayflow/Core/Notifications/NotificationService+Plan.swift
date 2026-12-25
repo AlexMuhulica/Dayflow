@@ -26,6 +26,15 @@ extension NotificationService {
       identifier: "assistant.plan", title: PlanText.title(batch), body: PlanText.summary(batch))
   }
 
+  func notifyMorning(_ overview: DayOverview, now: Date = Date()) {
+    let sentences = overview.sentences
+    guard !sentences.isEmpty, !isDayflowInFront else { return }
+    notifyAssistant(
+      identifier: "assistant.morning",
+      title: DayOverview.greeting(name: DailyBriefGenerator.userName(), now: now),
+      body: sentences.joined(separator: " "))
+  }
+
   func notifyBlockStart(_ block: PlanBlock) {
     notifyAssistant(
       identifier: "assistant.block",

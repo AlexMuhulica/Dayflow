@@ -10,7 +10,6 @@ import SwiftUI
 struct TasksView: View {
   @Environment(\.dayflowTheme) private var theme
   @ObservedObject private var store = SmartTaskStore.shared
-  @ObservedObject private var assist = TaskAssistStore.shared
 
   @State private var expandedID: String?
   /// The task that was just finished, while the page asks how long it took.
@@ -26,7 +25,6 @@ struct TasksView: View {
       VStack(alignment: .leading, spacing: 28) {
         header
         brainDumpCard
-        PlanSection()
         if !store.suggestions.isEmpty { suggestionsSection }
         openSection
         if !store.notes.isEmpty { notesSection }
@@ -38,15 +36,7 @@ struct TasksView: View {
       .frame(maxWidth: .infinity)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .sheet(isPresented: showsResult) {
-      if let id = assist.presentedTaskID { TaskResultSheet(taskId: id) }
-    }
-  }
-
-  private var showsResult: Binding<Bool> {
-    Binding(
-      get: { assist.presentedTaskID.map { assist.results[$0] != nil } ?? false },
-      set: { if !$0 { assist.presentedTaskID = nil } })
+    .taskResultSheet()
   }
 
   // MARK: - Header
