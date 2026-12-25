@@ -56,7 +56,7 @@ struct TodayView: View {
           .font(.custom("InstrumentSerif-Regular", size: 40))
           .foregroundColor(theme.textPrimary)
         Spacer()
-        TaskAssistProviderMenu()
+        TaskAssistProviderMenu(store: tasks)
       }
       Text(
         overview.sentences.isEmpty

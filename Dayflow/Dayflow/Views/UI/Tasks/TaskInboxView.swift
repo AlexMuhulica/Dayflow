@@ -31,12 +31,36 @@ struct TaskInboxView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
         if !actions.filter.isActive { BrainDumpCard(store: store) }
+        if !doneQuestions.isEmpty { doneSection }
         sorting
         if !notes.isEmpty { notesSection }
       }
       .frame(maxWidth: 760)
       .frame(maxWidth: .infinity)
       .padding(.bottom, 30)
+    }
+  }
+
+  // MARK: - Done already?
+
+  private var doneQuestions: [SmartTask] { actions.shown(store.doneQuestions) }
+
+  private var doneSection: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      TaskSectionTitle(title: String(localized: "Done already?"), count: doneQuestions.count)
+      ForEach(doneQuestions) { task in
+        if let question = task.openDoneQuestion {
+          VStack(alignment: .leading, spacing: 5) {
+            Text(task.title)
+              .font(.custom("Figtree", size: 14).weight(.medium))
+              .foregroundColor(theme.textPrimary)
+            TaskDoneQuestionView(task: task, question: question, actions: actions)
+          }
+          .padding(14)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .modifier(TaskCardBackground())
+        }
+      }
     }
   }
 
@@ -163,6 +187,38 @@ struct TaskInboxView: View {
         .pointingHandCursor()
       }
     }
+  }
+}
+
+/// What makes a task look finished, and the two answers.
+struct TaskDoneQuestionView: View {
+  @Environment(\.dayflowTheme) private var theme
+  let task: SmartTask
+  let question: TaskDoneQuestion
+  let actions: TaskActions
+
+  var body: some View {
+    HStack(alignment: .center, spacing: 8) {
+      Text(
+        question.evidence.isEmpty
+          ? String(localized: "This looks finished on your timeline.") : question.evidence
+      )
+      .font(.custom("Figtree", size: 12.5))
+      .foregroundColor(theme.textSecondary)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      Button {
+        actions.complete(task.id)
+      } label: {
+        TaskPillLabel(text: String(localized: "Yes, done"), icon: "checkmark", isPrimary: true)
+      }
+      Button {
+        withAnimation(.easeOut(duration: 0.18)) { actions.store.answerNotDone(task.id) }
+      } label: {
+        TaskPillLabel(text: String(localized: "Not yet"))
+      }
+    }
+    .buttonStyle(.plain)
   }
 }
 

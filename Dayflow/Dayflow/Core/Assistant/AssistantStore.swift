@@ -234,8 +234,7 @@ final class AssistantStore: ObservableObject {
       return String(localized: "Working on “\(title)”")
     case .startFocus(let id):
       guard let task = tasks.tasks.first(where: { $0.id == id }) else { return nil }
-      let left = (tasks.plannedMinutes(for: task) ?? 45) - task.trackedSeconds / 60
-      guard startFocus(task, left >= 5 ? left : 25) else { return nil }
+      guard startFocus(task, tasks.remainingMinutes(for: task)) else { return nil }
       return String(localized: "Focus session started: “\(task.title)”")
     }
   }

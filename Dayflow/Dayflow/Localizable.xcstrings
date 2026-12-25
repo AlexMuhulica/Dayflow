@@ -1730,6 +1730,16 @@
         }
       }
     },
+    "%@ in Flow, %@ recognized on your timeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in Flow, %@ auf deiner Timeline erkannt"
+          }
+        }
+      }
+    },
     "%@ is configured and ready to use with Dayflow." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -30178,6 +30188,16 @@
         }
       }
     },
+    "Done already?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon fertig?"
+          }
+        }
+      }
+    },
     "Done: %@" : {
       "localizations" : {
         "de" : {
@@ -52275,6 +52295,16 @@
         }
       }
     },
+    "Not yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht"
+          }
+        }
+      }
+    },
     "Notes" : {
       "localizations" : {
         "de" : {
@@ -59776,6 +59806,16 @@
         }
       }
     },
+    "Recognized on your timeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deiner Timeline erkannt"
+          }
+        }
+      }
+    },
     "Recommended" : {
       "localizations" : {
         "de" : {
@@ -59818,6 +59858,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建議"
+          }
+        }
+      }
+    },
+    "Record time from the timeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit aus der Timeline erfassen"
+          }
+        }
+      }
+    },
+    "Recorded in Flow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Flow erfasst"
+          }
+        }
+      }
+    },
+    "Recorded: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasst: %@"
           }
         }
       }
@@ -74598,6 +74668,16 @@
         }
       }
     },
+    "This looks finished on your timeline." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deiner Timeline sieht das fertig aus."
+          }
+        }
+      }
+    },
     "This model enables Dayflow to understand what's on your screen" : {
       "localizations" : {
         "de" : {
@@ -75637,6 +75717,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbleibende Zeit"
+          }
+        }
+      }
+    },
+    "Time recorded for %lld tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit für %lld Aufgaben erfasst"
+          }
+        }
+      }
+    },
+    "Time recorded for 1 task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit für 1 Aufgabe erfasst"
           }
         }
       }
@@ -84256,6 +84356,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "是"
+          }
+        }
+      }
+    },
+    "Yes, done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, fertig"
           }
         }
       }

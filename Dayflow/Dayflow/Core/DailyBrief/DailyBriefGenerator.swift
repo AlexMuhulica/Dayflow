@@ -459,10 +459,10 @@ enum DailyBriefGenerator {
     activityLines(of: StorageManager.shared.fetchTimelineCards(forDay: day))
   }
 
-  static func activityLines(of cards: [TimelineCard]) -> String {
+  static func activityLines(of cards: [TimelineCard], includesDetail: Bool = true) -> String {
     cardLines(
       nonIdleCards(cards, categories: CategoryPersistence.loadPersistedCategories()),
-      includesDetail: true)
+      includesDetail: includesDetail)
   }
 
   private static func nonIdleCards(_ cards: [TimelineCard], categories: [TimelineCategory])
