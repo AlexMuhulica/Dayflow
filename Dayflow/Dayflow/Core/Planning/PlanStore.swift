@@ -34,7 +34,7 @@ final class PlanStore: ObservableObject {
   private static let refreshInterval: TimeInterval = 5 * 60
 
   let calendarAccess: PlanCalendar
-  private let tasks: SmartTaskStore
+  let tasks: SmartTaskStore
   private let fileURL: URL?
   private let calendar: Calendar
   private let isFlowRunning: () -> Bool
@@ -168,6 +168,7 @@ final class PlanStore: ObservableObject {
     state.blocks[index].start = start
     state.blocks[index].end = start.addingTimeInterval(Double(length) * 60)
     state.blocks[index].isPinned = true
+    followTime(of: state.blocks[index].taskId, now: now)
     apply(now: now)
   }
 
@@ -175,16 +176,12 @@ final class PlanStore: ObservableObject {
   /// started, or makes one.
   func place(taskID: String, title: String, start: Date, minutes: Int?, now: Date = Date()) {
     guard isOn else { return }
-    // Only decided tasks are planned, and choosing a time is a decision.
-    if let task = tasks.tasks.first(where: { $0.id == taskID }), !task.isPlannable(now: now) {
-      tasks.move(taskID, to: .week, now: now)
-    }
     let next = upcoming(now: now).first { $0.taskId == taskID && $0.start > now }
     var block =
       next ?? PlanBlock(taskId: taskID, title: title, start: start, end: start)
     if next == nil { state.blocks.append(block) }
     let planned =
-      planTasks(now: now).first { $0.id == taskID }?.remainingMinutes
+      tasks.tasks.first { $0.id == taskID }.map { tasks.remainingMinutes(for: $0) }
       ?? SmartTaskStore.defaultMinutes
     let length = minutes ?? (next == nil ? min(planned, 90) : block.minutes)
     state.excluded.remove(taskID)
@@ -192,6 +189,7 @@ final class PlanStore: ObservableObject {
     block.end = start.addingTimeInterval(Double(max(5, length)) * 60)
     block.isPinned = true
     state.blocks = state.blocks.map { $0.id == block.id ? block : $0 }
+    followTime(of: taskID, now: now)
     apply(now: now)
   }
 
@@ -224,36 +222,8 @@ final class PlanStore: ObservableObject {
     apply(now: now)
   }
 
-  /// The user decided when to do a task. "Today" makes room for it today, and taking it off
-  /// today clears today's time. Works without a plan, too.
-  /// Returns why it stays where it is, if so.
-  @discardableResult
-  func decide(_ taskID: String, _ stage: TaskStage, now: Date = Date()) -> TaskMoveProblem? {
-    guard let task = tasks.tasks.first(where: { $0.id == taskID }) else { return nil }
-    if stage == .later, task.isPressing(now: now) {
-      if task.status == .suggested { tasks.move(taskID, to: .week, now: now) }
-      return .dueSoon(task.title)
-    }
-    let wasToday = task.currentStage(now: now) == .today
-    tasks.move(taskID, to: stage, now: now)
-    guard isOn else { return nil }
-    if stage == .today {
-      state.excluded.remove(taskID)
-      state.skippedDays[taskID]?.remove(planner.dayString(now))
-      apply(now: now)
-    } else if wasToday {
-      skipToday(taskID, now: now)
-    } else {
-      apply(now: now)
-    }
-    return nil
-  }
-
   /// Leaves a task out for the rest of the day.
   func skipToday(_ taskID: String, now: Date = Date()) {
-    if tasks.tasks.first(where: { $0.id == taskID })?.currentStage(now: now) == .today {
-      tasks.move(taskID, to: .week, now: now)
-    }
     skip(taskID, on: now)
     state.blocks.removeAll {
       $0.taskId == taskID && $0.start > now && calendar.isDate($0.start, inSameDayAs: now)
@@ -302,7 +272,7 @@ final class PlanStore: ObservableObject {
   }
 
   /// Keeps the user's decision even when planning has to wait, then plans with it.
-  private func apply(now: Date) {
+  func apply(now: Date) {
     guard !isHoldingBack else { return }
     save()
     refresh(now: now, tells: false)
@@ -421,6 +391,7 @@ final class PlanStore: ObservableObject {
         state.blocks[index].start = event.start
         state.blocks[index].end = event.end
         state.blocks[index].isPinned = true
+        followTime(of: block.taskId, now: now)
       }
     }
   }
@@ -450,7 +421,10 @@ final class PlanStore: ObservableObject {
   }
 
   private func skip(_ taskID: String, on day: Date) {
-    state.skippedDays[taskID, default: []].insert(planner.dayString(day))
+    let day = planner.dayString(day)
+    state.skippedDays[taskID, default: []].insert(day)
+    let task = tasks.tasks.first { $0.id == taskID }
+    if task?.stage == .today, task?.stageDay == day { tasks.move(taskID, to: .week) }
   }
 
   private func writeEvents(calendarID: String) {

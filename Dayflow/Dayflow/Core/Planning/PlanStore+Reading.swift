@@ -15,12 +15,25 @@ extension PlanStore {
 
   /// The user's events in the coming days, for questions about their time.
   func events(now: Date = Date()) -> [PlanBusyTime] {
-    guard isOn, calendarAccess.access == .granted, let id = state.calendarID,
-      let end = planner.calendar.date(byAdding: .day, value: DayPlanner.horizonDays, to: now)
+    guard let end = planner.calendar.date(byAdding: .day, value: DayPlanner.horizonDays, to: now)
     else { return [] }
+    return events(from: now, to: end)
+  }
+
+  func events(from start: Date, to end: Date) -> [PlanBusyTime] {
+    guard isOn, calendarAccess.access == .granted, let id = state.calendarID else { return [] }
     return calendarAccess.busyTimes(
-      from: now, to: end, calendarID: id, ignoring: state.settings.ignoredCalendars
+      from: start, to: end, calendarID: id, ignoring: state.settings.ignoredCalendars
     ).sorted { $0.start < $1.start }
+  }
+
+  /// Focus time from earlier today that is over and no longer part of the plan.
+  func pastBlocks(on day: Date, now: Date = Date()) -> [PlanEvent] {
+    guard isOn, calendarAccess.access == .granted, let id = state.calendarID else { return [] }
+    let planned = Set(state.blocks.map(\.id))
+    return calendarAccess.plannedEvents(
+      from: planner.calendar.startOfDay(for: day), to: now, calendarID: id
+    ).filter { event in event.end <= now && !(event.blockID.map(planned.contains) ?? false) }
   }
 
   @discardableResult

@@ -3,7 +3,7 @@
 //  Dayflow
 //
 //  The Tasks tab: one list of tasks, seen the way that fits the moment. The inbox sorts, the
-//  board and the matrix decide, the list has everything.
+//  board and the matrix decide, the week shows when it happens, the list has everything.
 //
 
 import SwiftUI
@@ -62,6 +62,7 @@ struct TasksView: View {
     case .inbox: TaskInboxView(actions: actions)
     case .board: TaskBoardView(actions: actions).padding(.bottom, 20)
     case .matrix: TaskMatrixView(actions: actions).padding(.bottom, 20)
+    case .week: TaskWeekView(actions: actions).padding(.bottom, 20)
     case .list: TaskListView(actions: actions)
     }
   }

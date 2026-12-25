@@ -25389,6 +25389,16 @@
         }
       }
     },
+    "Day off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freier Tag"
+          }
+        }
+      }
+    },
     "Day off: %@" : {
       "localizations" : {
         "de" : {
@@ -30602,6 +30612,16 @@
         }
       }
     },
+    "Drag a task onto the time you want to do it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh eine Aufgabe auf die Zeit, zu der du sie machen willst."
+          }
+        }
+      }
+    },
     "Drag and drop to set the categories you want to track" : {
       "localizations" : {
         "de" : {
@@ -33766,6 +33786,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每 15 分鐘，你的一天自動成文"
+          }
+        }
+      }
+    },
+    "Every open task has its time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede offene Aufgabe hat ihren Platz."
           }
         }
       }
@@ -71347,6 +71377,16 @@
         }
       }
     },
+    "Take this day off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Tag freinehmen"
+          }
+        }
+      }
+    },
     "Taking a break" : {
       "localizations" : {
         "de" : {
@@ -73050,6 +73090,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "不支援此檔案類型。"
+          }
+        }
+      }
+    },
+    "That time is already over." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Zeit ist schon vorbei."
           }
         }
       }
@@ -83758,6 +83808,16 @@
         }
       }
     },
+    "Without a time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Termin"
+          }
+        }
+      }
+    },
     "Work" : {
       "localizations" : {
         "de" : {
@@ -83820,6 +83880,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arbeitszeit: %@–%@"
+          }
+        }
+      }
+    },
+    "Work on this day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An diesem Tag arbeiten"
           }
         }
       }
