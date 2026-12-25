@@ -17,7 +17,7 @@ struct LocalFlowTask: Codable, Identifiable, Equatable {
   var isCompleted: Bool = false
   var completedByFlow: Bool = false
   var createdAt: Date = Date()
-  /// The Tasks tab entry this goal stands for, when the session was started from there.
+  /// The Tasks tab entry this goal stands for.
   var linkedTaskID: String? = nil
 }
 
@@ -86,8 +86,9 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
   private var activeSessionMinutes: Int?
   private var finalizingManually = false
 
-  /// Called when a session started from the Tasks tab ends: task id, focused seconds, and
-  /// whether its goal was checked off.
+  /// Called when a session with an entry of the Tasks tab ends, or when such a goal is checked
+  /// off before one: task id, focused seconds, and whether the goal was checked off. The time
+  /// only counts for a task that had the session to itself.
   var onLinkedSessionFinished: ((String, Int, Bool) -> Void)?
 
   private let fileURL: URL
@@ -154,8 +155,37 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
     save()
   }
 
+  /// Makes an entry of the Tasks tab a goal for the next session.
+  func addGoal(forTask taskID: String, title: String) {
+    guard !mirror.isSessionOn, !tasks.contains(where: { $0.linkedTaskID == taskID }) else { return }
+    tasks.append(LocalFlowTask(title: title, linkedTaskID: taskID))
+    save()
+  }
+
+  /// Keeps goals for the next session in step with the Tasks tab: `open` has the titles of all
+  /// open tasks by id.
+  func followTasks(_ open: [String: String]) {
+    guard !mirror.isSessionOn else { return }
+    var updated = tasks.filter { goal in goal.linkedTaskID.map { open[$0] != nil } ?? true }
+    for index in updated.indices {
+      if let title = updated[index].linkedTaskID.flatMap({ open[$0] }) {
+        updated[index].title = title
+      }
+    }
+    guard updated != tasks else { return }
+    tasks = updated
+    save()
+  }
+
   func toggleTask(_ id: String) {
     guard let idx = tasks.firstIndex(where: { $0.id == id }) else { return }
+    if !mirror.isSessionOn, let linked = tasks[idx].linkedTaskID {
+      // No session will report it, so the Tasks tab hears it now.
+      tasks.remove(at: idx)
+      save()
+      onLinkedSessionFinished?(linked, 0, true)
+      return
+    }
     tasks[idx].isCompleted.toggle()
     if !tasks[idx].isCompleted {
       tasks[idx].completedByFlow = false
@@ -196,7 +226,14 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
   }
 
   func startSession(now: Date = Date()) {
-    startSession(now: now, linkedTaskID: nil, minutes: nil)
+    // With a task as the only goal, all of the time is time for that task.
+    let only = openTasks.count == 1 ? openTasks[0].linkedTaskID : nil
+    startSession(now: now, linkedTaskID: only, minutes: nil)
+  }
+
+  /// Several goals share the time, and nobody knows how, so no task gets any of it.
+  var sharesTimeAmongGoals: Bool {
+    openTasks.count > 1 && openTasks.contains { $0.linkedTaskID != nil }
   }
 
   private func startSession(now: Date, linkedTaskID: String?, minutes: Int?) {
@@ -432,6 +469,12 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
       // The Tasks tab owns this entry; Flow's own goal list goes back to what it was.
       tasks.removeAll { $0.linkedTaskID == linked }
       onLinkedSessionFinished?(linked, record.focusedSeconds, isCompleted)
+    } else {
+      let linked = tasks.filter { $0.linkedTaskID != nil }
+      tasks.removeAll { $0.linkedTaskID != nil }
+      for goal in linked where goal.isCompleted {
+        if let id = goal.linkedTaskID { onLinkedSessionFinished?(id, 0, true) }
+      }
     }
     save()
   }

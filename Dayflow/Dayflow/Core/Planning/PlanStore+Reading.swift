@@ -39,8 +39,13 @@ extension PlanStore {
   @discardableResult
   func startFocus(blockID: String, now: Date = Date()) -> Bool {
     guard let block = state.blocks.first(where: { $0.id == blockID }) else { return false }
-    let left = Int(block.end.timeIntervalSince(max(now, block.start)) / 60)
     return LocalFlowSessionStore.shared.startSession(
-      forTask: block.taskId, title: block.title, minutes: left >= 5 ? left : 25)
+      forTask: block.taskId, title: block.title, minutes: focusMinutes(of: block, now: now))
+  }
+
+  /// What is left of a planned time. With next to nothing left, a short session of its own.
+  func focusMinutes(of block: PlanBlock, now: Date = Date()) -> Int {
+    let left = Int(block.end.timeIntervalSince(max(now, block.start)) / 60)
+    return left >= 5 ? left : 25
   }
 }
