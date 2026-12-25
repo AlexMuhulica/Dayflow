@@ -37,7 +37,7 @@ struct TodayView: View {
           if !results.isEmpty { resultsSection }
           PlanSection(plan: plan, tasks: tasks)
           if !overview.offers.isEmpty { offersSection(overview.offers) }
-          if overview.suggestions > 0 { suggestionsLink(overview.suggestions) }
+          if overview.unsorted > 0 { inboxLink(overview.unsorted) }
         }
         .padding(.horizontal, 32)
         .padding(.vertical, 30)
@@ -145,14 +145,14 @@ struct TodayView: View {
     return task.evidence.isEmpty ? offer : "\(task.evidence) \(offer)"
   }
 
-  private func suggestionsLink(_ count: Int) -> some View {
+  private func inboxLink(_ count: Int) -> some View {
     Button {
-      NotificationCenter.default.post(name: .navigateToTasks, object: nil)
+      TaskLayout.show(.inbox)
     } label: {
       HStack(spacing: 6) {
         Text(
           count == 1
-            ? String(localized: "1 new suggestion") : String(localized: "\(count) new suggestions"))
+            ? String(localized: "1 task to sort") : String(localized: "\(count) tasks to sort"))
         Image(systemName: "arrow.right").font(.system(size: 10, weight: .semibold))
       }
       .font(.custom("Figtree", size: 13))

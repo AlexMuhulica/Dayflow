@@ -80,7 +80,8 @@ final class LocalFlowSessionStore: ObservableObject, FlowBridgeForwarding {
   private var activeBreakSpans: [FlowSessionTimeline.Span] = []
   private var activeSessionGoals: [String] = []
   private var activeSessionStartedAt: Date?
-  private var activeLinkedTaskID: String?
+  /// The Tasks tab entry the running session belongs to.
+  @Published private(set) var activeLinkedTaskID: String?
   /// The planned length, when it differs from the length picked in the Flow tab.
   private var activeSessionMinutes: Int?
   private var finalizingManually = false

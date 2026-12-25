@@ -160,7 +160,7 @@ struct PlanSection: View {
   private var blocks: some View {
     let days = days
     if days.isEmpty {
-      Text("Nothing planned. New tasks show up here by themselves.")
+      Text("Nothing planned. Tasks for today or this week show up here by themselves.")
         .font(.custom("Figtree", size: 13.5))
         .foregroundColor(theme.textMuted)
     }

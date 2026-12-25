@@ -184,11 +184,18 @@ final class AssistantStore: ObservableObject {
       return String(localized: "At most \(TaskFormat.minutes(minutes)) of focus time per day")
     case .place(let id, let start, let minutes):
       guard let title = title(id), plan.isOn else { return nil }
+      snapshot.touched.insert(id)
       plan.place(taskID: id, title: title, start: start, minutes: minutes, now: now)
       return String(
         localized: "“\(title)” planned: \(PlanText.day(start, now: now)) \(PlanText.time(start))")
+    case .decide(let id, let stage):
+      guard let title = title(id) else { return nil }
+      snapshot.touched.insert(id)
+      if let problem = plan.decide(id, stage, now: now) { return problem.message }
+      return String(localized: "“\(title)” is now under “\(stage.displayName)”")
     case .notToday(let id):
       guard let title = title(id) else { return nil }
+      snapshot.touched.insert(id)
       plan.skipToday(id, now: now)
       return String(localized: "“\(title)” not today")
     case .neverPlan(let id):
@@ -196,7 +203,10 @@ final class AssistantStore: ObservableObject {
       plan.setExcluded(id, true, now: now)
       return String(localized: "“\(title)” is no longer planned")
     case .planAgain(let id):
-      guard let title = title(id) else { return nil }
+      guard let task = tasks.tasks.first(where: { $0.id == id }) else { return nil }
+      let title = task.title
+      snapshot.touched.insert(id)
+      if !task.isPlannable(now: now) { plan.decide(id, .week, now: now) }
       plan.setExcluded(id, false, now: now)
       return String(localized: "“\(title)” is planned again")
     case .add(let task):

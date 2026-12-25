@@ -88,100 +88,18 @@ struct TaskPillLabel: View {
   }
 }
 
-/// Due date, time, and kind of work on one line.
-private struct TaskMetaLine: View {
-  @Environment(\.dayflowTheme) private var theme
-  let task: SmartTask
-  let plannedMinutes: Int?
-  var hint: Int?
-
-  var body: some View {
-    HStack(spacing: 12) {
-      if let day = task.dueDay {
-        let due = TaskFormat.due(day)
-        Label(due.text, systemImage: "calendar")
-          .foregroundColor(due.isOverdue ? .red : theme.textSecondary)
-      }
-      if let plannedMinutes {
-        Label(TaskFormat.minutes(plannedMinutes), systemImage: "clock")
-          .help(estimateHelp)
-      }
-      if let hint {
-        Text("more like \(TaskFormat.minutes(hint)) from experience")
-          .foregroundColor(theme.accent)
-      }
-      if task.area != .other { Text(task.area.displayName) }
-      if task.priority == .high {
-        Text("Important").foregroundColor(theme.accent)
-      }
-      if task.trackedSeconds >= 60 {
-        Text("\(TaskFormat.minutes(task.trackedSeconds / 60)) in Flow")
-      }
-    }
-    .labelStyle(.titleAndIcon)
-    .lineLimit(1)
-    .font(.custom("Figtree", size: 12))
-    .foregroundColor(theme.textSecondary)
-  }
-
-  private var estimateHelp: String {
-    guard let estimate = task.estimateMinutes, let plannedMinutes else { return "" }
-    if task.estimateSource == .manual { return String(localized: "Set by you") }
-    return estimate == plannedMinutes
-      ? String(localized: "Estimated")
-      : String(
-        localized: "The estimate was \(TaskFormat.minutes(estimate)), adjusted to your past times")
-  }
-}
-
-struct TaskSuggestionRow: View {
-  @Environment(\.dayflowTheme) private var theme
-  let task: SmartTask
-  let plannedMinutes: Int?
-  let onAccept: () -> Void
-  let onDismiss: () -> Void
-
-  var body: some View {
-    HStack(alignment: .top, spacing: 14) {
-      VStack(alignment: .leading, spacing: 5) {
-        Text(task.title)
-          .font(.custom("Figtree", size: 14).weight(.medium))
-          .foregroundColor(theme.textPrimary)
-        if !task.evidence.isEmpty {
-          Text(task.evidence)
-            .font(.custom("Figtree", size: 12.5))
-            .foregroundColor(theme.textSecondary)
-        }
-        TaskMetaLine(task: task, plannedMinutes: plannedMinutes)
-      }
-      .fixedSize(horizontal: false, vertical: true)
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      HStack(spacing: 8) {
-        if task.suggestedAssist != nil { TaskAssistButton(task: task) }
-        Button(action: onAccept) { TaskPillLabel(text: String(localized: "Accept"), icon: "plus") }
-          .buttonStyle(.plain)
-          .pointingHandCursor()
-        TaskIconButton(
-          icon: "xmark", label: String(localized: "Dismiss suggestion"), action: onDismiss)
-      }
-    }
-    .padding(14)
-    .modifier(TaskCardBackground())
-  }
-}
-
 struct TaskIconButton: View {
   @Environment(\.dayflowTheme) private var theme
   let icon: String
   let label: String
+  var tint: Color?
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
       Image(systemName: icon)
         .font(.system(size: 11, weight: .semibold))
-        .foregroundColor(theme.textMuted)
+        .foregroundColor(tint ?? theme.textMuted)
         .frame(width: 26, height: 26)
         .contentShape(Rectangle())
     }
@@ -194,19 +112,18 @@ struct TaskIconButton: View {
 
 struct TaskRow: View {
   @Environment(\.dayflowTheme) private var theme
-  @ObservedObject private var store = SmartTaskStore.shared
   @ObservedObject private var flow = FlowSessionMirror.shared
   let task: SmartTask
   let isExpanded: Bool
+  let actions: TaskActions
   let onToggleExpanded: () -> Void
-  let onComplete: () -> Void
-
-  private static let defaultFocusMinutes = 45
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .top, spacing: 12) {
-        Button(action: onComplete) {
+        Button {
+          actions.complete(task.id)
+        } label: {
           Image(systemName: "circle")
             .font(.system(size: 16))
             .foregroundColor(theme.textMuted)
@@ -223,9 +140,15 @@ struct TaskRow: View {
               .font(.custom("Figtree", size: 14).weight(.medium))
               .foregroundColor(theme.textPrimary)
               .multilineTextAlignment(.leading)
-            TaskMetaLine(
-              task: task, plannedMinutes: store.plannedMinutes(for: task),
-              hint: store.experienceHint(for: task))
+            TaskFacts(
+              task: task, store: actions.store,
+              slot: actions.plan.isOn
+                ? actions.plan.upcoming().first { $0.taskId == task.id } : nil)
+            if let hint = actions.store.experienceHint(for: task) {
+              Text("more like \(TaskFormat.minutes(hint)) from experience")
+                .font(.custom("Figtree", size: 12))
+                .foregroundColor(theme.accent)
+            }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           .contentShape(Rectangle())
@@ -235,7 +158,9 @@ struct TaskRow: View {
 
         TaskAssistButton(task: task)
 
-        Button(action: startFocus) {
+        Button {
+          actions.startFocus(task)
+        } label: {
           TaskPillLabel(text: String(localized: "Focus"), icon: "play.fill")
         }
         .buttonStyle(.plain)
@@ -250,107 +175,10 @@ struct TaskRow: View {
 
       TaskAssistStatusLine(taskId: task.id)
 
-      if isExpanded { TaskEditor(task: task) }
+      if isExpanded { TaskEditor(task: task, actions: actions).padding(.leading, 34) }
     }
     .padding(14)
     .modifier(TaskCardBackground())
-  }
-
-  private func startFocus() {
-    let planned = store.plannedMinutes(for: task) ?? Self.defaultFocusMinutes
-    let left = planned - task.trackedSeconds / 60
-    let started = LocalFlowSessionStore.shared.startSession(
-      forTask: task.id, title: task.title, minutes: left >= 5 ? left : 25)
-    if started { NotificationCenter.default.post(name: .navigateToFlow, object: nil) }
-  }
-}
-
-private struct TaskEditor: View {
-  @Environment(\.dayflowTheme) private var theme
-  @ObservedObject private var store = SmartTaskStore.shared
-  let task: SmartTask
-
-  @State private var title: String
-  @State private var notes: String
-
-  init(task: SmartTask) {
-    self.task = task
-    _title = State(initialValue: task.title)
-    _notes = State(initialValue: task.notes)
-  }
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      TextField("Title", text: $title)
-      TextField("Notes", text: $notes, axis: .vertical).lineLimit(1...8)
-
-      HStack(spacing: 14) {
-        Picker("Time", selection: estimate) {
-          Text("Not set").tag(Int?.none)
-          ForEach(estimateChoices, id: \.self) { minutes in
-            Text(TaskFormat.minutes(minutes)).tag(Int?.some(minutes))
-          }
-        }
-        Picker("Type", selection: area) {
-          ForEach(SmartTaskArea.allCases, id: \.self) { Text($0.displayName).tag($0) }
-        }
-        Picker("Priority", selection: priority) {
-          Text("High").tag(SmartTaskPriority.high)
-          Text("Normal").tag(SmartTaskPriority.normal)
-          Text("Low").tag(SmartTaskPriority.low)
-        }
-      }
-      .fixedSize()
-
-      HStack(spacing: 10) {
-        Toggle("Due", isOn: hasDue)
-        if task.dueDay != nil {
-          DatePicker("Due on", selection: due, displayedComponents: .date).labelsHidden()
-        }
-        Spacer()
-        Button("Delete", role: .destructive) { store.delete(task.id) }
-      }
-    }
-    .font(.custom("Figtree", size: 13))
-    .textFieldStyle(.roundedBorder)
-    .controlSize(.small)
-    .padding(.leading, 34)
-    .onChange(of: title) { _, new in
-      let trimmed = new.trimmingCharacters(in: .whitespacesAndNewlines)
-      if !trimmed.isEmpty { store.change(task.id) { $0.title = trimmed } }
-    }
-    .onChange(of: notes) { _, new in store.change(task.id) { $0.notes = new } }
-  }
-
-  /// The usual steps plus the current value, so the picker can always show it.
-  private var estimateChoices: [Int] {
-    Array(Set(TaskFormat.durations + [store.plannedMinutes(for: task)].compactMap { $0 })).sorted()
-  }
-
-  private var estimate: Binding<Int?> {
-    Binding(
-      get: { store.plannedMinutes(for: task) },
-      set: { store.setEstimate($0, for: task.id) })
-  }
-
-  private var area: Binding<SmartTaskArea> {
-    Binding(get: { task.area }, set: { new in store.change(task.id) { $0.area = new } })
-  }
-
-  private var priority: Binding<SmartTaskPriority> {
-    Binding(get: { task.priority }, set: { new in store.change(task.id) { $0.priority = new } })
-  }
-
-  private var hasDue: Binding<Bool> {
-    Binding(
-      get: { task.dueDay != nil },
-      set: { on in store.change(task.id) { $0.dueDay = on ? TaskFormat.day(from: Date()) : nil } })
-  }
-
-  private var due: Binding<Date> {
-    Binding(
-      get: { task.dueDay.flatMap(TaskFormat.date(fromDay:)) ?? Date() },
-      set: { new in store.change(task.id) { $0.dueDay = TaskFormat.day(from: new) } })
   }
 }
 
@@ -405,9 +233,9 @@ struct TaskDurationQuestion: View {
 
 struct DoneTaskRow: View {
   @Environment(\.dayflowTheme) private var theme
-  @ObservedObject private var store = SmartTaskStore.shared
   @ObservedObject private var assist = TaskAssistStore.shared
   let task: SmartTask
+  let store: SmartTaskStore
 
   var body: some View {
     HStack(spacing: 12) {
@@ -462,8 +290,8 @@ struct DoneTaskRow: View {
 
 struct NoteRow: View {
   @Environment(\.dayflowTheme) private var theme
-  @ObservedObject private var store = SmartTaskStore.shared
   let note: SmartTask
+  let store: SmartTaskStore
 
   var body: some View {
     HStack(alignment: .top, spacing: 10) {

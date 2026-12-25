@@ -17,6 +17,10 @@ struct DayOverview: Equatable {
   var offers: [SmartTask] = []
   /// New suggestions from the timeline.
   var suggestions = 0
+  /// Everything in the inbox, suggestions included.
+  var unsorted = 0
+  /// Tasks chosen for today.
+  var chosen = 0
   var isDayOff = false
 
   static let offerLimit = 3
@@ -36,7 +40,8 @@ struct DayOverview: Equatable {
         tasks.tasks.contains { $0.id == result.taskId && $0.status == .open }
       }.count,
       offers: Array(offers(tasks: tasks, results: assist.results).prefix(offerLimit)),
-      suggestions: tasks.suggestions.count,
+      suggestions: tasks.suggestions.count, unsorted: tasks.unsorted(now: now).count,
+      chosen: tasks.open(in: .today, now: now).count,
       isDayOff: plan.isOn && plan.settings.daysOff.contains(today))
   }
 
@@ -69,6 +74,12 @@ struct DayOverview: Equatable {
           ? String(localized: "One focus block today: “\(first.title)” at \(start).")
           : String(
             localized: "\(blocks.count) focus blocks today, next “\(first.title)” at \(start)."))
+    }
+    if blocks.isEmpty, chosen > 0 {
+      parts.append(
+        chosen == 1
+          ? String(localized: "You chose 1 task for today.")
+          : String(localized: "You chose \(chosen) tasks for today."))
     }
     if due.count == 1 {
       parts.append(String(localized: "“\(due[0])” is due."))

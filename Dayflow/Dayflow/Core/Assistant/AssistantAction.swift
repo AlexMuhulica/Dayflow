@@ -20,6 +20,7 @@ enum AssistantAction: Equatable {
   case notToday(taskID: String)
   case neverPlan(taskID: String)
   case planAgain(taskID: String)
+  case decide(taskID: String, stage: TaskStage)
   case add(SmartTask)
   case edit(
     taskID: String, title: String?, due: String?, minutes: Int?, priority: SmartTaskPriority?)
@@ -129,6 +130,10 @@ struct AssistantAnswer: Equatable {
     case "not_today": return taskID.map { .notToday(taskID: $0) }
     case "never_plan": return taskID.map { .neverPlan(taskID: $0) }
     case "plan_again": return taskID.map { .planAgain(taskID: $0) }
+    case "set_when":
+      guard let taskID, let stage = raw.kind.flatMap(TaskStage.init(rawValue:)), stage != .inbox
+      else { return nil }
+      return .decide(taskID: taskID, stage: stage)
     case "add_task":
       guard let title, !title.isEmpty else { return nil }
       var task = SmartTask(title: title)
@@ -136,6 +141,7 @@ struct AssistantAnswer: Equatable {
       task.dueDay = day
       task.estimateMinutes = minutes
       task.priority = priority ?? .normal
+      task.stage = .week
       task.assist = raw.kind.flatMap(TaskAssistKind.init(rawValue:))
       return .add(task)
     case "edit_task":
