@@ -24,7 +24,7 @@ struct TaskIntelligence: Sendable {
     case unreadableAnswer
 
     var errorDescription: String? {
-      "Die Antwort des KI-Modells war nicht lesbar. Bitte versuch es noch einmal."
+      String(localized: "The AI model's answer could not be read. Please try again.")
     }
   }
 

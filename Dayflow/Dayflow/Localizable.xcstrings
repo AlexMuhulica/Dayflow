@@ -1710,6 +1710,16 @@
         }
       }
     },
+    "%@ in Flow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in Flow"
+          }
+        }
+      }
+    },
     "%@ is configured and ready to use with Dayflow." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1896,6 +1906,16 @@
         }
       }
     },
+    "%@ new / %@ out" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ neu / %@ out"
+          }
+        }
+      }
+    },
     "%@ of recording is waiting." : {
       "localizations" : {
         "de" : {
@@ -2030,6 +2050,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已記錄 %@"
+          }
+        }
+      }
+    },
+    "%@ takes you %@ as long as estimated. New estimates take that into account." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dauert bei dir %@ so lange wie geschätzt. Neue Schätzungen berücksichtigen das."
           }
         }
       }
@@ -2220,6 +2250,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 等待處理"
+          }
+        }
+      }
+    },
+    "%@ · Last check %llds ago" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Letzter Check vor %llds"
           }
         }
       }
@@ -2470,6 +2510,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@ 的任務"
+          }
+        }
+      }
+    },
+    "%@, planned %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, geplant %@"
           }
         }
       }
@@ -3120,6 +3170,26 @@
         }
       }
     },
+    "%lld hr" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Std"
+          }
+        }
+      }
+    },
+    "%lld hr %lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Std %lld Min"
+          }
+        }
+      }
+    },
     "%lld hrs" : {
       "localizations" : {
         "de" : {
@@ -3441,6 +3511,26 @@
         }
       }
     },
+    "%lld new suggestions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld neue Vorschläge"
+          }
+        }
+      }
+    },
+    "%lld notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Notizen"
+          }
+        }
+      }
+    },
     "%lld of %lld" : {
       "localizations" : {
         "de" : {
@@ -3631,6 +3721,16 @@
         }
       }
     },
+    "%lld tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Aufgaben"
+          }
+        }
+      }
+    },
     "%lld times" : {
       "localizations" : {
         "de" : {
@@ -3763,6 +3863,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld%% cached" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% Cache"
+          }
+        }
+      }
+    },
+    "%lld%% focus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% Fokus"
           }
         }
       }
@@ -5623,6 +5743,26 @@
         }
       }
     },
+    "1 new suggestion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 neuer Vorschlag"
+          }
+        }
+      }
+    },
+    "1 note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Notiz"
+          }
+        }
+      }
+    },
     "1 star" : {
       "localizations" : {
         "de" : {
@@ -5665,6 +5805,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 顆星"
+          }
+        }
+      }
+    },
+    "1 task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Aufgabe"
           }
         }
       }
@@ -5849,6 +5999,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "1/2 正在轉錄"
+          }
+        }
+      }
+    },
+    "10-minute break" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 Minuten Pause"
+          }
+        }
+      }
+    },
+    "15-minute break" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 Minuten Pause"
           }
         }
       }
@@ -6774,6 +6944,16 @@
         }
       }
     },
+    "5 hr" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 Std."
+          }
+        }
+      }
+    },
     "5pm" : {
       "localizations" : {
         "de" : {
@@ -7653,6 +7833,16 @@
         }
       }
     },
+    "5-minute break" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 Minuten Pause"
+          }
+        }
+      }
+    },
     "60x" : {
       "localizations" : {
         "de" : {
@@ -7695,6 +7885,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "60x"
+          }
+        }
+      }
+    },
+    "7 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 Tage"
           }
         }
       }
@@ -7833,6 +8033,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "信用卡號碼、API 金鑰和密碼被隱藏"
+          }
+        }
+      }
+    },
+    "A Flow session is already running" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es läuft schon eine Flow-Session"
           }
         }
       }
@@ -8203,6 +8413,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已記錄的 App 使用時間中約有 %@ 用於這些 App。"
+          }
+        }
+      }
+    },
+    "Accept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernehmen"
           }
         }
       }
@@ -8997,6 +9217,16 @@
         }
       }
     },
+    "Add duration" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer eintragen"
+          }
+        }
+      }
+    },
     "Add item" : {
       "localizations" : {
         "de" : {
@@ -9085,6 +9315,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "加入你的電子郵件地址，以便我們回覆。"
+          }
+        }
+      }
+    },
+    "Added %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hinzugefügt"
+          }
+        }
+      }
+    },
+    "Added %@ and %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ und %@ hinzugefügt"
           }
         }
       }
@@ -9362,6 +9612,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "調整本機標題生成的語氣與範例。"
+          }
+        }
+      }
+    },
+    "Admin" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organisation"
           }
         }
       }
@@ -10896,6 +11156,46 @@
         }
       }
     },
+    "Antigravity account quota (total)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity Account-Kontingent (gesamt)"
+          }
+        }
+      }
+    },
+    "Antigravity CLI (`agy`) found. Uses your subscription instead of an API key." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity CLI (`agy`) erkannt – nutzt deine Subscription statt API-Key."
+          }
+        }
+      }
+    },
+    "Antigravity CLI (`agy`) not found. Install `agy` or switch to an API key." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity CLI (`agy`) nicht gefunden. Bitte installiere `agy` oder wechsle auf API-Key."
+          }
+        }
+      }
+    },
+    "Antigravity model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity-Modell"
+          }
+        }
+      }
+    },
     "API credits" : {
       "localizations" : {
         "de" : {
@@ -11632,6 +11932,16 @@
         }
       }
     },
+    "As one task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als eine Aufgabe"
+          }
+        }
+      }
+    },
     "Ask about your Dayflow data" : {
       "localizations" : {
         "de" : {
@@ -12090,6 +12400,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "返回總覽"
+          }
+        }
+      }
+    },
+    "Back to work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiterarbeiten"
           }
         }
       }
@@ -12928,6 +13248,16 @@
         }
       }
     },
+    "Brain Dump" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brain Dump"
+          }
+        }
+      }
+    },
     "Brainstorming with Chat GPT" : {
       "localizations" : {
         "de" : {
@@ -13109,6 +13439,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "休息結束，繼續加油！"
+          }
+        }
+      }
+    },
+    "Breaks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausen"
           }
         }
       }
@@ -13622,6 +13962,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "日曆"
+          }
+        }
+      }
+    },
+    "Calls" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufrufe"
           }
         }
       }
@@ -14787,6 +15137,16 @@
         }
       }
     },
+    "Chat, tasks, Daily Brief, and recaps use the selected model. Timeline and Flow use its economical low variant (%@). The timeline updates every 30 minutes to save your quota." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat, Aufgaben, Daily Brief und Recaps nutzen das gewählte Modell. Timeline und Flow nutzen die sparsame Low-Variante (%@). Die Timeline wird alle 30 Minuten aktualisiert, um dein Kontingent zu schonen."
+          }
+        }
+      }
+    },
     "chat_cli" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15430,6 +15790,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "檢查安裝狀態"
+          }
+        }
+      }
+    },
+    "Check now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt prüfen"
           }
         }
       }
@@ -16311,6 +16681,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇 Dayflow 在螢幕截圖中需要隱藏的內容。"
+          }
+        }
+      }
+    },
+    "Choose whether Gemini runs via Antigravity CLI (subscription) or API key." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege fest, ob Gemini über die Antigravity CLI (Abo) oder einen API-Key läuft."
           }
         }
       }
@@ -18171,6 +18551,16 @@
         }
       }
     },
+    "Click Refresh to load the current 5-hour and weekly limits." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf Aktualisieren, um das aktuelle 5h-/Wochen-Limit zu laden."
+          }
+        }
+      }
+    },
     "Click the button below to verify your API key works with Gemini" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -19436,6 +19826,16 @@
         }
       }
     },
+    "Coding" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmieren"
+          }
+        }
+      }
+    },
     "Coding session" : {
       "localizations" : {
         "de" : {
@@ -19855,6 +20255,16 @@
         }
       }
     },
+    "Communication" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommunikation"
+          }
+        }
+      }
+    },
     "Company" : {
       "localizations" : {
         "de" : {
@@ -20086,6 +20496,16 @@
         }
       }
     },
+    "Complete %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ erledigen"
+          }
+        }
+      }
+    },
     "Complete setup" : {
       "localizations" : {
         "de" : {
@@ -20174,6 +20594,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已完成"
+          }
+        }
+      }
+    },
+    "Completed goals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigte Ziele"
           }
         }
       }
@@ -23264,6 +23694,16 @@
         }
       }
     },
+    "Creative" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestaltung"
+          }
+        }
+      }
+    },
     "Credit cards" : {
       "localizations" : {
         "de" : {
@@ -23492,6 +23932,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "目前設定"
+          }
+        }
+      }
+    },
+    "Current goals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelle Ziele"
           }
         }
       }
@@ -27191,6 +27641,16 @@
         }
       }
     },
+    "Dayflow usage (this app only)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow-Verbrauch (nur diese App)"
+          }
+        }
+      }
+    },
     "Dayflow uses %@ through your existing %@ subscription. Install it and sign in on this Mac, then we'll verify the connection." : {
       "comment" : "Onboarding intro. %1$@ is the CLI tool (Codex CLI or Claude Code); %2$@ is the subscription brand (ChatGPT or Claude). Keep both arguments addressed by index.",
       "localizations" : {
@@ -27656,6 +28116,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "偵錯記錄"
+          }
+        }
+      }
+    },
+    "Decide what you want to work on. During the session, Flow checks your screen and gives you a friendly reminder when you drift off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege fest, woran du arbeiten willst. Flow beobachtet während der Session lokal deinen Bildschirm und erinnert dich freundlich, wenn du abdriftest."
           }
         }
       }
@@ -28214,6 +28684,16 @@
         }
       }
     },
+    "Direct and persistent, every 2 minutes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt und hartnäckig alle 2 Minuten."
+          }
+        }
+      }
+    },
     "disabled" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -28487,6 +28967,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "忽略"
+          }
+        }
+      }
+    },
+    "Dismiss suggestion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschlag ablehnen"
           }
         }
       }
@@ -29224,6 +29714,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "完成"
+          }
+        }
+      }
+    },
+    "Done: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt: %@"
           }
         }
       }
@@ -30052,6 +30552,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "放到類別上 →"
+          }
+        }
+      }
+    },
+    "Due" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig"
+          }
+        }
+      }
+    },
+    "Due on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig am"
           }
         }
       }
@@ -31630,6 +32150,16 @@
         }
       }
     },
+    "End session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session beenden"
+          }
+        }
+      }
+    },
     "Ending early?" : {
       "localizations" : {
         "de" : {
@@ -32548,6 +33078,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "錯誤"
+          }
+        }
+      }
+    },
+    "Estimated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätzt"
           }
         }
       }
@@ -34303,6 +34843,16 @@
         }
       }
     },
+    "Find in timeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Timeline erkennen"
+          }
+        }
+      }
+    },
     "Finish in %@" : {
       "comment" : "Agent access settings status. %@ is the name of the AI tool (e.g. Cursor) in which the user must finish the install dialog.",
       "localizations" : {
@@ -34530,6 +35080,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在瀏覽器中完成登入"
+          }
+        }
+      }
+    },
+    "Finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeschlossen"
+          }
+        }
+      }
+    },
+    "Finished tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt"
           }
         }
       }
@@ -35366,6 +35936,16 @@
         }
       }
     },
+    "Focus rate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Quote"
+          }
+        }
+      }
+    },
     "Focus target: %@" : {
       "localizations" : {
         "de" : {
@@ -35408,6 +35988,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "專注目標：%@"
+          }
+        }
+      }
+    },
+    "Focus time so far" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstrichene Fokus-Zeit"
           }
         }
       }
@@ -36198,6 +36788,16 @@
         }
       }
     },
+    "Friendly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freundlich"
+          }
+        }
+      }
+    },
     "From" : {
       "localizations" : {
         "de" : {
@@ -36839,6 +37439,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "需要 Gemini API 金鑰或 CLI"
+          }
+        }
+      }
+    },
+    "Gemini connection" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini-Verbindung"
           }
         }
       }
@@ -38092,6 +38702,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "失敗 %lld 輪後放棄"
+          }
+        }
+      }
+    },
+    "Goals for this session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziele für diese Session"
           }
         }
       }
@@ -39530,6 +40150,16 @@
         }
       }
     },
+    "High" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoch"
+          }
+        }
+      }
+    },
     "Higher resolution and more frequent captures use more disk." : {
       "localizations" : {
         "de" : {
@@ -40216,6 +40846,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "運作方式"
+          }
+        }
+      }
+    },
+    "How long did “%@” take?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lange hat „%@“ gedauert?"
           }
         }
       }
@@ -41144,6 +41784,16 @@
         }
       }
     },
+    "Important" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wichtig"
+          }
+        }
+      }
+    },
     "In progress" : {
       "localizations" : {
         "de" : {
@@ -41279,6 +41929,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "非使用中"
+          }
+        }
+      }
+    },
+    "incl. %@ thinking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inkl. %@ Thinking"
+          }
+        }
+      }
+    },
+    "Input (new)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Input (neu)"
           }
         }
       }
@@ -42062,6 +42732,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已中斷"
+          }
+        }
+      }
+    },
+    "Interval:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervall:"
           }
         }
       }
@@ -44617,6 +45297,16 @@
         }
       }
     },
+    "Live activity" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivitätsverlauf"
+          }
+        }
+      }
+    },
     "LM Studio" : {
       "localizations" : {
         "de" : {
@@ -44659,6 +45349,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "LM Studio"
+          }
+        }
+      }
+    },
+    "Loading `agy usage`…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade `agy usage`…"
           }
         }
       }
@@ -44751,6 +45451,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "正在載入邀請連結..."
+          }
+        }
+      }
+    },
+    "Loading…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lädt…"
           }
         }
       }
@@ -45126,6 +45836,16 @@
         }
       }
     },
+    "Local · Ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokal · Bereit"
+          }
+        }
+      }
+    },
     "local_llm" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -45357,6 +46077,26 @@
         }
       }
     },
+    "Looks for open tasks in your activity from yesterday and today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sucht in den Aktivitäten von gestern und heute nach offenen Aufgaben"
+          }
+        }
+      }
+    },
+    "Looks right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt so"
+          }
+        }
+      }
+    },
     "Love it" : {
       "localizations" : {
         "de" : {
@@ -45399,6 +46139,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "非常喜歡"
+          }
+        }
+      }
+    },
+    "Low" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedrig"
           }
         }
       }
@@ -46968,6 +47718,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每月"
+          }
+        }
+      }
+    },
+    "more like %@ from experience" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "erfahrungsgemäß eher %@"
+          }
+        }
+      }
+    },
+    "More options (overlay position and check interval)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Optionen (Overlay-Position & Prüf-Intervall)"
           }
         }
       }
@@ -48589,6 +49359,16 @@
         }
       }
     },
+    "no cache" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Cache"
+          }
+        }
+      }
+    },
     "No cards returned." : {
       "localizations" : {
         "de" : {
@@ -48677,6 +49457,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "目前沒有卡片"
+          }
+        }
+      }
+    },
+    "No checks logged yet. The first screenshot comes shortly." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Checks protokolliert – der erste Screenshot läuft in Kürze."
           }
         }
       }
@@ -48912,6 +49702,16 @@
         }
       }
     },
+    "No Dayflow calls through `agy` were logged in this period yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Zeitraum wurden noch keine Dayflow-Aufrufe über `agy` protokolliert."
+          }
+        }
+      }
+    },
     "No focus categories tracked" : {
       "localizations" : {
         "de" : {
@@ -49051,6 +49851,16 @@
         }
       }
     },
+    "No new open tasks found." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine neuen offenen Aufgaben gefunden."
+          }
+        }
+      }
+    },
     "No observations were recorded for %@." : {
       "localizations" : {
         "de" : {
@@ -49093,6 +49903,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "未記錄 %@ 的觀察結果。"
+          }
+        }
+      }
+    },
+    "No pop-ups, only a silent log." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Pop-ups, nur stilles Protokoll."
           }
         }
       }
@@ -49789,6 +50609,16 @@
         }
       }
     },
+    "Normal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
     "Not applicable" : {
       "localizations" : {
         "de" : {
@@ -50249,6 +51079,26 @@
         }
       }
     },
+    "Not supported" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht unterstützt"
+          }
+        }
+      }
+    },
+    "Not sure" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiß nicht"
+          }
+        }
+      }
+    },
     "Not useful yet" : {
       "localizations" : {
         "de" : {
@@ -50295,6 +51145,16 @@
         }
       }
     },
+    "Notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen"
+          }
+        }
+      }
+    },
     "Nothing here yet" : {
       "localizations" : {
         "de" : {
@@ -50337,6 +51197,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這裡還沒有內容"
+          }
+        }
+      }
+    },
+    "Nothing new found. Your text is still in the box." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts Neues gefunden. Dein Text steht noch im Feld."
+          }
+        }
+      }
+    },
+    "Nothing open." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts offen."
           }
         }
       }
@@ -50429,6 +51309,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "目前沒有可回顧的內容"
+          }
+        }
+      }
+    },
+    "noticed by Flow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von Flow erkannt"
           }
         }
       }
@@ -51122,6 +52012,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "開啟"
+          }
+        }
+      }
+    },
+    "On a break" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause läuft"
           }
         }
       }
@@ -52003,6 +52903,26 @@
         }
       }
     },
+    "Open-ended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offen"
+          }
+        }
+      }
+    },
+    "Open-ended focus session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offene Fokus-Session"
+          }
+        }
+      }
+    },
     "openai_compatible" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -52510,6 +53430,16 @@
         }
       }
     },
+    "Optional. Without goals, Flow decides on its own what is focused work and what is a distraction." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional – ohne feste Ziele erkennt Flow automatisch fokussierte Arbeit vs. Ablenkung."
+          }
+        }
+      }
+    },
     "Or sign in from Terminal" : {
       "localizations" : {
         "de" : {
@@ -52782,6 +53712,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "覆寫輸出語言"
+          }
+        }
+      }
+    },
+    "overdue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "überfällig"
           }
         }
       }
@@ -53753,6 +54693,16 @@
         }
       }
     },
+    "Period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum"
+          }
+        }
+      }
+    },
     "Periodic screenshots let Dayflow write your timeline for you." : {
       "localizations" : {
         "de" : {
@@ -54309,6 +55259,16 @@
         }
       }
     },
+    "Plan a new session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Session planen"
+          }
+        }
+      }
+    },
     "Plan your day, then stay on it" : {
       "localizations" : {
         "de" : {
@@ -54351,6 +55311,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "規劃好一天，然後專注執行"
+          }
+        }
+      }
+    },
+    "Plan your focus session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plane deine Fokus-Session"
           }
         }
       }
@@ -54862,6 +55832,16 @@
         }
       }
     },
+    "Position:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position:"
+          }
+        }
+      }
+    },
     "Preparing timelapse..." : {
       "localizations" : {
         "de" : {
@@ -55227,6 +56207,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "主要供應商"
+          }
+        }
+      }
+    },
+    "Priority" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorität"
           }
         }
       }
@@ -56624,6 +57614,16 @@
         }
       }
     },
+    "Quiet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leise"
+          }
+        }
+      }
+    },
     "Quit" : {
       "comment" : "Quit the app button.",
       "extractionState" : "manual",
@@ -57406,6 +58406,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "近期亮點"
+          }
+        }
+      }
+    },
+    "Recent sessions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Sessions"
           }
         }
       }
@@ -58624,6 +59634,16 @@
         }
       }
     },
+    "Refresh" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        }
+      }
+    },
     "Refresh recap" : {
       "localizations" : {
         "de" : {
@@ -58993,6 +60013,16 @@
         }
       }
     },
+    "Relaxed nudges with gaps in between." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lockere Hinweise mit Pausen dazwischen."
+          }
+        }
+      }
+    },
     "Release notes" : {
       "localizations" : {
         "de" : {
@@ -59085,6 +60115,16 @@
         }
       }
     },
+    "Reminder style" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungs-Stil"
+          }
+        }
+      }
+    },
     "Remove" : {
       "localizations" : {
         "de" : {
@@ -59127,6 +60167,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "移除"
+          }
+        }
+      }
+    },
+    "Remove completed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigte entfernen"
           }
         }
       }
@@ -59220,6 +60270,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "續訂日期"
+          }
+        }
+      }
+    },
+    "Reopen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wieder öffnen"
+          }
+        }
+      }
+    },
+    "Reopen %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wieder öffnen"
           }
         }
       }
@@ -61865,6 +62935,16 @@
         }
       }
     },
+    "Searching your timeline…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sucht in deiner Timeline …"
+          }
+        }
+      }
+    },
     "SECONDARY" : {
       "localizations" : {
         "de" : {
@@ -62971,6 +64051,46 @@
         }
       }
     },
+    "Session finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session abgeschlossen"
+          }
+        }
+      }
+    },
+    "Session review" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session-Rückblick"
+          }
+        }
+      }
+    },
+    "Session timeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session-Zeitleiste"
+          }
+        }
+      }
+    },
+    "Set by you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von dir festgelegt"
+          }
+        }
+      }
+    },
     "Set goals" : {
       "localizations" : {
         "de" : {
@@ -63753,6 +64873,16 @@
         }
       }
     },
+    "Show all %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld anzeigen"
+          }
+        }
+      }
+    },
     "Show app/website icons in timeline" : {
       "localizations" : {
         "de" : {
@@ -63979,6 +65109,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示較少選項"
+          }
+        }
+      }
+    },
+    "Show less" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger anzeigen"
           }
         }
       }
@@ -65892,6 +67032,26 @@
         }
       }
     },
+    "Sort it out" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufräumen"
+          }
+        }
+      }
+    },
+    "Sorting…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Räumt auf …"
+          }
+        }
+      }
+    },
     "Source" : {
       "localizations" : {
         "de" : {
@@ -66539,6 +67699,16 @@
         }
       }
     },
+    "Start Flow session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flow-Session starten"
+          }
+        }
+      }
+    },
     "Start free trial" : {
       "localizations" : {
         "de" : {
@@ -67047,6 +68217,16 @@
         }
       }
     },
+    "Starts a Flow session and tracks the time for this task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet eine Flow-Session und misst die Zeit für diese Aufgabe"
+          }
+        }
+      }
+    },
     "Starts right away" : {
       "localizations" : {
         "de" : {
@@ -67508,6 +68688,16 @@
         }
       }
     },
+    "Strict" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streng"
+          }
+        }
+      }
+    },
     "Student" : {
       "localizations" : {
         "de" : {
@@ -67550,6 +68740,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "學生"
+          }
+        }
+      }
+    },
+    "Studying" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernen"
           }
         }
       }
@@ -67873,6 +69073,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "柔和"
+          }
+        }
+      }
+    },
+    "Suggestions from your timeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschläge aus deiner Timeline"
           }
         }
       }
@@ -69488,6 +70698,16 @@
         }
       }
     },
+    "Test distraction" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test-Ablenkung"
+          }
+        }
+      }
+    },
     "Test endpoint" : {
       "localizations" : {
         "de" : {
@@ -69576,6 +70796,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "測試本機 API"
+          }
+        }
+      }
+    },
+    "Test overlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlay testen"
           }
         }
       }
@@ -70364,6 +71594,16 @@
         }
       }
     },
+    "The AI model's answer could not be read. Please try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort des KI-Modells war nicht lesbar. Bitte versuch es noch einmal."
+          }
+        }
+      }
+    },
     "The brief is written by two Claude runs at once: one for the docket, one for every other section. Placeholders are filled in at run time. Used from the next run, so Retry picks it up." : {
       "localizations" : {
         "de" : {
@@ -70544,6 +71784,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "端點傳回空白或不支援的回應。"
+          }
+        }
+      }
+    },
+    "The estimate was %@, adjusted to your past times" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätzt waren %@, angepasst an deine bisherigen Zeiten"
           }
         }
       }
@@ -71284,6 +72534,16 @@
         }
       }
     },
+    "There is no activity from yesterday or today yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt noch keine Aktivitäten von gestern oder heute."
+          }
+        }
+      }
+    },
     "These need Accessibility, which lets Dayflow read the front window's title and address. Turn it on and the controls below go live right away, with no restart." : {
       "localizations" : {
         "de" : {
@@ -71882,6 +73142,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由於你已禁止錄製該 App，此截圖在儲存時不包含該 App 的內容。"
+          }
+        }
+      }
+    },
+    "This session has no timeline entries yet. Sessions under about a minute don't get one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Session wurden noch keine Zeitleisten-Blöcke erstellt (Sessions unter ~1 Minute erzeugen noch keinen eigenen Verlauf)."
           }
         }
       }
@@ -72628,6 +73898,16 @@
         }
       }
     },
+    "Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit"
+          }
+        }
+      }
+    },
     "Time distribution" : {
       "localizations" : {
         "de" : {
@@ -72670,6 +73950,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "時間分布"
+          }
+        }
+      }
+    },
+    "Time left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbleibende Zeit"
           }
         }
       }
@@ -73320,6 +74610,16 @@
         }
       }
     },
+    "To do" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offen"
+          }
+        }
+      }
+    },
     "To find and cut distractions" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -73691,6 +74991,16 @@
         }
       }
     },
+    "today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heute"
+          }
+        }
+      }
+    },
     "Today so far. Come back tomorrow for the full day view." : {
       "localizations" : {
         "de" : {
@@ -74009,6 +75319,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "切換記憶面板"
+          }
+        }
+      }
+    },
+    "tomorrow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "morgen"
           }
         }
       }
@@ -74423,6 +75743,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "分心總時長"
+          }
+        }
+      }
+    },
+    "Total: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt: %@"
+          }
+        }
+      }
+    },
+    "Tracked in Flow: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Flow gemessen: %@"
           }
         }
       }
@@ -75025,6 +76365,16 @@
         }
       }
     },
+    "Turn into a task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Aufgabe machen"
+          }
+        }
+      }
+    },
     "Turn it on to hide passwords, API keys, and card and bank details in your screenshots." : {
       "localizations" : {
         "de" : {
@@ -75437,6 +76787,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Twitch"
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Art"
           }
         }
       }
@@ -79737,6 +81097,16 @@
         }
       }
     },
+    "What do you want to get done? (Press Enter to add)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was möchtest du schaffen? (Enter zum Hinzufügen)"
+          }
+        }
+      }
+    },
     "What is 2+2? Answer with just the number." : {
       "localizations" : {
         "de" : {
@@ -80699,6 +82069,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "工作中或等待中"
+          }
+        }
+      }
+    },
+    "Write down everything on your mind. Order and form don't matter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib alles rein, was dir im Kopf rumgeht. Reihenfolge und Form sind egal."
+          }
+        }
+      }
+    },
+    "Writing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreiben"
           }
         }
       }

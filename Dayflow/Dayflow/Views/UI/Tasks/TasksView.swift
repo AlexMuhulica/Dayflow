@@ -42,7 +42,7 @@ struct TasksView: View {
 
   private var header: some View {
     HStack(alignment: .firstTextBaseline) {
-      Text("Aufgaben")
+      Text("Tasks")
         .font(.custom("InstrumentSerif-Regular", size: 40))
         .foregroundColor(theme.textPrimary)
       Spacer()
@@ -50,13 +50,14 @@ struct TasksView: View {
         Task { await store.detectFromTimeline() }
       } label: {
         TaskPillLabel(
-          text: store.activity == .detecting ? "Sucht in deiner Timeline …" : "Aus Timeline erkennen",
+          text: store.activity == .detecting
+            ? String(localized: "Searching your timeline…") : String(localized: "Find in timeline"),
           icon: "sparkle.magnifyingglass", isBusy: store.activity == .detecting)
       }
       .buttonStyle(.plain)
       .disabled(store.activity != .idle)
       .pointingHandCursor()
-      .help("Sucht in den Aktivitäten von gestern und heute nach offenen Aufgaben")
+      .help(String(localized: "Looks for open tasks in your activity from yesterday and today"))
     }
   }
 
@@ -77,7 +78,7 @@ struct TasksView: View {
         .accessibilityLabel("Brain Dump")
         .overlay(alignment: .topLeading) {
           if store.draft.isEmpty {
-            Text("Schreib alles rein, was dir im Kopf rumgeht. Reihenfolge und Form sind egal.")
+            Text("Write down everything on your mind. Order and form don't matter.")
               .font(.custom("Figtree", size: 14))
               .foregroundColor(theme.textMuted)
               .padding(.leading, 5)
@@ -88,7 +89,7 @@ struct TasksView: View {
       HStack(spacing: 10) {
         message
         Spacer(minLength: 8)
-        Button("Als eine Aufgabe") { store.addDraftAsTask() }
+        Button("As one task") { store.addDraftAsTask() }
           .buttonStyle(.plain)
           .font(.custom("Figtree", size: 13))
           .foregroundColor(theme.textSecondary)
@@ -99,7 +100,8 @@ struct TasksView: View {
           Task { await store.organizeDraft() }
         } label: {
           TaskPillLabel(
-            text: store.activity == .organizing ? "Räumt auf …" : "Aufräumen",
+            text: store.activity == .organizing
+              ? String(localized: "Sorting…") : String(localized: "Sort it out"),
             icon: "wand.and.stars", isBusy: store.activity == .organizing, isPrimary: true)
         }
         .buttonStyle(.plain)
@@ -126,7 +128,7 @@ struct TasksView: View {
         Text(result)
           .foregroundColor(theme.textSecondary)
         if store.undoableDump != nil {
-          Button("Rückgängig") { store.undoLastDump() }
+          Button("Undo") { store.undoLastDump() }
             .buttonStyle(.plain)
             .foregroundColor(theme.accent)
             .pointingHandCursor()
@@ -139,7 +141,7 @@ struct TasksView: View {
   // MARK: - Lists
 
   private var suggestionsSection: some View {
-    section("Vorschläge aus deiner Timeline", count: store.suggestions.count) {
+    section(String(localized: "Suggestions from your timeline"), count: store.suggestions.count) {
       ForEach(store.suggestions) { task in
         TaskSuggestionRow(
           task: task, plannedMinutes: store.plannedMinutes(for: task),
@@ -150,7 +152,7 @@ struct TasksView: View {
   }
 
   private var openSection: some View {
-    section("Offen", count: store.openTasks.count) {
+    section(String(localized: "To do"), count: store.openTasks.count) {
       if let task = store.doneTasks.first(where: { $0.id == askDurationID }) {
         TaskDurationQuestion(task: task) { minutes in
           if let minutes { store.reportDuration(minutes, for: task.id) }
@@ -158,7 +160,7 @@ struct TasksView: View {
         }
       }
       if store.openTasks.isEmpty {
-        Text("Nichts offen.")
+        Text("Nothing open.")
           .font(.custom("Figtree", size: 13.5))
           .foregroundColor(theme.textMuted)
       }
@@ -183,10 +185,13 @@ struct TasksView: View {
   private var notesSection: some View {
     let notes = store.notes
     let visible = showsAllNotes ? notes : Array(notes.prefix(Self.collapsedNotes))
-    return section("Notizen", count: notes.count) {
+    return section(String(localized: "Notes"), count: notes.count) {
       ForEach(visible) { NoteRow(note: $0) }
       if notes.count > Self.collapsedNotes {
-        Button(showsAllNotes ? "Weniger anzeigen" : "Alle \(notes.count) anzeigen") {
+        Button(
+          showsAllNotes
+            ? String(localized: "Show less") : String(localized: "Show all \(notes.count)")
+        ) {
           showsAllNotes.toggle()
         }
         .buttonStyle(.plain)
@@ -203,7 +208,7 @@ struct TasksView: View {
         withAnimation(.easeOut(duration: 0.18)) { showsDone.toggle() }
       } label: {
         HStack(spacing: 6) {
-          sectionTitle("Erledigt", count: store.doneTasks.count)
+          sectionTitle(String(localized: "Finished tasks"), count: store.doneTasks.count)
           Image(systemName: "chevron.right")
             .font(.system(size: 10, weight: .semibold))
             .rotationEffect(.degrees(showsDone ? 90 : 0))
@@ -216,7 +221,7 @@ struct TasksView: View {
 
       ForEach(store.learnedFactors, id: \.area) { learned in
         Text(
-          "\(learned.area.displayName) dauert bei dir \(TaskFormat.factor(learned.factor)) so lange wie geschätzt. Neue Schätzungen berücksichtigen das."
+          "\(learned.area.displayName) takes you \(TaskFormat.factor(learned.factor)) as long as estimated. New estimates take that into account."
         )
         .font(.custom("Figtree", size: 12.5))
         .foregroundColor(theme.textSecondary)

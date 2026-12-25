@@ -26,8 +26,8 @@ enum AntigravityUsageSource: String, Codable, CaseIterable, Sendable {
     case .dailyBrief: return "Daily Brief"
     case .chat: return "Chat"
     case .recap: return "Daily Recap"
-    case .tasks: return "Aufgaben"
-    case .other: return "Sonstige"
+    case .tasks: return String(localized: "Tasks")
+    case .other: return String(localized: "Other")
     }
   }
 }
