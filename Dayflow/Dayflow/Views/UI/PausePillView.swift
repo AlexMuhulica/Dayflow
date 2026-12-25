@@ -63,6 +63,13 @@ struct PausePillView: View {
     return String(localized: "Dayflow paused for \(formattedRemaining)")
   }
 
+  /// 84 fits "Resume"; other languages need more, like "Fortsetzen".
+  private static var resumeWidth: CGFloat {
+    let font = NSFont(name: "Figtree-Medium", size: 12) ?? .systemFont(ofSize: 12, weight: .medium)
+    let label = String(localized: "Resume") as NSString
+    return max(84, ceil(label.size(withAttributes: [.font: font]).width) + 43)
+  }
+
   private var pillLabelFont: Font {
     .custom("Figtree-Medium", size: 12)
   }
@@ -367,7 +374,7 @@ struct PausePillView: View {
     exitChips()
 
     withAnimation(.spring(duration: 0.5, bounce: 0.2)) {
-      pillWidth = 84
+      pillWidth = Self.resumeWidth
     }
 
     // Pause content exits (scale down + blur out)
@@ -439,7 +446,7 @@ struct PausePillView: View {
 
   private func setResumePillState(showStatusText: Bool) {
     phase = .paused
-    pillWidth = 84
+    pillWidth = Self.resumeWidth
     pauseOpacity = 0
     pauseScale = 0.7
     pauseBlur = 5
@@ -466,7 +473,7 @@ struct PausePillView: View {
     exitChips()
 
     withAnimation(.spring(duration: 0.5, bounce: 0.2)) {
-      pillWidth = 84
+      pillWidth = Self.resumeWidth
     }
 
     withAnimation(.spring(duration: 0.2, bounce: 0)) {
