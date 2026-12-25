@@ -12,7 +12,9 @@ import AppKit
 import SwiftUI
 
 struct LocalFlowView: View {
-  @ObservedObject private var store = LocalFlowSessionStore.shared
+  @ObservedObject private var store: LocalFlowSessionStore
+  private let tasks: SmartTaskStore?
+  private let plan: PlanStore?
   @ObservedObject private var mirror = FlowSessionMirror.shared
   @ObservedObject private var agent = FlowDistractionAgent.shared
   @ObservedObject private var timeline = FlowSessionTimeline.shared
@@ -27,6 +29,14 @@ struct LocalFlowView: View {
   private let coral = Color(hex: "FF7B6B")
   private let mint = Color(hex: "7CE0B8")
   private let sky = Color(hex: "89C4FF")
+
+  init(
+    store: LocalFlowSessionStore? = nil, tasks: SmartTaskStore? = nil, plan: PlanStore? = nil
+  ) {
+    self.store = store ?? .shared
+    self.tasks = tasks
+    self.plan = plan
+  }
 
   private static let durationPresets = [25, 45, 60, 90, 120]
   private static let tickPresets: [Double] = [30, 60, 120]
@@ -166,6 +176,8 @@ struct LocalFlowView: View {
 
       goalsSection(isActiveSession: false)
 
+      FlowSuggestionsView(flow: store, tasks: tasks, plan: plan)
+
       durationSection
 
       alertStyleSection
@@ -244,19 +256,23 @@ struct LocalFlowView: View {
       }
 
       HStack(spacing: 8) {
-        TextField("What do you want to get done? (Press Enter to add)", text: $newGoalText)
-          .textFieldStyle(.plain)
-          .font(.custom("Figtree", size: 13.5))
-          .foregroundColor(.white)
-          .padding(.horizontal, 12)
-          .padding(.vertical, 9)
-          .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.24)))
-          .overlay(
-            RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.18), lineWidth: 0.75)
-          )
-          .onSubmit {
-            addGoal()
-          }
+        TextField(
+          "What do you want to get done? (Press Enter to add)", text: $newGoalText,
+          prompt: Text("What do you want to get done? (Press Enter to add)")
+            .foregroundColor(.white.opacity(0.55))
+        )
+        .textFieldStyle(.plain)
+        .font(.custom("Figtree", size: 13.5))
+        .foregroundColor(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.24)))
+        .overlay(
+          RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.18), lineWidth: 0.75)
+        )
+        .onSubmit {
+          addGoal()
+        }
 
         Button {
           addGoal()
@@ -300,6 +316,13 @@ struct LocalFlowView: View {
                 .strikethrough(task.isCompleted)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
+              if task.linkedTaskID != nil {
+                Image(systemName: "checklist")
+                  .font(.system(size: 11, weight: .medium))
+                  .foregroundColor(.white.opacity(0.5))
+                  .help(String(localized: "From your tasks. Checking it off finishes the task."))
+              }
+
               if task.completedByFlow {
                 Text("noticed by Flow")
                   .font(.custom("Figtree", size: 10.5).weight(.medium))
@@ -324,6 +347,11 @@ struct LocalFlowView: View {
             .padding(.vertical, 7)
             .background(RoundedRectangle(cornerRadius: 9).fill(Color.white.opacity(0.08)))
           }
+        }
+        if !isActiveSession, store.sharesTimeAmongGoals {
+          Text("With several goals, the time isn't recorded for single tasks.")
+            .font(.custom("Figtree", size: 12))
+            .foregroundColor(.white.opacity(0.58))
         }
       }
     }

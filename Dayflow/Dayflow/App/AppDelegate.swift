@@ -46,6 +46,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   private var statusBar: StatusBarController!
   private var recorder: ScreenRecorder!
   private var analyticsSub: AnyCancellable?
+  private var flowGoalsSub: AnyCancellable?
   private var analyticsPreferenceObserver: NSObjectProtocol?
   private var powerObserver: NSObjectProtocol?
   private let screenshotShortcutTracker = ScreenshotShortcutTracker.shared
@@ -205,6 +206,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     LocalFlowSessionStore.shared.onLinkedSessionFinished = { taskID, seconds, completed in
       SmartTaskStore.shared.recordFocus(taskId: taskID, seconds: seconds, completed: completed)
       PlanStore.shared.recordFocus(taskId: taskID, seconds: seconds)
+    }
+    flowGoalsSub = SmartTaskStore.shared.$tasks.sink { tasks in
+      let open = tasks.filter { $0.status == .open || $0.status == .suggested }
+      LocalFlowSessionStore.shared.followTasks(
+        Dictionary(open.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first }))
     }
     TaskAssistStore.shared.onFinished = { result, title in
       NotificationService.shared.notifyTaskResult(result, taskTitle: title)

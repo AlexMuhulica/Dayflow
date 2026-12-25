@@ -9327,6 +9327,16 @@
         }
       }
     },
+    "Add as a goal for this session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Ziel für diese Session hinzufügen"
+          }
+        }
+      }
+    },
     "Add duration" : {
       "localizations" : {
         "de" : {
@@ -10820,6 +10830,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "一切就緒！"
+          }
+        }
+      }
+    },
+    "All tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Aufgaben"
           }
         }
       }
@@ -17182,6 +17202,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "選擇本機 AI 引擎"
+          }
+        }
+      }
+    },
+    "Chosen for today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für heute ausgewählt"
           }
         }
       }
@@ -28545,7 +28575,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lege fest, woran du arbeiten willst. Flow beobachtet während der Session lokal deinen Bildschirm und erinnert dich freundlich, wenn du abdriftest."
+            "value" : "Lege fest, woran du arbeiten willst. Während der Session schaut Flow auf deinen Bildschirm und erinnert dich freundlich, wenn du abdriftest."
           }
         }
       }
@@ -31326,8 +31356,12 @@
         }
       }
     },
-    "Each morning, Codex reads yesterday's timeline and puts together personalized reading, news, and a recap. Runs on your ChatGPT plan." : {},
-    "Each morning, Gemini reads yesterday's timeline and puts together personalized reading, news, and a recap. Uses your Gemini API key." : {},
+    "Each morning, Codex reads yesterday's timeline and puts together personalized reading, news, and a recap. Runs on your ChatGPT plan." : {
+
+    },
+    "Each morning, Gemini reads yesterday's timeline and puts together personalized reading, news, and a recap. Uses your Gemini API key." : {
+
+    },
     "Each morning's brief adds what you finished the day before." : {
       "localizations" : {
         "de" : {
@@ -37516,6 +37550,16 @@
         }
       }
     },
+    "From your tasks. Checking it off finishes the task." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinen Aufgaben. Abhaken erledigt auch die Aufgabe."
+          }
+        }
+      }
+    },
     "Gap" : {
       "localizations" : {
         "de" : {
@@ -38820,7 +38864,9 @@
         }
       }
     },
-    "Get early access" : {},
+    "Get early access" : {
+
+    },
     "Get early access to Flow" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -39611,7 +39657,9 @@
         }
       }
     },
-    "gpt-6-luna" : {},
+    "gpt-6-luna" : {
+
+    },
     "Grant" : {
       "localizations" : {
         "de" : {
@@ -42768,6 +42816,16 @@
         }
       }
     },
+    "In your inbox" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Eingang"
+          }
+        }
+      }
+    },
     "inactive" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -43638,7 +43696,9 @@
         }
       }
     },
-    "Introducing Spring" : {},
+    "Introducing Spring" : {
+
+    },
     "Invalid base URL" : {
       "localizations" : {
         "de" : {
@@ -44064,9 +44124,15 @@
         }
       }
     },
-    "It runs on the Claude or ChatGPT account you already use." : {},
-    "It runs on your ChatGPT account, the same one Dayflow uses." : {},
-    "It runs on your Claude account, the same one Dayflow uses." : {},
+    "It runs on the Claude or ChatGPT account you already use." : {
+
+    },
+    "It runs on your ChatGPT account, the same one Dayflow uses." : {
+
+    },
+    "It runs on your Claude account, the same one Dayflow uses." : {
+
+    },
     "It took longer than 30 seconds, so your machine doesn't appear powerful enough to run this model locally." : {
       "localizations" : {
         "de" : {
@@ -49549,7 +49615,9 @@
         }
       }
     },
-    "New from Dayflow" : {},
+    "New from Dayflow" : {
+
+    },
     "New project" : {
       "localizations" : {
         "de" : {
@@ -56537,12 +56605,32 @@
         }
       }
     },
+    "Planned for %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplant um %@"
+          }
+        }
+      }
+    },
     "Planned for %@ %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geplant für %@ %@"
+          }
+        }
+      }
+    },
+    "Planned for now, until %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt geplant, bis %@"
           }
         }
       }
@@ -68557,7 +68645,9 @@
         }
       }
     },
-    "Spring gives you AI teammates in Slack that help with anything you'd ask a colleague. With autodrafts, when someone's waiting on you, a reply in your voice is already in the message box." : {},
+    "Spring gives you AI teammates in Slack that help with anything you'd ask a colleague. With autodrafts, when someone's waiting on you, a reply in your voice is already in the message box." : {
+
+    },
     "Standup for %@" : {
       "localizations" : {
         "de" : {
@@ -69014,6 +69104,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "開始新的工作階段"
+          }
+        }
+      }
+    },
+    "Start a session for only this task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Session nur für diese Aufgabe starten"
           }
         }
       }
@@ -70570,6 +70670,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "柔和"
+          }
+        }
+      }
+    },
+    "Suggested for now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschläge für jetzt"
           }
         }
       }
@@ -83784,6 +83894,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "哎呀！我這就回去工作。"
+          }
+        }
+      }
+    },
+    "With several goals, the time isn't recorded for single tasks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei mehreren Zielen wird die Zeit nicht für einzelne Aufgaben erfasst."
           }
         }
       }
