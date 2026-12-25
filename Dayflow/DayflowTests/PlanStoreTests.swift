@@ -67,6 +67,7 @@ final class PlanStoreTests: XCTestCase {
       var task = SmartTask(id: id, title: id)
       task.estimateMinutes = minutes
       task.estimateSource = .manual
+      task.stage = .week
       return task
     }
     let taskStore = SmartTaskStore(persistence: MemoryTasks(list), defaults: defaults)

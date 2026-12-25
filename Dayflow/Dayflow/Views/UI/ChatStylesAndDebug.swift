@@ -128,6 +128,8 @@ struct DebugLogEntry: View {
 
 struct ChatFlowLayout: Layout {
   var spacing: CGFloat = 8
+  /// Between rows; the same as `spacing` when not set.
+  var rowSpacing: CGFloat?
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let maxWidth = proposal.width ?? .infinity
@@ -139,7 +141,7 @@ struct ChatFlowLayout: Layout {
     for subview in subviews {
       let size = subview.sizeThatFits(.unspecified)
       if rowWidth > 0 && rowWidth + spacing + size.width > maxWidth {
-        totalHeight += rowHeight + spacing
+        totalHeight += rowHeight + (rowSpacing ?? spacing)
         maxRowWidth = max(maxRowWidth, rowWidth)
         rowWidth = size.width
         rowHeight = size.height
@@ -163,7 +165,7 @@ struct ChatFlowLayout: Layout {
       let size = subview.sizeThatFits(.unspecified)
       if origin.x > bounds.minX && origin.x + size.width > bounds.maxX {
         origin.x = bounds.minX
-        origin.y += rowHeight + spacing
+        origin.y += rowHeight + (rowSpacing ?? spacing)
         rowHeight = 0
       }
       subview.place(at: origin, proposal: ProposedViewSize(size))

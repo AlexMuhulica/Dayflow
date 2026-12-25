@@ -33,6 +33,9 @@ final class SmartTaskStore: ObservableObject {
     didSet { defaults.set(draft, forKey: Self.draftKey) }
   }
 
+  /// For a task nobody estimated.
+  static let defaultMinutes = 45
+
   private static let draftKey = "smartTasksDraft"
   private static let detectedDayKey = "smartTasksDetectedDay"
   private static let attemptedDayKey = "smartTasksDetectionAttemptedDay"
@@ -60,13 +63,16 @@ final class SmartTaskStore: ObservableObject {
     tasks.filter { $0.status == .suggested }.sorted { $0.createdAt > $1.createdAt }
   }
 
-  /// Due first, then by priority, then oldest first.
+  /// Due first, then by how much it matters, then oldest first.
   var openTasks: [SmartTask] {
-    tasks.filter { $0.kind == .task && $0.status == .open }.sorted { a, b in
+    let now = Date()
+    return tasks.filter { $0.kind == .task && $0.status == .open }.sorted { a, b in
       let dueA = a.dueDay ?? "9999"
       let dueB = b.dueDay ?? "9999"
       if dueA != dueB { return dueA < dueB }
-      if a.priority != b.priority { return a.priority.sortRank < b.priority.sortRank }
+      let rankA = a.rank(now: now)
+      let rankB = b.rank(now: now)
+      if rankA != rankB { return rankA < rankB }
       return a.createdAt < b.createdAt
     }
   }
@@ -162,12 +168,19 @@ final class SmartTaskStore: ObservableObject {
 
   /// Adds the draft as one task, without a model.
   func addDraftAsTask() {
-    let title = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !title.isEmpty else { return }
-    var task = SmartTask(title: title)
-    task.estimateSource = .manual
+    if quickAdd(draft) != nil { draft = "" }
+  }
+
+  /// "Write chapter 3 by Friday 2h !" becomes a task right away, without a model.
+  @discardableResult
+  func quickAdd(_ text: String, now: Date = Date()) -> SmartTask? {
+    let parsed = TaskQuickParser(now: now, projects: projects).parse(text)
+    guard !parsed.title.isEmpty else { return nil }
+    var task = parsed.task
+    task.createdAt = now
     update(task)
-    draft = ""
+    if parsed.isToday { move(task.id, to: .today, now: now) }
+    return task
   }
 
   static func summary(tasks: Int, notes: Int) -> String {
@@ -243,6 +256,7 @@ final class SmartTaskStore: ObservableObject {
     return task
   }
 
+  /// Keeps a suggestion without deciding when to do it.
   func accept(_ id: String) {
     change(id) { $0.status = .open }
   }

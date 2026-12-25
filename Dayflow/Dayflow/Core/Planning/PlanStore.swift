@@ -31,7 +31,6 @@ final class PlanStore: ObservableObject {
   var onBlockStart: ((PlanBlock) -> Void)?
 
   private static let batchLimit = 5
-  private static let defaultMinutes = 45
   private static let refreshInterval: TimeInterval = 5 * 60
 
   let calendarAccess: PlanCalendar
@@ -71,11 +70,6 @@ final class PlanStore: ObservableObject {
   var settings: PlanSettings { state.settings }
   var isOn: Bool { state.settings.isOn }
   var planner: DayPlanner { DayPlanner(settings: state.settings, calendar: calendar) }
-
-  /// What is still ahead, earliest first.
-  func upcoming(now: Date = Date()) -> [PlanBlock] {
-    state.blocks.filter { $0.end > now }.sorted { $0.start < $1.start }
-  }
 
   // MARK: - Following along
 
@@ -181,11 +175,17 @@ final class PlanStore: ObservableObject {
   /// started, or makes one.
   func place(taskID: String, title: String, start: Date, minutes: Int?, now: Date = Date()) {
     guard isOn else { return }
+    // Only decided tasks are planned, and choosing a time is a decision.
+    if let task = tasks.tasks.first(where: { $0.id == taskID }), !task.isPlannable(now: now) {
+      tasks.move(taskID, to: .week, now: now)
+    }
     let next = upcoming(now: now).first { $0.taskId == taskID && $0.start > now }
     var block =
       next ?? PlanBlock(taskId: taskID, title: title, start: start, end: start)
     if next == nil { state.blocks.append(block) }
-    let planned = planTasks().first { $0.id == taskID }?.remainingMinutes ?? Self.defaultMinutes
+    let planned =
+      planTasks(now: now).first { $0.id == taskID }?.remainingMinutes
+      ?? SmartTaskStore.defaultMinutes
     let length = minutes ?? (next == nil ? min(planned, 90) : block.minutes)
     state.excluded.remove(taskID)
     block.start = start
@@ -217,16 +217,6 @@ final class PlanStore: ObservableObject {
     apply(now: now)
   }
 
-  /// The user's events in the coming days, for questions about their time.
-  func events(now: Date = Date()) -> [PlanBusyTime] {
-    guard isOn, calendarAccess.access == .granted, let id = state.calendarID,
-      let end = calendar.date(byAdding: .day, value: DayPlanner.horizonDays, to: now)
-    else { return [] }
-    return calendarAccess.busyTimes(
-      from: now, to: end, calendarID: id, ignoring: state.settings.ignoredCalendars
-    ).sorted { $0.start < $1.start }
-  }
-
   /// Lets planning move the block again.
   func unpin(_ blockID: String, now: Date = Date()) {
     guard let index = state.blocks.firstIndex(where: { $0.id == blockID }) else { return }
@@ -234,8 +224,36 @@ final class PlanStore: ObservableObject {
     apply(now: now)
   }
 
+  /// The user decided when to do a task. "Today" makes room for it today, and taking it off
+  /// today clears today's time. Works without a plan, too.
+  /// Returns why it stays where it is, if so.
+  @discardableResult
+  func decide(_ taskID: String, _ stage: TaskStage, now: Date = Date()) -> TaskMoveProblem? {
+    guard let task = tasks.tasks.first(where: { $0.id == taskID }) else { return nil }
+    if stage == .later, task.isPressing(now: now) {
+      if task.status == .suggested { tasks.move(taskID, to: .week, now: now) }
+      return .dueSoon(task.title)
+    }
+    let wasToday = task.currentStage(now: now) == .today
+    tasks.move(taskID, to: stage, now: now)
+    guard isOn else { return nil }
+    if stage == .today {
+      state.excluded.remove(taskID)
+      state.skippedDays[taskID]?.remove(planner.dayString(now))
+      apply(now: now)
+    } else if wasToday {
+      skipToday(taskID, now: now)
+    } else {
+      apply(now: now)
+    }
+    return nil
+  }
+
   /// Leaves a task out for the rest of the day.
   func skipToday(_ taskID: String, now: Date = Date()) {
+    if tasks.tasks.first(where: { $0.id == taskID })?.currentStage(now: now) == .today {
+      tasks.move(taskID, to: .week, now: now)
+    }
     skip(taskID, on: now)
     state.blocks.removeAll {
       $0.taskId == taskID && $0.start > now && calendar.isDate($0.start, inSameDayAs: now)
@@ -283,14 +301,6 @@ final class PlanStore: ObservableObject {
     save()
   }
 
-  @discardableResult
-  func startFocus(blockID: String, now: Date = Date()) -> Bool {
-    guard let block = state.blocks.first(where: { $0.id == blockID }) else { return false }
-    let left = Int(block.end.timeIntervalSince(max(now, block.start)) / 60)
-    return LocalFlowSessionStore.shared.startSession(
-      forTask: block.taskId, title: block.title, minutes: left >= 5 ? left : 25)
-  }
-
   /// Keeps the user's decision even when planning has to wait, then plans with it.
   private func apply(now: Date) {
     guard !isHoldingBack else { return }
@@ -323,7 +333,7 @@ final class PlanStore: ObservableObject {
     problem = nil
     prune(now: now)
     adoptUserEdits(calendarID: calendarID, now: now)
-    let open = planTasks()
+    let open = planTasks(now: now)
     closePastBlocks(open: Set(open.map(\.id)), calendarID: calendarID, now: now)
 
     let before = state.blocks
@@ -357,17 +367,17 @@ final class PlanStore: ObservableObject {
     return true
   }
 
-  private func planTasks() -> [PlanTask] {
-    tasks.openTasks.filter { !state.excluded.contains($0.id) }.map { task in
-      let planned = tasks.plannedMinutes(for: task) ?? Self.defaultMinutes
-      let left = planned - task.trackedSeconds / 60
-      return PlanTask(
-        id: task.id, title: task.title,
-        // Longer than planned and still open: it needs more time, nobody knows how much.
-        remainingMinutes: left > 0 ? max(15, left) : 30,
-        dueDay: task.dueDay, priorityRank: task.priority.sortRank,
-        skippedDays: state.skippedDays[task.id] ?? [])
-    }
+  private func planTasks(now: Date) -> [PlanTask] {
+    let today = planner.dayString(now)
+    return tasks.openTasks.filter { $0.isPlannable(now: now) && !state.excluded.contains($0.id) }
+      .map { task in
+        // Choosing a task for today is a deadline of its own.
+        let isToday = task.currentStage(now: now) == .today
+        return PlanTask(
+          id: task.id, title: task.title, remainingMinutes: tasks.remainingMinutes(for: task),
+          dueDay: isToday ? min(task.dueDay ?? today, today) : task.dueDay,
+          priorityRank: task.rank(now: now), skippedDays: state.skippedDays[task.id] ?? [])
+      }
   }
 
   private func prune(now: Date) {

@@ -2,256 +2,242 @@
 //  TasksView.swift
 //  Dayflow
 //
-//  The Tasks tab: a brain dump box on top, suggestions from the timeline, then the lists.
+//  The Tasks tab: one list of tasks, seen the way that fits the moment. The inbox sorts, the
+//  board and the matrix decide, the list has everything.
 //
 
 import SwiftUI
 
 struct TasksView: View {
   @Environment(\.dayflowTheme) private var theme
-  @ObservedObject private var store = SmartTaskStore.shared
+  @ObservedObject private var store: SmartTaskStore
+  private let plan: PlanStore
 
-  @State private var expandedID: String?
+  @AppStorage private var layout: TaskLayout
+  @State private var filter = TaskFilter()
+  @State private var notice: TaskNotice?
   /// The task that was just finished, while the page asks how long it took.
   @State private var askDurationID: String?
-  @State private var showsDone = false
-  @State private var showsAllNotes = false
 
-  private static let doneLimit = 30
-  private static let collapsedNotes = 5
+  private static let noticeSeconds = 6.0
+
+  init(store: SmartTaskStore? = nil, plan: PlanStore? = nil, defaults: UserDefaults = .standard) {
+    self.store = store ?? .shared
+    self.plan = plan ?? .shared
+    _layout = AppStorage(wrappedValue: .inbox, TaskLayout.storageKey, store: defaults)
+  }
+
+  private var actions: TaskActions {
+    TaskActions(
+      store: store, plan: plan, filter: filter,
+      notify: { new in withAnimation(.easeOut(duration: 0.18)) { notice = new } },
+      didComplete: { askDurationID = $0 })
+  }
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 28) {
+    // "Today" ends at midnight, also in a window that stays open.
+    TimelineView(.everyMinute) { _ in
+      VStack(alignment: .leading, spacing: 16) {
         header
-        brainDumpCard
-        if !store.suggestions.isEmpty { suggestionsSection }
-        openSection
-        if !store.notes.isEmpty { notesSection }
-        if !store.doneTasks.isEmpty { doneSection }
+        if layout != .inbox { TaskQuickAdd(store: store) }
+        if let task = store.doneTasks.first(where: { $0.id == askDurationID }) {
+          TaskDurationQuestion(task: task) { minutes in
+            if let minutes { store.reportDuration(minutes, for: task.id) }
+            withAnimation(.easeOut(duration: 0.18)) { askDurationID = nil }
+          }
+        }
+        content.frame(maxWidth: .infinity, maxHeight: .infinity)
       }
-      .padding(.horizontal, 32)
-      .padding(.vertical, 30)
-      .frame(maxWidth: 760)
-      .frame(maxWidth: .infinity)
+      .padding(.horizontal, 28)
+      .padding(.top, 26)
     }
+    .overlay(alignment: .bottom) { noticeBar }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .taskResultSheet()
+  }
+
+  @ViewBuilder
+  private var content: some View {
+    switch layout {
+    case .inbox: TaskInboxView(actions: actions)
+    case .board: TaskBoardView(actions: actions).padding(.bottom, 20)
+    case .matrix: TaskMatrixView(actions: actions).padding(.bottom, 20)
+    case .list: TaskListView(actions: actions)
+    }
   }
 
   // MARK: - Header
 
   private var header: some View {
-    HStack(alignment: .firstTextBaseline) {
-      Text("Tasks")
-        .font(.custom("InstrumentSerif-Regular", size: 40))
-        .foregroundColor(theme.textPrimary)
-      Spacer()
-      TaskAssistProviderMenu()
-      Button {
-        Task { await store.detectFromTimeline() }
-      } label: {
-        TaskPillLabel(
-          text: store.activity == .detecting
-            ? String(localized: "Searching your timeline…") : String(localized: "Find in timeline"),
-          icon: "sparkle.magnifyingglass", isBusy: store.activity == .detecting)
+    VStack(alignment: .leading, spacing: 14) {
+      HStack(alignment: .firstTextBaseline) {
+        Text("Tasks")
+          .font(.custom("InstrumentSerif-Regular", size: 40))
+          .foregroundColor(theme.textPrimary)
+        Spacer()
+        TaskAssistProviderMenu()
       }
-      .buttonStyle(.plain)
-      .disabled(store.activity != .idle)
-      .pointingHandCursor()
-      .help(String(localized: "Looks for open tasks in your activity from yesterday and today"))
+      HStack(spacing: 12) {
+        tabs
+        Spacer(minLength: 8)
+        if !store.projects.isEmpty { projectMenu }
+        searchField
+      }
     }
   }
 
-  // MARK: - Brain dump
-
-  private var hasDraft: Bool {
-    !store.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-  }
-
-  private var brainDumpCard: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      TextEditor(text: $store.draft)
-        .font(.custom("Figtree", size: 14))
-        .foregroundColor(theme.textPrimary)
-        .scrollContentBackground(.hidden)
-        .frame(minHeight: 96, maxHeight: 220)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityLabel("Brain Dump")
-        .overlay(alignment: .topLeading) {
-          if store.draft.isEmpty {
-            Text("Write down everything on your mind. Order and form don't matter.")
-              .font(.custom("Figtree", size: 14))
-              .foregroundColor(theme.textMuted)
-              .padding(.leading, 5)
-              .allowsHitTesting(false)
-          }
-        }
-
-      HStack(spacing: 10) {
-        message
-        Spacer(minLength: 8)
-        Button("As one task") { store.addDraftAsTask() }
-          .buttonStyle(.plain)
-          .font(.custom("Figtree", size: 13))
-          .foregroundColor(theme.textSecondary)
-          .disabled(!hasDraft || store.activity != .idle)
-          .opacity(hasDraft ? 1 : 0.5)
-          .pointingHandCursor()
+  private var tabs: some View {
+    HStack(spacing: 2) {
+      ForEach(TaskLayout.allCases) { item in
         Button {
-          Task { await store.organizeDraft() }
+          layout = item
         } label: {
-          TaskPillLabel(
-            text: store.activity == .organizing
-              ? String(localized: "Sorting…") : String(localized: "Sort it out"),
-            icon: "wand.and.stars", isBusy: store.activity == .organizing, isPrimary: true)
+          HStack(spacing: 5) {
+            Image(systemName: item.icon).font(.system(size: 11, weight: .medium))
+            Text(item.title)
+            if item == .inbox, unsorted > 0 { Text("\(unsorted)").monospacedDigit() }
+          }
+          .font(.custom("Figtree", size: 13).weight(.medium))
+          .foregroundColor(layout == item ? theme.primaryButtonText : theme.segmentInactiveText)
+          .padding(.horizontal, 12)
+          .padding(.vertical, 6)
+          .background(Capsule().fill(layout == item ? theme.primaryButtonFill : .clear))
+          .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .keyboardShortcut(.return, modifiers: .command)
-        .disabled(!hasDraft || store.activity != .idle)
-        .opacity(hasDraft || store.activity == .organizing ? 1 : 0.5)
         .pointingHandCursor()
-        .help("⌘↩")
+        .accessibilityAddTraits(layout == item ? .isSelected : [])
       }
     }
-    .padding(16)
+    .padding(3)
+    .background(Capsule().fill(theme.segmentTrackFill))
+    .overlay(Capsule().strokeBorder(theme.segmentTrackBorder, lineWidth: 0.75))
+    .fixedSize()
+  }
+
+  private var unsorted: Int { store.unsorted().count }
+
+  private var projectMenu: some View {
+    Menu {
+      Picker("Project", selection: $filter.project) {
+        Text("All projects").tag(String?.none)
+        ForEach(store.projects, id: \.self) { Text($0).tag(String?.some($0)) }
+      }
+      .pickerStyle(.inline)
+    } label: {
+      Text(filter.project ?? String(localized: "All projects")).lineLimit(1)
+    }
+    .menuStyle(.borderlessButton)
+    .frame(maxWidth: 150)
+    .fixedSize()
+    .font(.custom("Figtree", size: 12.5))
+  }
+
+  private var searchField: some View {
+    HStack(spacing: 6) {
+      Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundColor(theme.textMuted)
+      TextField("Search", text: $filter.text)
+        .textFieldStyle(.plain)
+        .font(.custom("Figtree", size: 13))
+        .foregroundColor(theme.textPrimary)
+      if !filter.text.isEmpty {
+        Button {
+          filter.text = ""
+        } label: {
+          Image(systemName: "xmark.circle.fill").foregroundColor(theme.textMuted)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Clear search")
+      }
+    }
+    .padding(.horizontal, 10)
+    .padding(.vertical, 6)
+    .frame(minWidth: 90, maxWidth: 170)
+    .background(Capsule().fill(theme.cardFill))
+    .overlay(Capsule().strokeBorder(theme.cardBorder.opacity(0.6), lineWidth: 1))
+  }
+
+  // MARK: - Notice
+
+  @ViewBuilder
+  private var noticeBar: some View {
+    if let notice {
+      HStack(spacing: 12) {
+        Text(notice.text)
+          .foregroundColor(theme.textPrimary)
+          .lineLimit(2)
+        if let undo = notice.undo {
+          Button("Undo") {
+            undo()
+            withAnimation(.easeOut(duration: 0.18)) { self.notice = nil }
+          }
+          .buttonStyle(.plain)
+          .foregroundColor(theme.accent)
+          .pointingHandCursor()
+        }
+      }
+      .font(.custom("Figtree", size: 13).weight(.medium))
+      .padding(.horizontal, 16)
+      .padding(.vertical, 10)
+      .background(Capsule().fill(theme.popoverFill))
+      .overlay(Capsule().strokeBorder(theme.popoverBorder, lineWidth: 1))
+      .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
+      .padding(.bottom, 24)
+      .transition(.opacity)
+      .task(id: notice.id) {
+        guard (try? await Task.sleep(for: .seconds(Self.noticeSeconds))) != nil else { return }
+        withAnimation(.easeOut(duration: 0.18)) { self.notice = nil }
+      }
+    }
+  }
+}
+
+/// One line, one task, no AI. Shows what it understood before Return is pressed.
+struct TaskQuickAdd: View {
+  @Environment(\.dayflowTheme) private var theme
+  let store: SmartTaskStore
+  @State private var text = ""
+
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(systemName: "plus").font(.system(size: 12, weight: .medium))
+        .foregroundColor(theme.textMuted)
+      TextField(text: $text) {
+        Text("New task, e.g. “Write chapter 3 by Friday 2h !”").foregroundColor(theme.textMuted)
+      }
+      .textFieldStyle(.plain)
+      .font(.custom("Figtree", size: 14))
+      .foregroundColor(theme.textPrimary)
+      .onSubmit { if store.quickAdd(text) != nil { text = "" } }
+      HStack(spacing: 6) {
+        ForEach(understood, id: \.self) { fact in
+          Text(fact)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(theme.accent.opacity(0.15)))
+        }
+      }
+      .font(.custom("Figtree", size: 12).weight(.medium))
+      .foregroundColor(theme.accent)
+      .lineLimit(1)
+      .fixedSize()
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 10)
     .modifier(TaskCardBackground())
   }
 
-  @ViewBuilder
-  private var message: some View {
-    if let error = store.errorMessage {
-      Text(error)
-        .font(.custom("Figtree", size: 12.5))
-        .foregroundColor(.red)
-        .fixedSize(horizontal: false, vertical: true)
-    } else if let result = store.resultMessage {
-      HStack(spacing: 8) {
-        Text(result)
-          .foregroundColor(theme.textSecondary)
-        if store.undoableDump != nil {
-          Button("Undo") { store.undoLastDump() }
-            .buttonStyle(.plain)
-            .foregroundColor(theme.accent)
-            .pointingHandCursor()
-        }
-      }
-      .font(.custom("Figtree", size: 12.5))
+  private var understood: [String] {
+    guard !text.isEmpty else { return [] }
+    let quick = TaskQuickParser(projects: store.projects).parse(text)
+    var facts: [String] = []
+    if quick.isToday { facts.append(TaskStage.today.displayName) }
+    if let day = quick.dueDay {
+      facts.append(String(localized: "Due \(TaskFormat.due(day).text)"))
     }
-  }
-
-  // MARK: - Lists
-
-  private var suggestionsSection: some View {
-    section(String(localized: "Suggestions from your timeline"), count: store.suggestions.count) {
-      ForEach(store.suggestions) { task in
-        TaskSuggestionRow(
-          task: task, plannedMinutes: store.plannedMinutes(for: task),
-          onAccept: { withAnimation(.easeOut(duration: 0.18)) { store.accept(task.id) } },
-          onDismiss: { withAnimation(.easeOut(duration: 0.18)) { store.dismiss(task.id) } })
-      }
-    }
-  }
-
-  private var openSection: some View {
-    section(String(localized: "To do"), count: store.openTasks.count) {
-      if let task = store.doneTasks.first(where: { $0.id == askDurationID }) {
-        TaskDurationQuestion(task: task) { minutes in
-          if let minutes { store.reportDuration(minutes, for: task.id) }
-          withAnimation(.easeOut(duration: 0.18)) { askDurationID = nil }
-        }
-      }
-      if store.openTasks.isEmpty {
-        Text("Nothing open.")
-          .font(.custom("Figtree", size: 13.5))
-          .foregroundColor(theme.textMuted)
-      }
-      ForEach(store.openTasks) { task in
-        TaskRow(
-          task: task, isExpanded: expandedID == task.id,
-          onToggleExpanded: {
-            withAnimation(.easeOut(duration: 0.18)) {
-              expandedID = expandedID == task.id ? nil : task.id
-            }
-          },
-          onComplete: {
-            withAnimation(.easeOut(duration: 0.18)) {
-              store.complete(task.id)
-              askDurationID = task.id
-            }
-          })
-      }
-    }
-  }
-
-  private var notesSection: some View {
-    let notes = store.notes
-    let visible = showsAllNotes ? notes : Array(notes.prefix(Self.collapsedNotes))
-    return section(String(localized: "Notes"), count: notes.count) {
-      ForEach(visible) { NoteRow(note: $0) }
-      if notes.count > Self.collapsedNotes {
-        Button(
-          showsAllNotes
-            ? String(localized: "Show less") : String(localized: "Show all \(notes.count)")
-        ) {
-          showsAllNotes.toggle()
-        }
-        .buttonStyle(.plain)
-        .font(.custom("Figtree", size: 12.5))
-        .foregroundColor(theme.accent)
-        .pointingHandCursor()
-      }
-    }
-  }
-
-  private var doneSection: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Button {
-        withAnimation(.easeOut(duration: 0.18)) { showsDone.toggle() }
-      } label: {
-        HStack(spacing: 6) {
-          sectionTitle(String(localized: "Finished tasks"), count: store.doneTasks.count)
-          Image(systemName: "chevron.right")
-            .font(.system(size: 10, weight: .semibold))
-            .rotationEffect(.degrees(showsDone ? 90 : 0))
-            .foregroundColor(theme.textMuted)
-        }
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .pointingHandCursor()
-
-      ForEach(store.learnedFactors, id: \.area) { learned in
-        Text(
-          "\(learned.area.displayName) takes you \(TaskFormat.factor(learned.factor)) as long as estimated. New estimates take that into account."
-        )
-        .font(.custom("Figtree", size: 12.5))
-        .foregroundColor(theme.textSecondary)
-      }
-
-      if showsDone {
-        ForEach(store.doneTasks.prefix(Self.doneLimit)) { DoneTaskRow(task: $0) }
-      }
-    }
-  }
-
-  private func sectionTitle(_ title: String, count: Int) -> some View {
-    HStack(spacing: 6) {
-      Text(title)
-        .foregroundColor(theme.textPrimary)
-      Text("\(count)")
-        .foregroundColor(theme.textMuted)
-        .monospacedDigit()
-    }
-    .font(.custom("Figtree", size: 14).weight(.semibold))
-  }
-
-  private func section<Content: View>(
-    _ title: String, count: Int, @ViewBuilder content: () -> Content
-  ) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
-      sectionTitle(title, count: count)
-      content()
-    }
+    if let minutes = quick.minutes { facts.append(TaskFormat.minutes(minutes)) }
+    if quick.isImportant { facts.append(String(localized: "Important")) }
+    if let project = quick.project { facts.append("#\(project)") }
+    return facts
   }
 }

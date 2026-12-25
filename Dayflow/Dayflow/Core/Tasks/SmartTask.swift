@@ -33,14 +33,6 @@ enum SmartTaskPriority: String, Codable, CaseIterable, Sendable {
   case high
   case normal
   case low
-
-  var sortRank: Int {
-    switch self {
-    case .high: return 0
-    case .normal: return 1
-    case .low: return 2
-    }
-  }
 }
 
 /// The kind of work, so estimates can be learned separately for each.
@@ -102,6 +94,14 @@ struct SmartTask: Codable, Identifiable, Equatable, Sendable {
   var completedAt: Date?
   /// How Dayflow could help. Nil when nothing judged it yet.
   var assist: TaskAssistKind?
+  /// When the user wants to do it. Read it with `currentStage`.
+  var stage: TaskStage = .inbox
+  /// yyyy-MM-dd, the day "today" was chosen for.
+  var stageDay: String?
+  /// Urgent because the user said so. A close due date makes it urgent as well.
+  var markedUrgent = false
+  /// What it belongs to, in the user's words.
+  var project: String?
 
   /// The best known real duration, or nil when nobody measured it.
   var actualMinutes: Int? {
@@ -171,6 +171,15 @@ enum SmartTaskSchema {
     let columns = try db.columns(in: "smart_tasks").map(\.name)
     if !columns.contains("assist") {
       try db.execute(sql: "ALTER TABLE smart_tasks ADD COLUMN assist TEXT")
+    }
+    if !columns.contains("stage") {
+      try db.execute(
+        sql: """
+              ALTER TABLE smart_tasks ADD COLUMN stage TEXT NOT NULL DEFAULT 'inbox';
+              ALTER TABLE smart_tasks ADD COLUMN stageDay TEXT;
+              ALTER TABLE smart_tasks ADD COLUMN markedUrgent BOOLEAN NOT NULL DEFAULT 0;
+              ALTER TABLE smart_tasks ADD COLUMN project TEXT;
+          """)
     }
     try TaskResultSchema.create(in: db)
   }
