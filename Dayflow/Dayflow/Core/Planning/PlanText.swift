@@ -26,6 +26,15 @@ enum PlanText {
     date.formatted(date: .omitted, time: .shortened)
   }
 
+  /// From minutes after midnight.
+  static func clock(_ minutes: Int) -> String {
+    let start = Calendar.current.startOfDay(for: Date())
+    return time(
+      Calendar.current.date(
+        bySettingHour: minutes / 60 % 24, minute: minutes % 60, second: 0, of: start)
+        ?? start)
+  }
+
   static func span(_ start: Date, _ end: Date) -> String { "\(time(start))–\(time(end))" }
 
   /// One sentence: what changed and why.

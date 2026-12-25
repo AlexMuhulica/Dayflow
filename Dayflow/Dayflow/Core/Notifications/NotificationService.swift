@@ -633,7 +633,7 @@ extension NotificationService: UNUserNotificationCenterDelegate {
           return
         }
         if let taskID { TaskAssistStore.shared.presentedTaskID = taskID }
-        AppDelegate.pendingNotificationNavigationDestination = .tasks
+        AppDelegate.pendingNotificationNavigationDestination = .today
         activateAppForNotificationTap()
       } else if isGettingStartedNotification {
         AnalyticsService.shared.capture("getting_started_first_cards_notification_clicked")
