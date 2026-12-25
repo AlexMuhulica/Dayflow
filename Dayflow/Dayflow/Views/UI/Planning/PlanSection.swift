@@ -45,7 +45,7 @@ struct PlanSection: View {
         TaskIconButton(
           icon: "slider.horizontal.3", label: String(localized: "Work hours and days off")
         ) { showsSettings = true }
-        .popover(isPresented: $showsSettings, arrowEdge: .bottom) {
+        .dayflowPopup(isPresented: $showsSettings) {
           PlanSettingsView(plan: plan)
         }
       }
@@ -228,25 +228,35 @@ private struct PlanBlockRow: View {
         .opacity(flow.isSessionOn ? 0.4 : 1)
         .pointingHandCursor()
       }
-      Menu {
-        if isToday { Button("Not today") { plan.skipToday(block.taskId) } }
-        if block.isPinned { Button("Let Dayflow move it again") { plan.unpin(block.id) } }
-        Button("Never plan this task") { plan.setExcluded(block.taskId, true) }
-      } label: {
+      DayflowMenu(items: choices) {
         Image(systemName: "ellipsis")
           .font(.system(size: 11, weight: .semibold))
           .foregroundColor(theme.textMuted)
           .frame(width: 26, height: 26)
           .contentShape(Rectangle())
       }
-      .menuStyle(.button)
-      .menuIndicator(.hidden)
-      .buttonStyle(.plain)
-      .fixedSize()
-      .pointingHandCursor()
       .accessibilityLabel("More for \(block.title)")
     }
     .frame(minHeight: 36)
+  }
+
+  private func choices() -> [DayflowMenuItem] {
+    var items: [DayflowMenuItem] = []
+    if isToday {
+      items.append(
+        DayflowMenuItem(title: String(localized: "Not today")) { plan.skipToday(block.taskId) })
+    }
+    if block.isPinned {
+      items.append(
+        DayflowMenuItem(title: String(localized: "Let Dayflow move it again")) {
+          plan.unpin(block.id)
+        })
+    }
+    items.append(
+      DayflowMenuItem(title: String(localized: "Never plan this task")) {
+        plan.setExcluded(block.taskId, true)
+      })
+    return items
   }
 }
 

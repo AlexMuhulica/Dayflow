@@ -251,7 +251,7 @@ private struct InboxRow: View {
           tint: task.isImportant ? theme.accent : nil
         ) { actions.store.change(task.id) { $0.setImportant(!task.isImportant) } }
         TaskIconButton(icon: "pencil", label: String(localized: "Edit")) { showsDetail = true }
-          .popover(isPresented: $showsDetail, arrowEdge: .bottom) {
+          .dayflowPopup(isPresented: $showsDetail) {
             TaskDetail(taskID: task.id, actions: actions)
           }
         TaskIconButton(
@@ -341,7 +341,9 @@ struct BrainDumpCard: View {
           TaskPillLabel(
             text: store.activity == .organizing
               ? String(localized: "Sorting…") : String(localized: "Sort it out"),
-            icon: "wand.and.stars", isBusy: store.activity == .organizing, isPrimary: true)
+            icon: "wand.and.stars", isBusy: store.activity == .organizing,
+            // Nothing to do yet, so it doesn't ask for attention.
+            isPrimary: hasDraft || store.activity == .organizing)
         }
         .buttonStyle(.plain)
         .keyboardShortcut(.return, modifiers: .command)

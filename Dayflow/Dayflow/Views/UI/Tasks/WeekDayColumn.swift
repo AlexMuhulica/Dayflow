@@ -29,11 +29,14 @@ struct WeekDayHeader: View {
   private var isOff: Bool { plan.settings.daysOff.contains(TaskFormat.day(from: day)) }
 
   var body: some View {
-    Menu {
-      Button(isOff ? String(localized: "Work on this day") : String(localized: "Take this day off"))
-      {
-        plan.setDayOff(TaskFormat.day(from: day), !isOff)
-      }
+    DayflowMenu {
+      [
+        DayflowMenuItem(
+          title: isOff
+            ? String(localized: "Work on this day") : String(localized: "Take this day off"),
+          icon: isOff ? "briefcase" : "cup.and.saucer"
+        ) { plan.setDayOff(TaskFormat.day(from: day), !isOff) }
+      ]
     } label: {
       VStack(spacing: 2) {
         Text(day.formatted(Date.FormatStyle().weekday(.abbreviated).day()))
@@ -50,10 +53,6 @@ struct WeekDayHeader: View {
       .frame(maxWidth: .infinity)
       .contentShape(Rectangle())
     }
-    .menuStyle(.button)
-    .menuIndicator(.hidden)
-    .buttonStyle(.plain)
-    .pointingHandCursor()
   }
 }
 
@@ -220,7 +219,7 @@ private struct WeekItemView: View {
       .pointingHandCursor()
       .help("\(item.title)\n\(PlanText.span(item.start, item.end))")
       .contextMenu { menu(block) }
-      .popover(isPresented: $showsDetail, arrowEdge: .trailing) {
+      .dayflowPopup(isPresented: $showsDetail, edge: .trailing) {
         TaskDetail(taskID: block.taskId, actions: actions)
       }
       .draggable(WeekDrag.text(for: block))

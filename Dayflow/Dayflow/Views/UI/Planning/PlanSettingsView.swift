@@ -8,89 +8,102 @@
 import SwiftUI
 
 struct PlanSettingsView: View {
+  @Environment(\.dayflowTheme) private var theme
   @ObservedObject var plan: PlanStore
   @ObservedObject private var tasks = SmartTaskStore.shared
-  @State private var newDayOff = Date()
   @AppStorage(MorningOverview.enabledKey) private var showsMorning = true
 
   private var settings: PlanSettings { plan.settings }
 
   var body: some View {
-    Form {
-      Section("Work") {
-        weekdays
-        time("From", \.dayStart)
-        time("Until", \.dayEnd)
-        Picker("At most per day", selection: value(\.maxFocusMinutes)) {
-          ForEach(
-            choices([60, 120, 180, 240, 300, 360, 480], settings.maxFocusMinutes), id: \.self
-          ) { Text(TaskFormat.minutes($0)).tag($0) }
+    ScrollView {
+      VStack(alignment: .leading, spacing: 26) {
+        SettingsSection(title: String(localized: "Work")) {
+          weekdays
+          SettingsRow(label: String(localized: "From")) { time(\.dayStart) }
+          SettingsRow(label: String(localized: "Until")) { time(\.dayEnd) }
+          SettingsRow(label: String(localized: "At most per day"), showsDivider: false) {
+            minutes(\.maxFocusMinutes, [60, 120, 180, 240, 300, 360, 480])
+          }
         }
-      }
-      Section("Break") {
-        Toggle("Keep a break free", isOn: value(\.hasBreak))
-        if settings.hasBreak {
-          time("From", \.breakStart)
-          Picker("Length", selection: value(\.breakMinutes)) {
-            ForEach(choices([15, 30, 45, 60, 90, 120], settings.breakMinutes), id: \.self) {
-              Text(TaskFormat.minutes($0)).tag($0)
+        SettingsSection(title: String(localized: "Break")) {
+          SettingsRow(
+            label: String(localized: "Keep a break free"), showsDivider: settings.hasBreak
+          ) { toggle(value(\.hasBreak)) }
+          if settings.hasBreak {
+            SettingsRow(label: String(localized: "From")) { time(\.breakStart) }
+            SettingsRow(label: String(localized: "Length"), showsDivider: false) {
+              minutes(\.breakMinutes, [15, 30, 45, 60, 90, 120])
             }
           }
         }
-      }
-      Section("Days off") {
-        HStack {
-          DatePicker("Day", selection: $newDayOff, in: Date()..., displayedComponents: .date)
-          Button("Keep free") { plan.setDayOff(plan.planner.dayString(newDayOff), true) }
-        }
-        ForEach(settings.daysOff.sorted(), id: \.self) { day in
-          removable(TaskFormat.date(fromDay: day).map { PlanText.day($0) } ?? day) {
-            plan.setDayOff(day, false)
+        SettingsSection(
+          title: String(localized: "Days off"),
+          trailing: {
+            DayflowDateField(title: String(localized: "Add a day"), icon: "plus", date: nil) {
+              guard $0 >= Calendar.current.startOfDay(for: Date()) else { return }
+              plan.setDayOff(plan.planner.dayString($0), true)
+            }
           }
-        }
-        ForEach(settings.pauses) { pause in
-          removable("\(PlanText.day(pause.start)) \(PlanText.span(pause.start, pause.end))") {
-            plan.updateSettings { $0.pauses.removeAll { $0.id == pause.id } }
+        ) {
+          if settings.daysOff.isEmpty, settings.pauses.isEmpty {
+            SettingsMetadata(text: String(localized: "None planned"))
           }
-        }
-      }
-      let calendars = plan.calendarAccess.otherCalendars(than: plan.state.calendarID)
-      if !calendars.isEmpty {
-        Section("Calendars that block time") {
-          ForEach(calendars) { calendar in
-            Toggle(isOn: counts(calendar.id)) {
-              Text(calendar.name)
-              Text(calendar.account).foregroundStyle(.secondary)
+          ForEach(settings.daysOff.sorted(), id: \.self) { day in
+            removable(TaskFormat.date(fromDay: day).map { PlanText.day($0) } ?? day) {
+              plan.setDayOff(day, false)
+            }
+          }
+          ForEach(settings.pauses) { pause in
+            removable("\(PlanText.day(pause.start)) \(PlanText.span(pause.start, pause.end))") {
+              plan.updateSettings { $0.pauses.removeAll { $0.id == pause.id } }
             }
           }
         }
-      }
-      let excluded = tasks.openTasks.filter { plan.state.excluded.contains($0.id) }
-      if !excluded.isEmpty {
-        Section("Never planned") {
-          ForEach(excluded) { task in
-            removable(task.title) { plan.setExcluded(task.id, false) }
+        let calendars = plan.calendarAccess.otherCalendars(than: plan.state.calendarID)
+        if !calendars.isEmpty {
+          SettingsSection(title: String(localized: "Calendars that block time")) {
+            ForEach(calendars) { calendar in
+              SettingsRow(
+                label: calendar.name, subtitle: calendar.account,
+                showsDivider: calendar.id != calendars.last?.id
+              ) { toggle(counts(calendar.id)) }
+            }
           }
         }
+        let excluded = tasks.openTasks.filter { plan.state.excluded.contains($0.id) }
+        if !excluded.isEmpty {
+          SettingsSection(title: String(localized: "Never planned")) {
+            ForEach(excluded) { task in
+              removable(task.title) { plan.setExcluded(task.id, false) }
+            }
+          }
+        }
+        SettingsRow(
+          label: String(localized: "Tell me in the morning what's ahead"), showsDivider: false
+        ) { toggle($showsMorning) }
+        VStack(alignment: .leading, spacing: 8) {
+          Button("Turn planning off") { plan.turnOff() }
+            .buttonStyle(DayflowPillButtonStyle())
+          SettingsMetadata(
+            text: String(
+              localized:
+                "This removes everything that hasn't started yet from the Dayflow calendar.")
+          )
+          .fixedSize(horizontal: false, vertical: true)
+        }
       }
-      Section {
-        Toggle("Tell me in the morning what's ahead", isOn: $showsMorning)
-      }
-      Section {
-        Button("Turn planning off", role: .destructive) { plan.turnOff() }
-      } footer: {
-        Text("This removes everything that hasn't started yet from the Dayflow calendar.")
-      }
+      .padding(20)
     }
-    .formStyle(.grouped)
     .frame(width: 400, height: 520)
+    .dayflowPopupSurface()
   }
 
   private var weekdays: some View {
-    HStack(spacing: 6) {
+    HStack(spacing: 5) {
       ForEach(orderedWeekdays, id: \.self) { day in
         Toggle(
-          Calendar.current.shortWeekdaySymbols[day - 1],
+          Calendar.current.shortStandaloneWeekdaySymbols[day - 1],
           isOn: Binding(
             get: { settings.workdays.contains(day) },
             set: { on in
@@ -100,8 +113,8 @@ struct PlanSettingsView: View {
             }))
       }
     }
-    .toggleStyle(.button)
-    .frame(maxWidth: .infinity)
+    .toggleStyle(DayflowChipToggleStyle())
+    .padding(.bottom, 4)
   }
 
   private var orderedWeekdays: [Int] {
@@ -118,21 +131,29 @@ struct PlanSettingsView: View {
       set: { new in plan.updateSettings { $0[keyPath: path] = new } })
   }
 
-  private func time(_ title: LocalizedStringKey, _ path: WritableKeyPath<PlanSettings, Int>)
-    -> some View
-  {
-    let date = Binding<Date>(
-      get: {
-        let minutes = settings[keyPath: path]
-        return Calendar.current.date(
-          bySettingHour: min(23, minutes / 60), minute: minutes >= 24 * 60 ? 59 : minutes % 60,
-          second: 0, of: Date()) ?? Date()
-      },
-      set: { new in
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: new)
-        plan.updateSettings { $0[keyPath: path] = (parts.hour ?? 0) * 60 + (parts.minute ?? 0) }
+  private func toggle(_ isOn: Binding<Bool>) -> some View {
+    Toggle("", isOn: isOn)
+      .labelsHidden()
+      .toggleStyle(
+        SunriseGlassPillToggleStyle(
+          offColors: [theme.segmentTrackFill, theme.segmentTrackFill],
+          trackWidth: 38, trackHeight: 22, knobSize: 18))
+  }
+
+  private func minutes(_ path: WritableKeyPath<PlanSettings, Int>, _ usual: [Int]) -> some View {
+    DayflowDropdown(
+      title: String(localized: "Duration"), selection: value(path),
+      options: choices(usual, settings[keyPath: path]).map {
+        DayflowOption(value: $0, title: TaskFormat.minutes($0))
       })
-    return DatePicker(title, selection: date, displayedComponents: .hourAndMinute)
+  }
+
+  private func time(_ path: WritableKeyPath<PlanSettings, Int>) -> some View {
+    DayflowDropdown(
+      title: String(localized: "Time of day"), icon: "clock", selection: value(path),
+      options: choices(Array(stride(from: 0, to: 24 * 60, by: 15)), settings[keyPath: path]).map {
+        DayflowOption(value: $0, title: PlanText.clock($0))
+      })
   }
 
   private func counts(_ calendarID: String) -> Binding<Bool> {
@@ -150,10 +171,8 @@ struct PlanSettingsView: View {
   }
 
   private func removable(_ title: String, action: @escaping () -> Void) -> some View {
-    HStack {
-      Text(title)
-      Spacer()
-      Button("Remove", action: action)
+    SettingsRow(label: title) {
+      TaskIconButton(icon: "xmark", label: String(localized: "Remove"), action: action)
     }
   }
 }
