@@ -7,9 +7,10 @@
 
 import SwiftUI
 
-/// One click starts the help that fits the task; holding it offers the other kinds. A task with
-/// no fitting help only offers the choice.
+/// One click starts the help that fits the task; the arrow next to it offers the other kinds. A
+/// task with no fitting help only offers the choice.
 struct TaskAssistButton: View {
+  @Environment(\.dayflowTheme) private var theme
   @ObservedObject private var assist: TaskAssistStore
   let task: SmartTask
 
@@ -22,37 +23,42 @@ struct TaskAssistButton: View {
     if assist.results[task.id] == nil {
       Group {
         if let kind = task.suggestedAssist {
-          Menu {
-            choices
-          } label: {
-            TaskPillLabel(text: kind.actionTitle, icon: kind.icon)
-          } primaryAction: {
-            assist.start(kind, for: task.id)
+          HStack(spacing: 8) {
+            Button {
+              assist.start(kind, for: task.id)
+            } label: {
+              HStack(spacing: 6) {
+                Image(systemName: kind.icon).font(.system(size: 11, weight: .medium))
+                Text(kind.actionTitle)
+              }
+              .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .pointingHandCursor()
+            .help(String(localized: "Dayflow does the preparation"))
+            Rectangle().fill(theme.secondaryButtonBorder.opacity(0.6)).frame(width: 1, height: 14)
+            DayflowMenu(items: choices) {
+              Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                .frame(width: 14, height: 16)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Other ways to help")
           }
-          .help(
-            String(localized: "Dayflow does the preparation. Click and hold for other options."))
+          .modifier(DayflowPill(isPrimary: false))
         } else {
-          Menu {
-            choices
-          } label: {
+          DayflowMenu(items: choices) {
             TaskPillLabel(text: String(localized: "Help me"), icon: "sparkles")
           }
         }
       }
-      .menuStyle(.button)
-      .menuIndicator(.hidden)
-      .buttonStyle(.plain)
       .fixedSize()
-      .pointingHandCursor()
     }
   }
 
-  private var choices: some View {
-    ForEach(TaskAssistKind.offered, id: \.self) { kind in
-      Button {
+  private func choices() -> [DayflowMenuItem] {
+    TaskAssistKind.offered.map { kind in
+      DayflowMenuItem(title: kind.actionTitle, icon: kind.icon) {
         assist.start(kind, for: task.id)
-      } label: {
-        Label(kind.actionTitle, systemImage: kind.icon)
       }
     }
   }
@@ -130,36 +136,39 @@ struct TaskAssistStatusLine: View {
 
 /// Which AI does this work. A menu next to the page title.
 struct TaskAssistProviderMenu: View {
-  @Environment(\.dayflowTheme) private var theme
   @ObservedObject var store: SmartTaskStore
   @State private var provider = TaskAssistPreferences.provider
 
   var body: some View {
-    Menu {
-      Picker("Who works on tasks", selection: $provider) {
-        Text("Same AI as Dayflow").tag(LLMProviderID?.none)
-        ForEach(TaskAssistPreferences.choices, id: \.self) { choice in
-          Text(name(choice)).tag(LLMProviderID?.some(choice))
-        }
-      }
-      .pickerStyle(.inline)
-      Divider()
-      Toggle(
-        "Record time from the timeline",
-        isOn: Binding(get: { store.tracksTime }, set: { store.tracksTime = $0 }))
-    } label: {
-      Text(provider.map(name) ?? String(localized: "Same AI as Dayflow"))
+    DayflowMenu(sections: sections) {
+      DayflowCapsuleLabel(text: name(provider), icon: "sparkles", showsChevron: true)
     }
-    .menuStyle(.borderlessButton)
     .fixedSize()
-    .font(.custom("Figtree", size: 12.5))
-    .foregroundColor(theme.textSecondary)
     .help(String(localized: "Which AI writes emails, researches, and prepares tasks"))
     .onChange(of: provider) { _, new in TaskAssistPreferences.provider = new }
   }
 
-  private func name(_ provider: LLMProviderID) -> String {
+  private func sections() -> [DayflowMenuSection] {
+    let choices = [LLMProviderID?.none] + TaskAssistPreferences.choices.map { $0 }
+    return [
+      DayflowMenuSection(
+        title: String(localized: "Who works on tasks"),
+        items: choices.map { choice in
+          DayflowMenuItem(title: name(choice), isSelected: choice == provider) {
+            provider = choice
+          }
+        }),
+      DayflowMenuSection(items: [
+        DayflowMenuItem(
+          title: String(localized: "Record time from the timeline"), isSelected: store.tracksTime
+        ) { store.tracksTime.toggle() }
+      ]),
+    ]
+  }
+
+  private func name(_ provider: LLMProviderID?) -> String {
     switch provider {
+    case nil: return String(localized: "Same AI as Dayflow")
     case .claude: return "Claude"
     case .chatGPT: return "Codex"
     default: return "Gemini"

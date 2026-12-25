@@ -33,7 +33,7 @@ struct TaskCard: View {
     .modifier(TaskCardBackground())
     .onHover { isHovering = $0 }
     .contextMenu { TaskMenuItems(task: task, actions: actions) { showsDetail = true } }
-    .popover(isPresented: $showsDetail, arrowEdge: .trailing) {
+    .dayflowPopup(isPresented: $showsDetail, edge: .trailing) {
       TaskDetail(taskID: task.id, actions: actions)
     }
     .draggable(task.id)
@@ -135,7 +135,7 @@ struct TaskFacts: View {
       if let project = task.project { Text("#\(project)") }
     }
     .labelStyle(TightLabelStyle())
-    .lineLimit(1)
+    .lineLimit(2)
     .font(.custom("Figtree", size: 11.5))
     .foregroundColor(theme.textSecondary)
   }
@@ -192,11 +192,12 @@ struct TaskMenuItems: View {
   }
 }
 
-/// The popover behind a card.
+/// What opens behind a card.
 struct TaskDetail: View {
   @Environment(\.dayflowTheme) private var theme
-  @Environment(\.dismiss) private var dismiss
+  @Environment(\.dismissDayflowPopup) private var dismiss
   @ObservedObject private var store: SmartTaskStore
+  @ObservedObject private var assist = TaskAssistStore.shared
   @ObservedObject private var flow = FlowSessionMirror.shared
   let taskID: String
   let actions: TaskActions
@@ -210,6 +211,10 @@ struct TaskDetail: View {
   var body: some View {
     if let task = store.tasks.first(where: { $0.id == taskID }) {
       VStack(alignment: .leading, spacing: 14) {
+        HStack(alignment: .top, spacing: 8) {
+          TaskTitleField(task: task, store: store, size: 16).padding(.top, 3)
+          TaskIconButton(icon: "xmark", label: String(localized: "Close")) { dismiss() }
+        }
         TaskEditor(task: task, actions: actions)
         if !task.evidence.isEmpty {
           Text(task.evidence)
@@ -246,6 +251,9 @@ struct TaskDetail: View {
       }
       .padding(16)
       .frame(width: 440)
+      .dayflowPopupSurface()
+      // The result opens as a sheet on the page behind this.
+      .onChange(of: assist.presentedTaskID) { _, new in if new != nil { dismiss() } }
     }
   }
 }

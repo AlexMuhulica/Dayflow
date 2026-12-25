@@ -88,60 +88,38 @@ struct TasksView: View {
   }
 
   private var tabs: some View {
-    HStack(spacing: 2) {
-      ForEach(TaskLayout.allCases) { item in
-        Button {
-          layout = item
-        } label: {
-          HStack(spacing: 5) {
-            Image(systemName: item.icon).font(.system(size: 11, weight: .medium))
-            Text(item.title)
-            if item == .inbox, waiting > 0 { Text("\(waiting)").monospacedDigit() }
-          }
-          .font(.custom("Figtree", size: 13).weight(.medium))
-          .foregroundColor(layout == item ? theme.primaryButtonText : theme.segmentInactiveText)
-          .padding(.horizontal, 12)
-          .padding(.vertical, 6)
-          .background(Capsule().fill(layout == item ? theme.primaryButtonFill : .clear))
-          .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .pointingHandCursor()
-        .accessibilityAddTraits(layout == item ? .isSelected : [])
-      }
-    }
-    .padding(3)
-    .background(Capsule().fill(theme.segmentTrackFill))
-    .overlay(Capsule().strokeBorder(theme.segmentTrackBorder, lineWidth: 0.75))
-    .fixedSize()
+    DayflowSegments(
+      selection: $layout,
+      options: TaskLayout.allCases.map { item in
+        DayflowOption(
+          value: item,
+          title: item == .inbox && waiting > 0 ? "\(item.title) \(waiting)" : item.title,
+          icon: item.icon)
+      })
   }
 
   /// Tasks that need an answer.
   private var waiting: Int { store.unsorted().count + store.doneQuestions.count }
 
   private var projectMenu: some View {
-    Menu {
-      Picker("Project", selection: $filter.project) {
-        Text("All projects").tag(String?.none)
-        ForEach(store.projects, id: \.self) { Text($0).tag(String?.some($0)) }
-      }
-      .pickerStyle(.inline)
-    } label: {
-      Text(filter.project ?? String(localized: "All projects")).lineLimit(1)
-    }
-    .menuStyle(.borderlessButton)
-    .frame(maxWidth: 150)
+    DayflowDropdown(
+      title: String(localized: "Project"), icon: "number", selection: $filter.project,
+      options: [DayflowOption(value: nil, title: String(localized: "All projects"))]
+        + store.projects.map { DayflowOption(value: $0, title: $0) }
+    )
+    .frame(maxWidth: 170)
     .fixedSize()
-    .font(.custom("Figtree", size: 12.5))
   }
 
   private var searchField: some View {
     HStack(spacing: 6) {
       Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundColor(theme.textMuted)
-      TextField("Search", text: $filter.text)
-        .textFieldStyle(.plain)
-        .font(.custom("Figtree", size: 13))
-        .foregroundColor(theme.textPrimary)
+      TextField(
+        "Search", text: $filter.text, prompt: Text("Search").foregroundColor(theme.textMuted)
+      )
+      .textFieldStyle(.plain)
+      .font(.custom("Figtree", size: 13))
+      .foregroundColor(theme.textPrimary)
       if !filter.text.isEmpty {
         Button {
           filter.text = ""
@@ -153,10 +131,10 @@ struct TasksView: View {
       }
     }
     .padding(.horizontal, 10)
-    .padding(.vertical, 6)
+    .frame(height: 30)
     .frame(minWidth: 90, maxWidth: 170)
-    .background(Capsule().fill(theme.cardFill))
-    .overlay(Capsule().strokeBorder(theme.cardBorder.opacity(0.6), lineWidth: 1))
+    .background(Capsule().fill(theme.inputFill))
+    .overlay(Capsule().strokeBorder(theme.inputBorder, lineWidth: 1))
   }
 
   // MARK: - Notice

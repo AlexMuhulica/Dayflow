@@ -131,6 +131,13 @@ struct ChatFlowLayout: Layout {
   /// Between rows; the same as `spacing` when not set.
   var rowSpacing: CGFloat?
 
+  /// Something wider than a whole row gets the row and has to make do with it.
+  private func fittingSize(of subview: LayoutSubview, in width: CGFloat) -> CGSize {
+    let size = subview.sizeThatFits(.unspecified)
+    guard size.width > width else { return size }
+    return subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+  }
+
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let maxWidth = proposal.width ?? .infinity
     var rowWidth: CGFloat = 0
@@ -139,7 +146,7 @@ struct ChatFlowLayout: Layout {
     var maxRowWidth: CGFloat = 0
 
     for subview in subviews {
-      let size = subview.sizeThatFits(.unspecified)
+      let size = fittingSize(of: subview, in: maxWidth)
       if rowWidth > 0 && rowWidth + spacing + size.width > maxWidth {
         totalHeight += rowHeight + (rowSpacing ?? spacing)
         maxRowWidth = max(maxRowWidth, rowWidth)
@@ -162,7 +169,7 @@ struct ChatFlowLayout: Layout {
     var rowHeight: CGFloat = 0
 
     for subview in subviews {
-      let size = subview.sizeThatFits(.unspecified)
+      let size = fittingSize(of: subview, in: bounds.width)
       if origin.x > bounds.minX && origin.x + size.width > bounds.maxX {
         origin.x = bounds.minX
         origin.y += rowHeight + (rowSpacing ?? spacing)

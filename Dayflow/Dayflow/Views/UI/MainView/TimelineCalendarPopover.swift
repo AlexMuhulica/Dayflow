@@ -41,6 +41,8 @@ struct TimelineCalendarPopover: View {
   private static let mondayCalendar: Calendar = {
     var c = Calendar(identifier: .gregorian)
     c.timeZone = .autoupdatingCurrent
+    // Without it the weekday letters are English.
+    c.locale = .autoupdatingCurrent
     c.firstWeekday = 2
     return c
   }()

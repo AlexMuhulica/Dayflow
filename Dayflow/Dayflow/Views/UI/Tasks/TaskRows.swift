@@ -61,7 +61,6 @@ struct TaskCardBackground: ViewModifier {
 }
 
 struct TaskPillLabel: View {
-  @Environment(\.dayflowTheme) private var theme
   let text: String
   var icon: String?
   var isBusy = false
@@ -74,17 +73,9 @@ struct TaskPillLabel: View {
       } else if let icon {
         Image(systemName: icon).font(.system(size: 11, weight: .medium))
       }
-      Text(text).font(.custom("Figtree", size: 13).weight(.medium))
+      Text(text)
     }
-    .foregroundColor(isPrimary ? theme.primaryButtonText : theme.secondaryButtonText)
-    .padding(.horizontal, 12)
-    .padding(.vertical, 7)
-    .background(Capsule().fill(isPrimary ? theme.primaryButtonFill : theme.secondaryButtonFill))
-    .overlay(
-      Capsule().strokeBorder(
-        isPrimary ? theme.primaryButtonBorder : theme.secondaryButtonBorder, lineWidth: 1)
-    )
-    .contentShape(Capsule())
+    .modifier(DayflowPill(isPrimary: isPrimary))
   }
 }
 
@@ -134,27 +125,39 @@ struct TaskRow: View {
         .pointingHandCursor()
         .accessibilityLabel("Complete \(task.title)")
 
-        Button(action: onToggleExpanded) {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(task.title)
-              .font(.custom("Figtree", size: 14).weight(.medium))
-              .foregroundColor(theme.textPrimary)
-              .multilineTextAlignment(.leading)
-            TaskFacts(
-              task: task, store: actions.store,
-              slot: actions.plan.isOn
-                ? actions.plan.upcoming().first { $0.taskId == task.id } : nil)
-            if let hint = actions.store.experienceHint(for: task) {
-              Text("more like \(TaskFormat.minutes(hint)) from experience")
-                .font(.custom("Figtree", size: 12))
-                .foregroundColor(theme.accent)
+        VStack(alignment: .leading, spacing: 4) {
+          if isExpanded { TaskTitleField(task: task, store: actions.store, size: 14) }
+          Button(action: onToggleExpanded) {
+            VStack(alignment: .leading, spacing: 4) {
+              if !isExpanded {
+                Text(task.title)
+                  .font(.custom("Figtree", size: 14).weight(.medium))
+                  .foregroundColor(theme.textPrimary)
+                  .multilineTextAlignment(.leading)
+              }
+              let slot =
+                actions.plan.isOn
+                ? actions.plan.upcoming().first { $0.taskId == task.id } : nil
+              // The editor below shows the rest.
+              if !isExpanded {
+                TaskFacts(task: task, store: actions.store, slot: slot)
+              } else if let slot {
+                Text("Planned for \(PlanText.day(slot.start)) \(PlanText.time(slot.start))")
+                  .font(.custom("Figtree", size: 12))
+                  .foregroundColor(theme.textSecondary)
+              }
+              if let hint = actions.store.experienceHint(for: task) {
+                Text("more like \(TaskFormat.minutes(hint)) from experience")
+                  .font(.custom("Figtree", size: 12))
+                  .foregroundColor(theme.accent)
+              }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
           }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .contentShape(Rectangle())
+          .buttonStyle(.plain)
+          .pointingHandCursor()
         }
-        .buttonStyle(.plain)
-        .pointingHandCursor()
 
         TaskAssistButton(task: task)
 
@@ -171,6 +174,11 @@ struct TaskRow: View {
           flow.isSessionOn
             ? String(localized: "A Flow session is already running")
             : String(localized: "Starts a Flow session and tracks the time for this task"))
+
+        TaskIconButton(
+          icon: isExpanded ? "chevron.up" : "chevron.down",
+          label: isExpanded ? String(localized: "Close") : String(localized: "Edit"),
+          action: onToggleExpanded)
       }
 
       TaskAssistStatusLine(taskId: task.id)
@@ -263,14 +271,22 @@ struct DoneTaskRow: View {
         }
       }
 
-      Menu(timeText) {
-        ForEach(TaskFormat.durations, id: \.self) { minutes in
-          Button(TaskFormat.minutes(minutes)) { store.reportDuration(minutes, for: task.id) }
+      DayflowMenu {
+        TaskFormat.durations.map { minutes in
+          DayflowMenuItem(
+            title: TaskFormat.minutes(minutes), isSelected: minutes == task.actualMinutes
+          ) { store.reportDuration(minutes, for: task.id) }
         }
+      } label: {
+        HStack(spacing: 4) {
+          Text(timeText)
+          Image(systemName: "chevron.down").font(.system(size: 8.5, weight: .bold))
+        }
+        .font(.custom("Figtree", size: 12))
+        .foregroundColor(theme.textSecondary)
+        .contentShape(Rectangle())
       }
-      .menuStyle(.borderlessButton)
       .fixedSize()
-      .font(.custom("Figtree", size: 12))
 
       TaskIconButton(icon: "trash", label: String(localized: "Delete")) { store.delete(task.id) }
     }

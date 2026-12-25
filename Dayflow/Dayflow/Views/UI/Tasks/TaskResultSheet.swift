@@ -39,7 +39,7 @@ struct TaskResultSheet: View {
     }
     .padding(24)
     .frame(width: 640, height: 640, alignment: .topLeading)
-    .background(theme.cardFill)
+    .background(theme.panelSolid)
     .onAppear { draft = stored }
     // A finished run replaces the draft; the user's own typing doesn't change the store.
     .onChange(of: stored) { _, new in draft = new }
@@ -77,7 +77,7 @@ struct TaskResultSheet: View {
       .font(.custom("Figtree", size: 13))
       .foregroundColor(theme.textSecondary)
       if result.status == .working {
-        Button("Cancel") { assist.cancel(taskId) }
+        Button("Cancel") { assist.cancel(taskId) }.buttonStyle(DayflowPillButtonStyle())
       }
       Spacer()
     }
@@ -93,7 +93,9 @@ struct TaskResultSheet: View {
       HStack {
         Button("Try again") { assist.start(result.kind, for: taskId) }
           .keyboardShortcut(.defaultAction)
+          .buttonStyle(DayflowPillButtonStyle(isPrimary: true))
         Button("Remove") { assist.discard(taskId) }
+          .buttonStyle(DayflowPillButtonStyle())
       }
       Spacer()
     }
@@ -114,7 +116,7 @@ struct TaskResultSheet: View {
     }
     if isReady {
       changeField(result)
-      Divider()
+      Rectangle().fill(theme.inputBorder).frame(height: 1)
       if result.kind == .code { handoffOptions }
       actions(result)
     }
@@ -141,28 +143,25 @@ struct TaskResultSheet: View {
   }
 
   private var emailFields: some View {
-    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 8) {
+    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
       GridRow {
         Text("From")
-        Picker("From", selection: field(\.sender)) {
-          Text("Default account in Mail").tag("")
-          ForEach(senderChoices, id: \.self) { Text($0).tag($0) }
-        }
-        .labelsHidden()
+        DayflowDropdown(
+          title: String(localized: "From"), icon: "person", selection: field(\.sender),
+          options: [DayflowOption(value: "", title: String(localized: "Default account in Mail"))]
+            + senderChoices.map { DayflowOption(value: $0, title: $0) })
       }
       GridRow {
         Text("Recipient")
-        TextField(
-          "Recipient", text: field(\.recipients), prompt: Text(verbatim: "name@example.com")
-        )
-        .labelsHidden()
+        DayflowTextField(
+          title: "Recipient", text: field(\.recipients),
+          prompt: Text(verbatim: "name@example.com"))
       }
       GridRow {
         Text("Subject")
-        TextField("Subject", text: field(\.subject)).labelsHidden()
+        DayflowTextField(title: "Subject", text: field(\.subject))
       }
     }
-    .textFieldStyle(.roundedBorder)
     .font(.custom("Figtree", size: 13))
     .foregroundColor(theme.textSecondary)
   }
@@ -202,9 +201,10 @@ struct TaskResultSheet: View {
     .foregroundColor(theme.textPrimary)
     .padding(10)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.inputFill))
     .overlay(
       RoundedRectangle(cornerRadius: 8, style: .continuous)
-        .strokeBorder(theme.cardBorder.opacity(0.6), lineWidth: 1))
+        .strokeBorder(theme.inputBorder, lineWidth: 1))
   }
 
   private func sources(_ sources: [TaskResultSource]) -> some View {
@@ -235,10 +235,12 @@ struct TaskResultSheet: View {
 
   private func changeField(_ result: TaskResult) -> some View {
     HStack(spacing: 8) {
-      TextField("What should be different? For example: shorter", text: $instruction)
-        .textFieldStyle(.roundedBorder)
-        .onSubmit(change)
+      DayflowTextField(
+        title: "What should be different? For example: shorter", text: $instruction
+      )
+      .onSubmit(change)
       Button("Change", action: change)
+        .buttonStyle(DayflowPillButtonStyle())
         .disabled(instruction.trimmingCharacters(in: .whitespaces).isEmpty)
     }
     .font(.custom("Figtree", size: 13))
@@ -253,17 +255,20 @@ struct TaskResultSheet: View {
 
   private var handoffOptions: some View {
     HStack(spacing: 12) {
-      Picker("Agent", selection: target) {
-        ForEach(TaskHandoffTarget.installed) { Text($0.displayName).tag($0) }
-      }
-      .fixedSize()
+      DayflowDropdown(
+        title: String(localized: "Agent"), icon: "terminal", selection: target,
+        options: TaskHandoffTarget.installed.map {
+          DayflowOption(value: $0, title: $0.displayName)
+        })
       Button(action: pickFolder) {
-        Label(
-          folder.isEmpty
+        DayflowCapsuleLabel(
+          text: folder.isEmpty
             ? String(localized: "Choose project folder…")
             : URL(fileURLWithPath: folder).lastPathComponent,
-          systemImage: "folder")
+          icon: "folder")
       }
+      .buttonStyle(DayflowPressScaleButtonStyle())
+      .pointingHandCursor()
       .help(folder)
       Spacer()
     }
@@ -290,7 +295,7 @@ struct TaskResultSheet: View {
 
   private func actions(_ result: TaskResult) -> some View {
     HStack(spacing: 10) {
-      Button("Discard", role: .destructive) {
+      Button("Discard") {
         draft = nil
         assist.discard(taskId)
       }
@@ -299,7 +304,7 @@ struct TaskResultSheet: View {
       case .email:
         Button("Open in Mail") { Task { await assist.openDraftInMail(result) } }
         Button("Send") { Task { await assist.send(result) } }
-          .buttonStyle(.borderedProminent)
+          .buttonStyle(DayflowPillButtonStyle(isPrimary: true))
           .disabled(result.sendProblem != nil)
           .help(result.sendProblem ?? String(localized: "Sends the email as you see it here"))
       case .code:
@@ -310,7 +315,7 @@ struct TaskResultSheet: View {
               result, to: target.wrappedValue, folder: folder.isEmpty ? nil : folder)
           }
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(DayflowPillButtonStyle(isPrimary: true))
         .disabled(target.wrappedValue == .t3 && folder.isEmpty)
       default:
         Button(isEditingText ? String(localized: "Finish editing") : String(localized: "Edit")) {
@@ -321,10 +326,10 @@ struct TaskResultSheet: View {
           tasks.complete(taskId)
           dismiss()
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(DayflowPillButtonStyle(isPrimary: true))
       }
     }
-    .font(.custom("Figtree", size: 13))
+    .buttonStyle(DayflowPillButtonStyle())
   }
 
   private func copy(_ text: String) {

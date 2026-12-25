@@ -1720,16 +1720,6 @@
         }
       }
     },
-    "%@ in Flow" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ in Flow"
-          }
-        }
-      }
-    },
     "%@ in Flow, %@ recognized on your timeline" : {
       "localizations" : {
         "de" : {
@@ -8517,16 +8507,6 @@
         }
       }
     },
-    "Accept" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übernehmen"
-          }
-        }
-      }
-    },
     "Access code" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9175,6 +9155,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "新增類別以開始使用。"
+          }
+        }
+      }
+    },
+    "Add a day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag hinzufügen"
           }
         }
       }
@@ -16480,16 +16470,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "僅變更 Dayflow 的語言。結束並重新開啟 App 後生效。"
-          }
-        }
-      }
-    },
-    "Choose a project" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt auswählen"
           }
         }
       }
@@ -26683,12 +26663,12 @@
         }
       }
     },
-    "Dayflow does the preparation. Click and hold for other options." : {
+    "Dayflow does the preparation" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayflow übernimmt die Vorarbeit. Halte die Maustaste gedrückt für andere Möglichkeiten."
+            "value" : "Dayflow übernimmt die Vorbereitung"
           }
         }
       }
@@ -31106,7 +31086,7 @@
         }
       }
     },
-    "Due on" : {
+    "Due date" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31346,12 +31326,8 @@
         }
       }
     },
-    "Each morning, Codex reads yesterday's timeline and puts together personalized reading, news, and a recap. Runs on your ChatGPT plan." : {
-
-    },
-    "Each morning, Gemini reads yesterday's timeline and puts together personalized reading, news, and a recap. Uses your Gemini API key." : {
-
-    },
+    "Each morning, Codex reads yesterday's timeline and puts together personalized reading, news, and a recap. Runs on your ChatGPT plan." : {},
+    "Each morning, Gemini reads yesterday's timeline and puts together personalized reading, news, and a recap. Uses your Gemini API key." : {},
     "Each morning's brief adds what you finished the day before." : {
       "localizations" : {
         "de" : {
@@ -38844,9 +38820,7 @@
         }
       }
     },
-    "Get early access" : {
-
-    },
+    "Get early access" : {},
     "Get early access to Flow" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -39637,9 +39611,7 @@
         }
       }
     },
-    "gpt-6-luna" : {
-
-    },
+    "gpt-6-luna" : {},
     "Grant" : {
       "localizations" : {
         "de" : {
@@ -40876,16 +40848,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在隱藏截圖中的密碼、API 金鑰、卡片與銀行帳戶資訊。"
-          }
-        }
-      }
-    },
-    "High" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoch"
           }
         }
       }
@@ -43676,9 +43638,7 @@
         }
       }
     },
-    "Introducing Spring" : {
-
-    },
+    "Introducing Spring" : {},
     "Invalid base URL" : {
       "localizations" : {
         "de" : {
@@ -44104,15 +44064,9 @@
         }
       }
     },
-    "It runs on the Claude or ChatGPT account you already use." : {
-
-    },
-    "It runs on your ChatGPT account, the same one Dayflow uses." : {
-
-    },
-    "It runs on your Claude account, the same one Dayflow uses." : {
-
-    },
+    "It runs on the Claude or ChatGPT account you already use." : {},
+    "It runs on your ChatGPT account, the same one Dayflow uses." : {},
+    "It runs on your Claude account, the same one Dayflow uses." : {},
     "It took longer than 30 seconds, so your machine doesn't appear powerful enough to run this model locally." : {
       "localizations" : {
         "de" : {
@@ -44674,16 +44628,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Pause freihalten"
-          }
-        }
-      }
-    },
-    "Keep free" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freihalten"
           }
         }
       }
@@ -47173,16 +47117,6 @@
         }
       }
     },
-    "Low" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niedrig"
-          }
-        }
-      }
-    },
     "Lower %@ limit?" : {
       "localizations" : {
         "de" : {
@@ -49615,8 +49549,16 @@
         }
       }
     },
-    "New from Dayflow" : {
-
+    "New from Dayflow" : {},
+    "New project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Projekt"
+          }
+        }
+      }
     },
     "New reply" : {
       "localizations" : {
@@ -51719,12 +51661,12 @@
         }
       }
     },
-    "Normal" : {
+    "None planned" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Normal"
+            "value" : "Keine geplant"
           }
         }
       }
@@ -51909,16 +51851,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "未設定"
-          }
-        }
-      }
-    },
-    "Not decided" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch offen"
           }
         }
       }
@@ -52397,16 +52329,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nichts offen."
-          }
-        }
-      }
-    },
-    "Nothing planned. New tasks show up here by themselves." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nichts geplant. Neue Aufgaben erscheinen hier von selbst."
           }
         }
       }
@@ -54884,6 +54806,16 @@
         }
       }
     },
+    "Other ways to help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Hilfe auswählen"
+          }
+        }
+      }
+    },
     "Our privacy model runs entirely on your machine, so these details stay only with you, including:" : {
       "localizations" : {
         "de" : {
@@ -56605,6 +56537,16 @@
         }
       }
     },
+    "Planned for %@ %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplant für %@ %@"
+          }
+        }
+      }
+    },
     "Planned in your calendar" : {
       "localizations" : {
         "de" : {
@@ -57517,16 +57459,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "主要供應商"
-          }
-        }
-      }
-    },
-    "Priority" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Priorität"
           }
         }
       }
@@ -61607,6 +61539,16 @@
         }
       }
     },
+    "Remove the date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum entfernen"
+          }
+        }
+      }
+    },
     "Renews" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -65521,16 +65463,6 @@
         }
       }
     },
-    "Set by you" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von dir festgelegt"
-          }
-        }
-      }
-    },
     "Set goals" : {
       "localizations" : {
         "de" : {
@@ -68625,9 +68557,7 @@
         }
       }
     },
-    "Spring gives you AI teammates in Slack that help with anything you'd ask a colleague. With autodrafts, when someone's waiting on you, a reply in your voice is already in the message box." : {
-
-    },
+    "Spring gives you AI teammates in Slack that help with anything you'd ask a colleague. With autodrafts, when someone's waiting on you, a reply in your voice is already in the message box." : {},
     "Standup for %@" : {
       "localizations" : {
         "de" : {
@@ -70640,16 +70570,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "柔和"
-          }
-        }
-      }
-    },
-    "Suggestions from your timeline" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorschläge aus deiner Timeline"
           }
         }
       }
@@ -73455,16 +73375,6 @@
         }
       }
     },
-    "The estimate was %@, adjusted to your past times" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geschätzt waren %@, angepasst an deine bisherigen Zeiten"
-          }
-        }
-      }
-    },
     "The first launch downloads AgentPlayback. Node.js and npm are required." : {
       "localizations" : {
         "de" : {
@@ -75645,16 +75555,6 @@
         }
       }
     },
-    "Time" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeit"
-          }
-        }
-      }
-    },
     "Time distribution" : {
       "localizations" : {
         "de" : {
@@ -75717,6 +75617,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbleibende Zeit"
+          }
+        }
+      }
+    },
+    "Time of day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit"
           }
         }
       }
@@ -76383,16 +76293,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "提高效率或專注力"
-          }
-        }
-      }
-    },
-    "To do" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offen"
           }
         }
       }
@@ -77550,16 +77450,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gesamt: %@"
-          }
-        }
-      }
-    },
-    "Tracked in Flow: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Flow gemessen: %@"
           }
         }
       }
@@ -83270,16 +83160,6 @@
         }
       }
     },
-    "When" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wann"
-          }
-        }
-      }
-    },
     "When do you want to do it?" : {
       "localizations" : {
         "de" : {
@@ -83904,6 +83784,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "哎呀！我這就回去工作。"
+          }
+        }
+      }
+    },
+    "Without a duration" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Dauer"
           }
         }
       }

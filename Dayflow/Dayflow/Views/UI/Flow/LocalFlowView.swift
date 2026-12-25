@@ -538,10 +538,18 @@ struct LocalFlowView: View {
             .buttonStyle(.plain)
             .pointingHandCursor()
           } else {
-            Menu {
-              Button("5-minute break") { store.startBreak(minutes: 5) }
-              Button("10-minute break") { store.startBreak(minutes: 10) }
-              Button("15-minute break") { store.startBreak(minutes: 15) }
+            DayflowMenu {
+              [
+                DayflowMenuItem(title: String(localized: "5-minute break")) {
+                  store.startBreak(minutes: 5)
+                },
+                DayflowMenuItem(title: String(localized: "10-minute break")) {
+                  store.startBreak(minutes: 10)
+                },
+                DayflowMenuItem(title: String(localized: "15-minute break")) {
+                  store.startBreak(minutes: 15)
+                },
+              ]
             } label: {
               HStack(spacing: 6) {
                 Image(systemName: "cup.and.saucer.fill")
@@ -555,8 +563,6 @@ struct LocalFlowView: View {
               .background(Capsule().fill(Color.white.opacity(0.14)))
               .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize(horizontal: false, vertical: true)
 
             Button {
               agent.tickNow()
