@@ -215,6 +215,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     PlanStore.shared.start()
     MorningOverview.shared.start()
     FlowOverlayController.shared.start()
+    FlowStrictWallController.shared.start()
     FlowEarlyBirdController.shared.start()
     DailyBriefMenuBarNotice.shared.start()
 

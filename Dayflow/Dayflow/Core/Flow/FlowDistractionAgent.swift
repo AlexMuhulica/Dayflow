@@ -169,6 +169,7 @@ final class FlowDistractionAgent: ObservableObject {
   /// next tick's message.
   private var pendingNotes: [String] = []
   private var lastReportedOffTask = false
+  private var didLookTwice = false
 
   /// What happened to every check this session, sent as one
   /// `flow_agent_session_summary` event when the agent stops, so a session
@@ -637,6 +638,8 @@ final class FlowDistractionAgent: ObservableObject {
   private func tick() {
     guard let sessionId = conversationId, let directory = workDirectory else { return }
     guard !paused else { return }
+    // Behind the wall there is nothing new to see.
+    guard !FlowStrictWall.shared.isUp else { return }
     guard !tickInFlight else {
       stats.skippedInFlight += 1
       return
@@ -891,7 +894,7 @@ final class FlowDistractionAgent: ObservableObject {
     if verdict.isOffTask { stats.offTask += 1 } else { stats.onTask += 1 }
     // The verdict comes first and is acted on first; the timeline (when the
     // tick asked for one) rides behind it in a second object.
-    handle(verdict: verdict)
+    handle(verdict: verdict, front: front)
     timeline.observe(
       offTask: verdict.isOffTask, front: front, reason: verdict.reason ?? verdict.seeing)
     if askedTimeline { readBackTimeline(fallback: Array(objects.dropFirst())) }
@@ -933,6 +936,8 @@ final class FlowDistractionAgent: ObservableObject {
   /// message tell the model a nudge is allowed?) and after it, once
   /// `offTaskSince` is set for this check.
   private func nudgeDue(at now: Date) -> Bool {
+    // The wall has its own waiting times.
+    if alertStyle == .relentless { return true }
     // Just back at work: give them the minute before a new drift can nudge.
     guard backOnTaskSince == nil else { return false }
     let sinceLast = lastNudgeAt.map { now.timeIntervalSince($0) } ?? .infinity
@@ -944,10 +949,12 @@ final class FlowDistractionAgent: ObservableObject {
       return sinceLast >= waits[min(unansweredNudges, waits.count - 1)]
     case .feisty:
       return sinceLast >= 120
+    case .relentless:
+      return true
     }
   }
 
-  private func handle(verdict: Verdict) {
+  private func handle(verdict: Verdict, front: FlowSessionTimeline.FrontApp) {
     let offTask = verdict.isOffTask
     // A drift starts at the first off-task check and only ends after a full
     // minute back on task, so one glance at work doesn't restart the count.
@@ -967,6 +974,7 @@ final class FlowDistractionAgent: ObservableObject {
       // Three minutes of real work: the last nudge landed.
       unansweredNudges = 0
     }
+    if alertStyle == .relentless, offTask, movedOn(since: front) { return }
     if offTask != lastReportedOffTask {
       lastReportedOffTask = offTask
       FlowSessionMirror.shared.agentReportedFocusChange(isDistracted: offTask)
@@ -989,6 +997,10 @@ final class FlowDistractionAgent: ObservableObject {
       FlowSessionMirror.shared.agentCompletedGoals(finished)
     }
 
+    if alertStyle == .relentless {
+      enforce(verdict, front: front, now: now)
+      return
+    }
     switch verdict.action {
     case "nudge":
       stats.nudgesRequested += 1
@@ -1015,6 +1027,46 @@ final class FlowDistractionAgent: ObservableObject {
       if offTask, alertStyle != .quiet, nudgeDue(at: now) { stats.nudgesDueNotWritten += 1 }
     }
   }
+
+  // MARK: - Ultra strict
+
+  /// Covers the screen on every off-task check, whether or not the model asked for a nudge.
+  private func enforce(
+    _ verdict: Verdict, front: FlowSessionTimeline.FrontApp, now: Date
+  ) {
+    let app = front.bundleId.map { FlowStrictWall.App(bundleID: $0, name: front.name ?? $0) }
+    guard verdict.isOffTask else {
+      if FlowStrictWall.shared.sawWork(app: app) {
+        FlowSessionMirror.shared.agentPraise(message: String(localized: "Nice! Keep at it"))
+      }
+      return
+    }
+    guard !FlowScreenShareDetector.isSharing() else {
+      stats.nudgesHeldScreenShare += 1
+      return
+    }
+    stats.nudgesSent += 1
+    lastNudgeAt = now
+    let message = verdict.message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    FlowSessionMirror.shared.agentWall(
+      message: message.isEmpty ? FlowSessionMirror.wallFallback : message, app: app)
+  }
+
+  /// A check takes some seconds. If another app is in front by the time it answers, the user may
+  /// be back already, so it looks once more before it covers their work.
+  private func movedOn(since front: FlowSessionTimeline.FrontApp) -> Bool {
+    let current = FlowSessionTimeline.frontmostApp().bundleId
+    guard !didLookTwice, let then = front.bundleId, let current, then != current else {
+      didLookTwice = false
+      return false
+    }
+    didLookTwice = true
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.checkSoon() }
+    return true
+  }
+
+  /// A check outside the usual rhythm.
+  func checkSoon() { tick() }
 
   // MARK: - Failed checks
 
@@ -1133,6 +1185,14 @@ final class FlowDistractionAgent: ObservableObject {
         Feisty. Nudges come on the first off-task check and keep coming while they stay off task. Tone: \
         stern and no-nonsense, a coach who won't let it slide, each one more direct than \
         the last. Blunt is fine; insulting is not.
+        """
+    case .relentless:
+      styleBlock = """
+        Ultra strict. The user asked for this: every off-task check covers their whole screen \
+        with your message until they go back to work. So a wrong call hurts more than usual. \
+        Call it off task only when the screenshot clearly shows leisure, and on task whenever \
+        it could belong to their work. Tone: a stern coach, short and blunt, never insulting. \
+        An orange frame with a bar at the top of the screen is Dayflow's own reminder; ignore it.
         """
     }
 

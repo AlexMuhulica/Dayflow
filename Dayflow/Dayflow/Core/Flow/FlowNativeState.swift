@@ -26,6 +26,8 @@ enum FlowAlertStyle: String, Codable, CaseIterable {
   case quiet
   case friendly
   case feisty
+  /// Covers the screen on a drift (see FlowStrictWall).
+  case relentless
 }
 
 enum FlowPhase: String, Codable {

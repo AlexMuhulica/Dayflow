@@ -12534,6 +12534,36 @@
         }
       }
     },
+    "Back to work in %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zur Arbeit in %lld"
+          }
+        }
+      }
+    },
+    "Back to work. This stays until I see it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück an die Arbeit. Das bleibt, bis ich es sehe."
+          }
+        }
+      }
+    },
+    "Back to “%@”. This stays until I see it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zu „%@“. Das bleibt, bis ich es sehe."
+          }
+        }
+      }
+    },
     "background" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -23791,6 +23821,16 @@
         }
       }
     },
+    "Covers the whole screen until you're back at work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verdeckt den ganzen Bildschirm, bis du wieder arbeitest."
+          }
+        }
+      }
+    },
     "Create a new API key and copy it" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -30770,6 +30810,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "拖到類別"
+          }
+        }
+      }
+    },
+    "Drift number %lld. The wait gets longer each time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschweifung Nummer %lld. Die Wartezeit wird jedes Mal länger."
           }
         }
       }
@@ -40770,6 +40820,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "歷史記錄"
+          }
+        }
+      }
+    },
+    "Hold to end the session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedrückt halten, um die Sitzung zu beenden"
           }
         }
       }
@@ -74078,6 +74138,16 @@
         }
       }
     },
+    "This isn't work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist keine Arbeit."
+          }
+        }
+      }
+    },
     "This model enables Dayflow to understand what's on your screen" : {
       "localizations" : {
         "de" : {
@@ -74555,6 +74625,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是一個隱私瀏覽視窗。"
+          }
+        }
+      }
+    },
+    "This was work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das war Arbeit"
           }
         }
       }
@@ -78000,6 +78080,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "輸入你的回答…"
+          }
+        }
+      }
+    },
+    "Ultra strict" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultrastreng"
           }
         }
       }
@@ -84514,6 +84604,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你已獲贈 Dayflow Pro 使用權限。此帳號無須管理帳務。"
+          }
+        }
+      }
+    },
+    "You wanted to work on: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du wolltest arbeiten an: %@"
           }
         }
       }

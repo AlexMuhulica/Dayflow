@@ -193,7 +193,13 @@ struct LocalFlowView: View {
         .pointingHandCursor()
 
         Button {
-          mirror.debugNudge(variant: settings.nudgeVariant, escalated: false)
+          if store.alertStyle == .relentless {
+            FlowStrictWall.shared.raise(
+              message: FlowSessionMirror.wallFallback, goal: store.openTasks.first?.title,
+              app: nil, isPreview: true)
+          } else {
+            mirror.debugNudge(variant: settings.nudgeVariant, escalated: false)
+          }
         } label: {
           HStack(spacing: 6) {
             Image(systemName: "eye")
@@ -350,7 +356,7 @@ struct LocalFlowView: View {
         .font(.custom("Figtree", size: 13).weight(.semibold))
         .foregroundColor(.white.opacity(0.9))
 
-      HStack(spacing: 10) {
+      LazyVGrid(columns: Array(repeating: GridItem(spacing: 10), count: 2), spacing: 10) {
         alertStyleCard(
           style: .quiet,
           title: String(localized: "Quiet"),
@@ -368,6 +374,12 @@ struct LocalFlowView: View {
           title: String(localized: "Strict"),
           subtitle: String(localized: "Direct and persistent, every 2 minutes."),
           icon: "flame"
+        )
+        alertStyleCard(
+          style: .relentless,
+          title: String(localized: "Ultra strict"),
+          subtitle: String(localized: "Covers the whole screen until you're back at work."),
+          icon: "lock.shield"
         )
       }
     }
@@ -396,7 +408,7 @@ struct LocalFlowView: View {
           .multilineTextAlignment(.leading)
       }
       .padding(12)
-      .frame(maxWidth: .infinity, alignment: .leading)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .background(
         RoundedRectangle(cornerRadius: 12)
           .fill(selected ? peach.opacity(0.22) : Color.black.opacity(0.18))
