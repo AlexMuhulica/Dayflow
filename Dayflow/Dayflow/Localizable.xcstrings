@@ -40960,16 +40960,6 @@
         }
       }
     },
-    "High effort" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viel nachdenken"
-          }
-        }
-      }
-    },
     "Higher resolution and more frequent captures use more disk." : {
       "localizations" : {
         "de" : {
@@ -47253,16 +47243,6 @@
         }
       }
     },
-    "Low effort" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenig nachdenken"
-          }
-        }
-      }
-    },
     "Lower %@ limit?" : {
       "localizations" : {
         "de" : {
@@ -48017,16 +47997,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "中等"
-          }
-        }
-      }
-    },
-    "Medium effort" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mittel nachdenken"
           }
         }
       }

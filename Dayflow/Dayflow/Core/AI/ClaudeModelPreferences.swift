@@ -28,11 +28,12 @@ enum ClaudeEffort: String, Codable, CaseIterable, Sendable {
   case medium
   case high
 
+  /// The CLI's own names, the same in every language.
   var title: String {
     switch self {
-    case .low: return String(localized: "Low effort")
-    case .medium: return String(localized: "Medium effort")
-    case .high: return String(localized: "High effort")
+    case .low: return "Low"
+    case .medium: return "Medium"
+    case .high: return "High"
     }
   }
 }
