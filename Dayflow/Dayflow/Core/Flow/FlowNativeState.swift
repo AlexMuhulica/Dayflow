@@ -9,6 +9,19 @@
 
 import Foundation
 
+enum FlowStorage {
+  /// Application Support/Dayflow. Unit tests run inside the app and get a folder of their own,
+  /// so they can't replace the user's last session.
+  static let directory: URL = {
+    let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    let base =
+      FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+      ?? FileManager.default.temporaryDirectory
+    return (isTesting ? FileManager.default.temporaryDirectory : base)
+      .appendingPathComponent("Dayflow", isDirectory: true)
+  }()
+}
+
 enum FlowAlertStyle: String, Codable, CaseIterable {
   case quiet
   case friendly
