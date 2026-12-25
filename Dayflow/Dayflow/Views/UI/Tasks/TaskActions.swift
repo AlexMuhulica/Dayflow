@@ -11,6 +11,7 @@ enum TaskLayout: String, CaseIterable, Identifiable {
   case inbox
   case board
   case matrix
+  case week
   case list
 
   static let storageKey = "tasksLayout"
@@ -22,6 +23,7 @@ enum TaskLayout: String, CaseIterable, Identifiable {
     case .inbox: return String(localized: "Inbox")
     case .board: return String(localized: "Board")
     case .matrix: return String(localized: "Matrix")
+    case .week: return String(localized: "Week")
     case .list: return String(localized: "List")
     }
   }
@@ -31,6 +33,7 @@ enum TaskLayout: String, CaseIterable, Identifiable {
     case .inbox: return "tray"
     case .board: return "rectangle.split.3x1"
     case .matrix: return "square.grid.2x2"
+    case .week: return "calendar"
     case .list: return "list.bullet"
     }
   }

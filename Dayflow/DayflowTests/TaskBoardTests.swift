@@ -115,11 +115,28 @@ final class TaskBoardTests: XCTestCase {
   }
 
   func testChoosingATimeDecidesTheTask() async throws {
-    let (plan, store) = try makeStores([task("a")])
+    var short = task("a")
+    short.estimateMinutes = 60
+    short.estimateSource = .manual
+    let (plan, store) = try makeStores([short])
     await plan.turnOn(now: at(0))
     plan.place(taskID: "a", title: "a", start: at(2, 14), minutes: nil, now: at(0))
+    XCTAssertEqual(plan.state.blocks.map(\.minutes), [60])
     XCTAssertEqual(store.tasks[0].stage, .week)
     XCTAssertEqual(plan.state.blocks.map(\.start), [at(2, 14)])
+  }
+
+  func testTheStageFollowsTheTimeInTheCalendar() async throws {
+    let (plan, store) = try makeStores([task("a", .later)])
+    await plan.turnOn(now: at(0))
+    plan.place(taskID: "a", title: "a", start: at(0, 15), minutes: 60, now: at(0))
+    XCTAssertEqual(store.tasks[0].currentStage(now: at(0)), .today)
+
+    let block = try XCTUnwrap(plan.state.blocks.first)
+    plan.move(block.id, to: at(3, 10), now: at(0))
+    XCTAssertEqual(store.tasks[0].currentStage(now: at(0)), .week)
+    XCTAssertEqual(plan.state.blocks.map(\.start), [at(3, 10)])
+    XCTAssertTrue(plan.tooTight.isEmpty)
   }
 
   func testDecidingAcceptsASuggestion() throws {
