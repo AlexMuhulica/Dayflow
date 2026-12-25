@@ -86,6 +86,11 @@ struct SmartTask: Codable, Identifiable, Equatable, Sendable {
   var plannedMinutes: Int?
   /// Focused time from Flow sessions started for this task.
   var trackedSeconds: Int = 0
+  /// The same time by day (yyyy-MM-dd), as far as it is known.
+  var flowSeconds: [String: Int] = [:]
+  /// Work on this task that the timeline shows, by day.
+  var seenMinutes: [String: Int] = [:]
+  var doneQuestion: TaskDoneQuestion?
   /// How long the user says it took. Wins over the tracked time.
   var reportedMinutes: Int?
   /// The brain dump it came from.
@@ -106,7 +111,7 @@ struct SmartTask: Codable, Identifiable, Equatable, Sendable {
   /// The best known real duration, or nil when nobody measured it.
   var actualMinutes: Int? {
     if let reportedMinutes { return reportedMinutes }
-    return trackedSeconds >= 60 ? Int((Double(trackedSeconds) / 60).rounded()) : nil
+    return workedMinutes > 0 ? workedMinutes : nil
   }
 
   /// Titles that differ only in case, accents, punctuation, or spacing are the same task.
@@ -179,6 +184,14 @@ enum SmartTaskSchema {
               ALTER TABLE smart_tasks ADD COLUMN stageDay TEXT;
               ALTER TABLE smart_tasks ADD COLUMN markedUrgent BOOLEAN NOT NULL DEFAULT 0;
               ALTER TABLE smart_tasks ADD COLUMN project TEXT;
+          """)
+    }
+    if !columns.contains("seenMinutes") {
+      try db.execute(
+        sql: """
+              ALTER TABLE smart_tasks ADD COLUMN flowSeconds TEXT NOT NULL DEFAULT '{}';
+              ALTER TABLE smart_tasks ADD COLUMN seenMinutes TEXT NOT NULL DEFAULT '{}';
+              ALTER TABLE smart_tasks ADD COLUMN doneQuestion TEXT;
           """)
     }
     try TaskResultSchema.create(in: db)

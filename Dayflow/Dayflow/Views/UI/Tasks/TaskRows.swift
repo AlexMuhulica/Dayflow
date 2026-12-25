@@ -200,7 +200,7 @@ struct TaskDurationQuestion: View {
         .font(.custom("Figtree", size: 13.5).weight(.medium))
         .foregroundColor(theme.textPrimary)
       if let tracked = task.actualMinutes {
-        Text("Tracked in Flow: \(TaskFormat.minutes(tracked))")
+        Text("Recorded: \(TaskFormat.minutes(tracked))")
           .font(.custom("Figtree", size: 12.5))
           .foregroundColor(theme.textSecondary)
       }

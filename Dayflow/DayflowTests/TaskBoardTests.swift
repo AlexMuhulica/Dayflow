@@ -223,7 +223,10 @@ final class TaskBoardTests: XCTestCase {
     let queue = try DatabaseQueue()
     try queue.write { db in
       try SmartTaskSchema.create(in: db)
-      for column in ["stage", "stageDay", "markedUrgent", "project"] {
+      for column in [
+        "stage", "stageDay", "markedUrgent", "project", "flowSeconds", "seenMinutes",
+        "doneQuestion",
+      ] {
         try db.execute(sql: "ALTER TABLE smart_tasks DROP COLUMN \(column)")
       }
       try db.execute(
@@ -241,6 +244,9 @@ final class TaskBoardTests: XCTestCase {
       task.stage = .today
       task.stageDay = "2027-01-04"
       task.project = "P"
+      XCTAssertEqual(task.seenMinutes, [:])
+      task.seenMinutes = ["2027-01-04": 30]
+      task.doneQuestion = TaskDoneQuestion(evidence: "Sent", day: "2027-01-04")
       try task.save(db)
       XCTAssertEqual(try SmartTask.fetchOne(db, key: "old"), task)
     }

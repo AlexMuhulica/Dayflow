@@ -131,6 +131,7 @@ struct TaskAssistStatusLine: View {
 /// Which AI does this work. A menu next to the page title.
 struct TaskAssistProviderMenu: View {
   @Environment(\.dayflowTheme) private var theme
+  @ObservedObject var store: SmartTaskStore
   @State private var provider = TaskAssistPreferences.provider
 
   var body: some View {
@@ -142,6 +143,10 @@ struct TaskAssistProviderMenu: View {
         }
       }
       .pickerStyle(.inline)
+      Divider()
+      Toggle(
+        "Record time from the timeline",
+        isOn: Binding(get: { store.tracksTime }, set: { store.tracksTime = $0 }))
     } label: {
       Text(provider.map(name) ?? String(localized: "Same AI as Dayflow"))
     }

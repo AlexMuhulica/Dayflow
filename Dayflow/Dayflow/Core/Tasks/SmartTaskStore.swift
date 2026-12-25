@@ -39,16 +39,22 @@ final class SmartTaskStore: ObservableObject {
   private static let draftKey = "smartTasksDraft"
   private static let detectedDayKey = "smartTasksDetectedDay"
   private static let attemptedDayKey = "smartTasksDetectionAttemptedDay"
+  private static let matchedDayKey = "smartTasksMatchedDay"
+  private static let tracksTimeKey = "smartTasksTracksTime"
 
   private let persistence: SmartTaskPersisting
   private let intelligence: TaskIntelligence
   private let defaults: UserDefaults
+  private let recentActivity: @Sendable (_ isBrief: Bool) async -> TaskActivity
 
   init(
     persistence: SmartTaskPersisting = StorageManager.shared,
     intelligence: TaskIntelligence = TaskIntelligence(),
-    defaults: UserDefaults = .standard
+    defaults: UserDefaults = .standard,
+    recentActivity: @escaping @Sendable (_ isBrief: Bool) async -> TaskActivity =
+      TaskActivity.recent
   ) {
+    self.recentActivity = recentActivity
     self.persistence = persistence
     self.intelligence = intelligence
     self.defaults = defaults
@@ -117,7 +123,7 @@ final class SmartTaskStore: ObservableObject {
     }
   }
 
-  private func relearn() {
+  func relearn() {
     learner = TaskEstimateLearner(samples: tasks.compactMap(TaskEstimateSample.init(task:)))
   }
 
@@ -132,7 +138,8 @@ final class SmartTaskStore: ObservableObject {
     let dump = BrainDump(text: text)
     persistence.save(dump)
     do {
-      let found = try await intelligence.organize(dump: text, existingTitles: knownTitles)
+      let found = try await intelligence.organize(
+        dump: text, existingTitles: knownTitles, projects: projects)
       let added = insertNew(
         found.map { task in
           var task = task
@@ -199,39 +206,78 @@ final class SmartTaskStore: ObservableObject {
     begin(.detecting)
     defer { activity = .idle }
 
-    let activityText = await Self.recentActivity()
-    guard !activityText.isEmpty else {
+    let recent = await recentActivity(false)
+    guard !recent.text.isEmpty else {
       resultMessage = String(localized: "There is no activity from yesterday or today yet.")
       return
     }
     do {
       let found = try await intelligence.detect(
-        activity: activityText, existingTitles: knownTitles)
-      let added = insertNew(found)
+        activity: recent.text, existingTitles: knownTitles,
+        openTasks: tracksTime ? trackableTasks : [], projects: projects)
+      let added = insertNew(found.suggestions)
+      let matched = record(found.work, cards: recent.cards)
       defaults.set(Self.today, forKey: Self.detectedDayKey)
-      resultMessage =
-        added.isEmpty
-        ? String(localized: "No new open tasks found.")
-        : (added.count == 1
-          ? String(localized: "1 new suggestion")
-          : String(localized: "\(added.count) new suggestions"))
+      defaults.set(Self.today, forKey: Self.matchedDayKey)
+      resultMessage = Self.detectionSummary(suggestions: added.count, matched: matched)
     } catch {
       errorMessage = error.localizedDescription
     }
   }
 
+  static func detectionSummary(suggestions: Int, matched: Int) -> String {
+    let new =
+      suggestions == 0
+      ? String(localized: "No new open tasks found.")
+      : (suggestions == 1
+        ? String(localized: "1 new suggestion")
+        : String(localized: "\(suggestions) new suggestions"))
+    guard matched > 0 else { return new }
+    return new + " · "
+      + (matched == 1
+        ? String(localized: "Time recorded for 1 task")
+        : String(localized: "Time recorded for \(matched) tasks"))
+  }
+
+  /// Whether work on tasks is recognized on the timeline.
+  var tracksTime: Bool {
+    get { defaults.object(forKey: Self.tracksTimeKey) as? Bool ?? true }
+    set {
+      objectWillChange.send()
+      defaults.set(newValue, forKey: Self.tracksTimeKey)
+    }
+  }
+
+  private func matchFromTimeline() async {
+    guard activity == .idle else { return }
+    begin(.detecting)
+    defer { activity = .idle }
+    let recent = await recentActivity(true)
+    guard !recent.text.isEmpty,
+      let work = try? await intelligence.match(activity: recent.text, openTasks: trackableTasks)
+    else { return }
+    record(work, cards: recent.cards)
+    defaults.set(Self.today, forKey: Self.matchedDayKey)
+  }
+
   /// Once a day in the background, for when the Daily brief didn't already bring tasks. The
   /// brief covers Claude, Codex, and Gemini; this covers every other provider and the days the
-  /// brief is off or its task part failed.
+  /// brief is off or its task part failed. When the brief did bring them, what is left is
+  /// matching yesterday's work to the open tasks.
   func detectDailyIfNeeded(briefStillPending: Bool) {
     let today = Self.today
     guard !briefStillPending, activity == .idle,
-      defaults.string(forKey: Self.detectedDayKey) != today,
       defaults.string(forKey: Self.attemptedDayKey) != today
     else { return }
+    let hasSuggestions = defaults.string(forKey: Self.detectedDayKey) == today
+    if hasSuggestions {
+      guard tracksTime, !trackableTasks.isEmpty,
+        defaults.string(forKey: Self.matchedDayKey) != today
+      else { return }
+    }
     defaults.set(today, forKey: Self.attemptedDayKey)
     Task {
-      await detectFromTimeline()
+      if hasSuggestions { await matchFromTimeline() } else { await detectFromTimeline() }
       // Nobody asked for this run, so it shouldn't leave a message behind.
       errorMessage = nil
       resultMessage = nil
@@ -277,6 +323,8 @@ final class SmartTaskStore: ObservableObject {
     for var task in earlier {
       if let current = tasks.first(where: { $0.id == task.id }) {
         task.trackedSeconds = current.trackedSeconds
+        task.flowSeconds = current.flowSeconds
+        task.seenMinutes = current.seenMinutes
       }
       update(task)
     }
@@ -329,7 +377,11 @@ final class SmartTaskStore: ObservableObject {
 
   /// Focused time from a Flow session that was started for this task.
   func recordFocus(taskId: String, seconds: Int, completed: Bool) {
-    change(taskId) { $0.trackedSeconds += max(0, seconds) }
+    let day = Self.today
+    change(taskId) {
+      $0.trackedSeconds += max(0, seconds)
+      $0.flowSeconds[day, default: 0] += max(0, seconds)
+    }
     if completed { complete(taskId) }
   }
 
@@ -378,18 +430,4 @@ final class SmartTaskStore: ObservableObject {
   }
 
   private nonisolated static var today: String { Date().getDayInfoFor4AMBoundary().dayString }
-
-  private nonisolated static func recentActivity() async -> String {
-    await Task.detached(priority: .utility) {
-      let start = Date().getDayInfoFor4AMBoundary().startOfDay
-      let yesterday =
-        Calendar.current.date(byAdding: .hour, value: -12, to: start)?
-        .getDayInfoFor4AMBoundary().dayString
-      return [yesterday, today].compactMap { $0 }.compactMap { day in
-        let lines = DailyBriefGenerator.activityLines(forDay: day)
-        return lines.isEmpty ? nil : "## \(day)\n\(lines)"
-      }
-      .joined(separator: "\n\n")
-    }.value
-  }
 }

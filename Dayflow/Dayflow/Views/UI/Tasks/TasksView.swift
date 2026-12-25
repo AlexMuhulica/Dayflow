@@ -76,7 +76,7 @@ struct TasksView: View {
           .font(.custom("InstrumentSerif-Regular", size: 40))
           .foregroundColor(theme.textPrimary)
         Spacer()
-        TaskAssistProviderMenu()
+        TaskAssistProviderMenu(store: store)
       }
       HStack(spacing: 12) {
         tabs
@@ -96,7 +96,7 @@ struct TasksView: View {
           HStack(spacing: 5) {
             Image(systemName: item.icon).font(.system(size: 11, weight: .medium))
             Text(item.title)
-            if item == .inbox, unsorted > 0 { Text("\(unsorted)").monospacedDigit() }
+            if item == .inbox, waiting > 0 { Text("\(waiting)").monospacedDigit() }
           }
           .font(.custom("Figtree", size: 13).weight(.medium))
           .foregroundColor(layout == item ? theme.primaryButtonText : theme.segmentInactiveText)
@@ -116,7 +116,8 @@ struct TasksView: View {
     .fixedSize()
   }
 
-  private var unsorted: Int { store.unsorted().count }
+  /// Tasks that need an answer.
+  private var waiting: Int { store.unsorted().count + store.doneQuestions.count }
 
   private var projectMenu: some View {
     Menu {

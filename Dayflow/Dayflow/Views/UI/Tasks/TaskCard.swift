@@ -94,6 +94,9 @@ struct TaskFacts: View {
       if isRunning {
         Label("In Flow now", systemImage: "flame.fill").foregroundColor(theme.accent)
       }
+      if task.openDoneQuestion != nil {
+        Label("Done already?", systemImage: "questionmark.circle").foregroundColor(theme.accent)
+      }
       if task.isImportant {
         Label("Important", systemImage: "star.fill")
           .labelStyle(.iconOnly)
@@ -119,9 +122,11 @@ struct TaskFacts: View {
               localized:
                 "\(TaskFormat.minutes(task.workedMinutes)) of \(TaskFormat.minutes(planned))")
             : TaskFormat.minutes(planned),
-          systemImage: "clock")
+          systemImage: "clock"
+        )
+        .help(timeHelp)
       } else if task.workedMinutes > 0 {
-        Label(TaskFormat.minutes(task.workedMinutes), systemImage: "clock")
+        Label(TaskFormat.minutes(task.workedMinutes), systemImage: "clock").help(timeHelp)
       }
       if showsStage, slot == nil, task.currentStage() != .inbox {
         Label(task.currentStage().displayName, systemImage: task.currentStage().icon)
@@ -133,6 +138,20 @@ struct TaskFacts: View {
     .lineLimit(1)
     .font(.custom("Figtree", size: 11.5))
     .foregroundColor(theme.textSecondary)
+  }
+}
+
+extension TaskFacts {
+  private var timeHelp: String {
+    guard task.workedMinutes > 0 else { return String(localized: "Estimated") }
+    let flow = task.trackedSeconds / 60
+    let seen = task.workedMinutes - flow
+    if seen <= 0 { return String(localized: "Recorded in Flow") }
+    if flow <= 0 { return String(localized: "Recognized on your timeline") }
+    return String(
+      localized:
+        "\(TaskFormat.minutes(flow)) in Flow, \(TaskFormat.minutes(seen)) recognized on your timeline"
+    )
   }
 }
 
@@ -197,6 +216,9 @@ struct TaskDetail: View {
             .font(.custom("Figtree", size: 12.5))
             .foregroundColor(theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
+        }
+        if let question = task.openDoneQuestion {
+          TaskDoneQuestionView(task: task, question: question, actions: actions)
         }
         TaskAssistStatusLine(taskId: task.id, indent: 0)
         HStack(spacing: 8) {

@@ -210,6 +210,4 @@ extension SmartTask {
   mutating func setImportant(_ isImportant: Bool) {
     if isImportant { priority = .high } else if priority == .high { priority = .normal }
   }
-
-  var workedMinutes: Int { trackedSeconds / 60 }
 }
