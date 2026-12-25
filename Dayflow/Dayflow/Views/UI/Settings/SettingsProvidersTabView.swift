@@ -32,11 +32,16 @@ struct SettingsProvidersTabView: View {
       }
 
       currentConfigurationSection
+      if viewModel.currentProvider == .claude { ClaudeModelsSection() }
       connectionHealthSection
       failoverRoutingSection
 
       if viewModel.currentProvider == .gemini {
         geminiModelSection
+      }
+      // Chat, recaps and tasks can use Claude while another provider is the primary one.
+      if viewModel.currentProvider != .claude, viewModel.isProviderConfigured(.claude) {
+        ClaudeModelsSection()
       }
 
       primaryPromptCustomizationSection

@@ -55,7 +55,8 @@ enum DailyBriefRangeSummarizer {
         options: options,
         workingDirectory: FileManager.default.temporaryDirectory,
         timeoutSeconds: timeoutSeconds,
-        tooLongMessage: "Claude took too long on the summary, so Dayflow stopped it. Try again."
+        tooLongMessage: "Claude took too long on the summary, so Dayflow stopped it. Try again.",
+        choice: ClaudeModelPreferences.choice(for: .dailyBrief)
       )
 
     case .chatGPT:

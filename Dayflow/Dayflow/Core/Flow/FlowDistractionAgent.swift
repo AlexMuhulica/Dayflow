@@ -101,8 +101,7 @@ final class FlowDistractionAgent: ObservableObject {
     }
   }
 
-  /// Claude's own model alias: small and fast, since a turn runs every tick.
-  private static let claudeModel = "haiku"
+  private static var claudeChoice: ClaudeModelChoice { ClaudeModelPreferences.choice(for: .flow) }
   /// Past turns (text only, never the screenshots) resent to the backend on
   /// each Dayflow Pro tick so the model can see a pattern across checks.
   private static let dayflowHistoryTurns = 12
@@ -234,7 +233,7 @@ final class FlowDistractionAgent: ObservableObject {
     guard let engine = Engine.current() else { return String(localized: "Not supported") }
     switch engine {
     case .codex: return "ChatGPT (\(FlowAgentSettings.shared.model))"
-    case .claude: return "Claude (\(claudeModel))"
+    case .claude: return "Claude (\(claudeChoice.model.title))"
     case .antigravity:
       let selected = GeminiTransportPreferences.loadModel()
       return "\(selected.displayName) · Antigravity"
@@ -379,6 +378,7 @@ final class FlowDistractionAgent: ObservableObject {
     tickInFlight = true
     let model = settings.model
     let effort = settings.reasoningEffort
+    let claude = Self.claudeChoice
     Task.detached(priority: .utility) {
       var sessionId: String?
       var replyText = ""
@@ -391,7 +391,8 @@ final class FlowDistractionAgent: ObservableObject {
             tool: .claude,
             prompt: prompt,
             workingDirectory: directory,
-            model: Self.claudeModel,
+            model: claude.model.rawValue,
+            reasoningEffort: claude.effort.rawValue,
             claudeProfile: ClaudeCLIExecutionProfile.flowAgent.allowingFlowWorkspace(
               at: directory.path),
             claudeSessionMode: .start(id: id)
@@ -681,6 +682,7 @@ final class FlowDistractionAgent: ObservableObject {
     let shotURL = directory.appendingPathComponent("shot-\(Int(Date().timeIntervalSince1970)).jpg")
     let model = settings.model
     let effort = settings.reasoningEffort
+    let claude = Self.claudeChoice
     let shotHeight = settings.screenshotHeight
     let quality = settings.jpegQuality
     let timeout = settings.tickTimeoutSeconds
@@ -729,7 +731,8 @@ final class FlowDistractionAgent: ObservableObject {
             prompt: prompt,
             workingDirectory: directory,
             imagePaths: imagePaths,
-            model: Self.claudeModel,
+            model: claude.model.rawValue,
+            reasoningEffort: claude.effort.rawValue,
             claudeProfile: ClaudeCLIExecutionProfile.flowAgent.allowingFlowWorkspace(
               at: directory.path),
             claudeSessionMode: .resume(id: sessionId),
@@ -1448,7 +1451,7 @@ final class FlowDistractionAgent: ObservableObject {
   private var modelLabel: String {
     switch engine {
     case .codex: return "\(settings.model), \(settings.reasoningEffort)"
-    case .claude: return "Claude \(Self.claudeModel)"
+    case .claude: return "Claude \(Self.claudeChoice.model.title)"
     case .antigravity: return "\(GeminiTransportPreferences.loadModel().shortLabel) (agy)"
     case .gemini: return GeminiModelPreference.load().primary.displayName
     case .dayflow: return "Dayflow Pro"

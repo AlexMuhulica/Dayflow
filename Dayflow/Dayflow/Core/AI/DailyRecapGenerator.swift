@@ -505,12 +505,9 @@ final class DailyRecapGenerator {
     let provider = ClaudeProvider()
     let prompt = Self.makeLocalPrompt(
       day: context.sourceDayString, cards: context.cards, provider: .claude)
-    let (rawText, _) = try await provider.generateText(
-      prompt: prompt,
-      model: "opus",
-      reasoningEffort: nil,
-      disableTools: true
-    )
+    var metadata = metadata
+    metadata.modelOrTool = ClaudeModelPreferences.choice(for: .dailyRecap).model.rawValue
+    let rawText = try await provider.generateText(prompt: prompt, for: .dailyRecap)
     let parsed = try Self.parseLocalResponse(rawText)
     return try makeDraft(from: parsed, context: context, metadata: metadata)
   }

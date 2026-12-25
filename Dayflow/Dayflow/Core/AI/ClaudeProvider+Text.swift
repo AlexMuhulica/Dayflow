@@ -4,12 +4,13 @@ extension ClaudeProvider {
   func generateChatStreaming(prompt: String, sessionId: String? = nil) -> AsyncThrowingStream<
     ChatStreamEvent, Error
   > {
-    runner.runStreaming(
+    let choice = ClaudeModelPreferences.choice(for: .chat)
+    return runner.runStreaming(
       tool: .claude,
       prompt: prompt,
       workingDirectory: config.workingDirectory,
-      model: "sonnet",
-      reasoningEffort: nil,
+      model: choice.model.rawValue,
+      reasoningEffort: choice.effort.rawValue,
       sessionId: sessionId
     )
   }
@@ -50,6 +51,14 @@ extension ClaudeProvider {
       reasoningEffort: "high",
       disableTools: false
     )
+  }
+
+  /// Text for one part of Dayflow, with the model chosen for it and without tools.
+  func generateText(prompt: String, for feature: ClaudeFeature) async throws -> String {
+    let choice = ClaudeModelPreferences.choice(for: feature)
+    return try await generateText(
+      prompt: prompt, model: choice.model.rawValue, reasoningEffort: choice.effort.rawValue
+    ).text
   }
 
   func generateText(
