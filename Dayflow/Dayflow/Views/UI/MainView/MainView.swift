@@ -122,6 +122,9 @@ struct MainView: View {
       .onReceive(NotificationCenter.default.publisher(for: .navigateToSupport)) { _ in
         selectedIcon = .bug
       }
+      .onReceive(NotificationCenter.default.publisher(for: .navigateToTasks)) { _ in
+        selectedIcon = .tasks
+      }
       .onReceive(NotificationCenter.default.publisher(for: .navigateToDaily)) { notification in
         let wasAlreadyOnDaily = selectedIcon == .daily
         if let dayString = notification.userInfo?["day"] as? String,

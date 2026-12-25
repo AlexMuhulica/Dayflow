@@ -158,6 +158,7 @@ struct TaskSuggestionRow: View {
       .frame(maxWidth: .infinity, alignment: .leading)
 
       HStack(spacing: 8) {
+        if task.suggestedAssist != nil { TaskAssistButton(task: task) }
         Button(action: onAccept) { TaskPillLabel(text: String(localized: "Accept"), icon: "plus") }
           .buttonStyle(.plain)
           .pointingHandCursor()
@@ -232,6 +233,8 @@ struct TaskRow: View {
         .buttonStyle(.plain)
         .pointingHandCursor()
 
+        TaskAssistButton(task: task)
+
         Button(action: startFocus) {
           TaskPillLabel(text: String(localized: "Focus"), icon: "play.fill")
         }
@@ -244,6 +247,8 @@ struct TaskRow: View {
             ? String(localized: "A Flow session is already running")
             : String(localized: "Starts a Flow session and tracks the time for this task"))
       }
+
+      TaskAssistStatusLine(taskId: task.id)
 
       if isExpanded { TaskEditor(task: task) }
     }
@@ -401,6 +406,7 @@ struct TaskDurationQuestion: View {
 struct DoneTaskRow: View {
   @Environment(\.dayflowTheme) private var theme
   @ObservedObject private var store = SmartTaskStore.shared
+  @ObservedObject private var assist = TaskAssistStore.shared
   let task: SmartTask
 
   var body: some View {
@@ -422,6 +428,12 @@ struct DoneTaskRow: View {
         .foregroundColor(theme.textSecondary)
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
+
+      if let result = assist.results[task.id] {
+        TaskIconButton(icon: result.kind.icon, label: String(localized: "Show result")) {
+          assist.presentedTaskID = task.id
+        }
+      }
 
       Menu(timeText) {
         ForEach(TaskFormat.durations, id: \.self) { minutes in

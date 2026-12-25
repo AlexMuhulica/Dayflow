@@ -609,6 +609,8 @@ struct DayflowApp: App {
         NotificationCenter.default.post(name: .navigateToTimeline, object: nil)
       case .weekly:
         NotificationCenter.default.post(name: .navigateToWeekly, object: nil)
+      case .tasks:
+        NotificationCenter.default.post(name: .navigateToTasks, object: nil)
       }
     }
   }
@@ -634,6 +636,7 @@ extension Notification.Name {
   static let openAccountSettings = Notification.Name("openAccountSettings")
   /// Switches the main window to Settings and opens its Account tab.
   static let navigateToAccountSettings = Notification.Name("navigateToAccountSettings")
+  static let navigateToTasks = Notification.Name("navigateToTasks")
   static let navigateToFlow = Notification.Name("navigateToFlow")
   static let navigateToTimeline = Notification.Name("navigateToTimeline")
 }

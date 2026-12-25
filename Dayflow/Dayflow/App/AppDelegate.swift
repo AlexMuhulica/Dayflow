@@ -11,6 +11,7 @@ import ServiceManagement
 @MainActor
 class AppDelegate: NSObject, NSApplicationDelegate {
   enum PendingNotificationNavigationDestination: Equatable {
+    case tasks
     case daily(day: String?)
     case weekly
     case support
@@ -202,6 +203,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // Flow desktop overlay (creature toasts/nudges) tracks the session mirror
     LocalFlowSessionStore.shared.onLinkedSessionFinished = { taskID, seconds, completed in
       SmartTaskStore.shared.recordFocus(taskId: taskID, seconds: seconds, completed: completed)
+    }
+    TaskAssistStore.shared.onFinished = { result, title in
+      NotificationService.shared.notifyTaskResult(result, taskTitle: title)
     }
     LocalFlowSessionStore.shared.start()
     FlowOverlayController.shared.start()

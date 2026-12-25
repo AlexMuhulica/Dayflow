@@ -123,6 +123,12 @@ struct TaskIntelligence: Sendable {
     """
   }
 
+  static let assistRule = """
+    "email" when it comes down to writing an email, "research" when information has to be \
+    collected, "code" for programming work in a project, "prepare" when an outline, checklist, or \
+    first draft would help them start, "none" when only they can do it, such as an errand or a call.
+    """
+
   private static func sharedRules(now: Date) -> String {
     let language =
       LLMOutputLanguagePreferences.normalizedOverride.map {
@@ -134,6 +140,7 @@ struct TaskIntelligence: Sendable {
       - `title`: short and concrete. For a task, start with what to do.
       - `notes`: details worth keeping that don't fit the title, or an empty string.
       - `area`: one of \(SmartTaskArea.allCases.map(\.rawValue).joined(separator: ", ")).
+      - `assist`: what an assistant could do for a task. \(assistRule)
       - `priority`: high, normal, or low. Use high only for something urgent or clearly important.
       - `due`: yyyy-MM-dd, only when the text gives a date. Today is \(dayFormatter.string(from: now)). \
       Otherwise null.
@@ -151,7 +158,7 @@ struct TaskIntelligence: Sendable {
   private static let outputFormat = """
     Return only one JSON object, without any text around it:
     {"items": [{"kind": "task", "title": "", "notes": "", "evidence": "", "area": "other", \
-    "priority": "normal", "due": null, "estimate_minutes": 30}]}
+    "assist": "none", "priority": "normal", "due": null, "estimate_minutes": 30}]}
     """
 
   private static let dayFormatter: DateFormatter = {
@@ -186,6 +193,7 @@ struct TaskIntelligence: Sendable {
       task.dueDay = validDay(text("due"))
       if task.kind == .task {
         task.estimateMinutes = minutes(item["estimate_minutes"])
+        task.assist = TaskAssistKind(rawValue: text("assist"))
       }
       return task
     }

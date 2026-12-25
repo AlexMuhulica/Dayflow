@@ -238,6 +238,7 @@ final class SmartTaskStore: ObservableObject {
     task.evidence = item.detail ?? ""
     task.dueDay = item.due.flatMap(TaskIntelligence.validDay)
     task.area = item.area.flatMap(SmartTaskArea.init(rawValue:)) ?? .other
+    task.assist = item.assist.flatMap(TaskAssistKind.init(rawValue:))
     task.estimateMinutes = item.estimateMinutes.flatMap { $0 > 0 ? $0 : nil }
     return task
   }
