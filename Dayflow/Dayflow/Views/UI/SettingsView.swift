@@ -38,6 +38,7 @@ struct SettingsView: View {
   @State private var selectedTab: SettingsTab = .account
 
   @Namespace private var sidebarSelectionNamespace
+  @Environment(\.dayflowTheme) private var theme
 
   @ObservedObject private var launchAtLoginManager = LaunchAtLoginManager.shared
 
@@ -278,7 +279,8 @@ struct SettingsView: View {
         SettingsOtherTabView(viewModel: otherViewModel, launchAtLoginManager: launchAtLoginManager)
       }
     }
-    .id(selectedTab)
+    // Settings take their colors from `SettingsStyle`, so a new design has to rebuild them.
+    .id("\(selectedTab.rawValue) \(theme.isGlass)")
     .transition(.opacity)
   }
 }

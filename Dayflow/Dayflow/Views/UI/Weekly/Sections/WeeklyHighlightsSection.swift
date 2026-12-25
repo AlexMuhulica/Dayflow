@@ -56,9 +56,9 @@ struct WeeklyHighlightsSection: View {
     .padding(.horizontal, 18)
     .frame(width: width, height: Design.height, alignment: .topLeading)
     .background(Design.background)
-    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+    .clipShape(RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous))
     .overlay(
-      RoundedRectangle(cornerRadius: 4, style: .continuous)
+      RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous)
         .stroke(Design.borderColor, lineWidth: 1)
     )
   }

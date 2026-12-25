@@ -327,6 +327,7 @@ struct DayflowApp: App {
   @AppStorage("didOnboard") private var didOnboard = false
   @StateObject private var systemAppearance = SystemAppearanceObserver()
   @AppStorage(DayflowAppearance.storageKey) private var appearance: DayflowAppearance = .system
+  @ObservedObject private var design = DayflowDesignStore.shared
   @AppStorage("useBlankUI") private var useBlankUI = false
   /// Mirrors FlowNudgeVariant.current so the menu title re-renders on toggle.
   @AppStorage(FlowNudgeVariant.defaultsKey) private var flowNudgeVariant = FlowNudgeVariant.side
@@ -525,6 +526,13 @@ struct DayflowApp: App {
         .keyboardShortcut("N", modifiers: [.command, .shift])
       }
 
+      CommandGroup(after: .toolbar) {
+        Button(design.isGlass ? "Use Classic Design" : "Use Glass Design") {
+          design.select(design.design.other)
+        }
+        .keyboardShortcut("G", modifiers: [.command, .control])
+      }
+
       CommandGroup(after: .appInfo) {
         Divider()
         Button("Flow: Simulate Distraction") {
@@ -675,6 +683,14 @@ private struct DayflowWindowBackground: View {
   @Environment(\.dayflowTheme) private var theme
 
   var body: some View {
+    if theme.isGlass {
+      DayflowGlassWindowBackground()
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     GeometryReader { proxy in
       if theme.isDark {
         Image("DarkWindowBackground")

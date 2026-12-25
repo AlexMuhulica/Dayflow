@@ -6,7 +6,7 @@ struct WeeklyOverviewSection: View {
 
   private enum Design {
     static let sectionWidth: CGFloat = 958
-    static let cornerRadius: CGFloat = 4
+    static var cornerRadius: CGFloat { DayflowCorner.card(4) }
     static let titleColor = WeeklyPalette.title
     static let borderColor = WeeklyPalette.cardBorder
     @MainActor static var topCardBackground: Color { WeeklyPalette.cardFill }

@@ -125,6 +125,10 @@ struct WeekTimelineActivityCard: View {
     }
   }
 
+  private var cardShape: SwiftUI.RoundedRectangle {
+    SwiftUI.RoundedRectangle(cornerRadius: theme.isGlass ? 6 : 2, style: .continuous)
+  }
+
   // Shared visual canvas — identical layout whether compact or hovered, so no
   // existing text shifts when the card expands. Only the line limit changes:
   // compact clamps to 1 line with tail truncation; hovered unlocks the wrap.
@@ -169,9 +173,9 @@ struct WeekTimelineActivityCard: View {
     // special-cased.
     .background(isFailedCard ? theme.cardFailedFill : palette.fill)
     .background(theme.panelSolid)
-    .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+    .clipShape(cardShape)
     .overlay(
-      RoundedRectangle(cornerRadius: 2, style: .continuous)
+      cardShape
         .stroke(
           isFailedCard
             ? Color(red: 1, green: 0.16, blue: 0.11)
@@ -182,7 +186,12 @@ struct WeekTimelineActivityCard: View {
         )
     )
     .overlay(alignment: .leading) {
-      if !isFailedCard {
+      if !isFailedCard, theme.isGlass {
+        Capsule().fill(palette.accent)
+          .frame(width: 3)
+          .padding(.vertical, 3)
+          .padding(.leading, 3)
+      } else if !isFailedCard {
         UnevenRoundedRectangle(
           topLeadingRadius: 2,
           bottomLeadingRadius: 2,
@@ -195,7 +204,7 @@ struct WeekTimelineActivityCard: View {
       }
     }
     .overlay(
-      RoundedRectangle(cornerRadius: 2, style: .continuous)
+      cardShape
         .stroke(theme.textPrimary.opacity(isHovered ? 0.10 : 0), lineWidth: 1)
     )
     // Shadow deepens when hovered — the "card lifts toward you" cue. Opacity

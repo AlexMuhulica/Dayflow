@@ -167,13 +167,13 @@ extension DailyView {
           .background(theme.dailyTotalsFill)
       }
       .background(
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
+        RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous)
           .fill(theme.dailyGridFill)
       )
-      .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+      .clipShape(RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous))
       .overlay(
         InnerGlow(
-          shape: RoundedRectangle(cornerRadius: 4, style: .continuous),
+          shape: RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous),
           color: theme.summaryCardInnerGlow,
           radius: 4,
           spread: stylePreviewAfter ? 3 : 4,
@@ -181,7 +181,7 @@ extension DailyView {
         )
       )
       .overlay(
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
+        RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous)
           .stroke(theme.dailyGridBorder, lineWidth: 0.75)
           .allowsHitTesting(false)
       )

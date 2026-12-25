@@ -5,6 +5,7 @@ struct SettingsOtherTabView: View {
   @ObservedObject var launchAtLoginManager: LaunchAtLoginManager
   @ObservedObject private var dailyBrief = DailyBriefStore.shared
   @AppStorage(DayflowAppearance.storageKey) private var appearance: DayflowAppearance = .system
+  @ObservedObject private var design = DayflowDesignStore.shared
   @FocusState private var isOutputLanguageFocused: Bool
   @State private var appLanguage = AppLanguagePreferences.selection()
 
@@ -46,18 +47,36 @@ struct SettingsOtherTabView: View {
           label: String(localized: "Light/Dark mode"),
           subtitle: String(localized: "Follow the system setting or pick light or dark.")
         ) {
-          Picker("", selection: $appearance) {
-            ForEach(DayflowAppearance.allCases) { option in
-              Text(option.title).tag(option)
+          Group {
+            if design.isGlass {
+              DayflowSegments(
+                selection: $appearance,
+                options: DayflowAppearance.allCases.map { .init(value: $0, title: $0.title) })
+            } else {
+              Picker("", selection: $appearance) {
+                ForEach(DayflowAppearance.allCases) { option in
+                  Text(option.title).tag(option)
+                }
+              }
+              .pickerStyle(.segmented)
+              .labelsHidden()
+              .frame(width: 210)
             }
           }
-          .pickerStyle(.segmented)
-          .labelsHidden()
-          .frame(width: 210)
           .onChange(of: appearance) { _, newValue in
             AnalyticsService.shared.capture(
               "appearance_changed", ["appearance": newValue.rawValue])
           }
+        }
+
+        SettingsRow(
+          label: String(localized: "Design"),
+          subtitle: String(
+            localized: "Glass follows current macOS, Classic is Dayflow's original look.")
+        ) {
+          DayflowSegments(
+            selection: Binding(get: { design.design }, set: { design.select($0) }),
+            options: DayflowDesign.allCases.map { .init(value: $0, title: $0.title) })
         }
 
         SettingsRow(

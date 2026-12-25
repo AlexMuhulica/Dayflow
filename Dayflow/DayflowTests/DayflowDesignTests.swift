@@ -1,0 +1,82 @@
+import SwiftUI
+import XCTest
+
+@testable import Dayflow
+
+@MainActor
+final class DayflowDesignTests: XCTestCase {
+  private let suite = "DayflowDesignTests"
+  private var defaults: UserDefaults!
+
+  override func setUp() async throws {
+    defaults = UserDefaults(suiteName: suite)
+    defaults.removePersistentDomain(forName: suite)
+    defaults.set(true, forKey: "didOnboard")
+  }
+
+  override func tearDown() async throws {
+    defaults.removePersistentDomain(forName: suite)
+    // A store writes the flag that shapes and fonts read; put the app's own choice back.
+    _ = DayflowDesignStore()
+  }
+
+  func testGlassIsTheDefaultAfterOnboarding() {
+    XCTAssertEqual(DayflowDesign.stored(in: defaults), .glass)
+  }
+
+  func testOnboardingStaysClassic() {
+    defaults.set(false, forKey: "didOnboard")
+    defaults.set(DayflowDesign.glass.rawValue, forKey: DayflowDesign.storageKey)
+    XCTAssertEqual(DayflowDesign.stored(in: defaults), .classic)
+  }
+
+  func testSelectingADesignIsRememberedAndReachesShapesAndFonts() {
+    let store = DayflowDesignStore(defaults: defaults)
+    store.select(.classic)
+    XCTAssertFalse(DayflowDesignStore.isGlass)
+    XCTAssertEqual(RoundedRectangle(cornerRadius: 8).cornerSize.width, 8)
+    XCTAssertEqual(DayflowDesign.stored(in: defaults), .classic)
+
+    store.select(.glass)
+    XCTAssertTrue(DayflowDesignStore.isGlass)
+    XCTAssertGreaterThan(RoundedRectangle(cornerRadius: 8).cornerSize.width, 8)
+    XCTAssertEqual(DayflowDesign.stored(in: defaults), .glass)
+  }
+
+  func testTheClassicLookKeepsItsCornersAndFonts() {
+    let store = DayflowDesignStore(defaults: defaults)
+    store.select(.classic)
+    for radius: CGFloat in [0, 2, 4, 8, 14, 24, 200] {
+      XCTAssertEqual(DayflowCorner.radius(radius), radius)
+      XCTAssertEqual(DayflowCorner.card(radius), radius)
+    }
+    XCTAssertEqual(
+      Font.dayflow("Figtree", size: 13), Font.custom("Figtree", size: 13, relativeTo: .body))
+  }
+
+  func testGlassSetsTextInTheSystemFontButKeepsTheSerifHeadings() {
+    let store = DayflowDesignStore(defaults: defaults)
+    store.select(.glass)
+    XCTAssertEqual(
+      Font.dayflow("Figtree-Medium", size: 100), Font.system(size: 96, weight: .medium))
+    XCTAssertEqual(
+      Font.dayflow("InstrumentSerif-Regular", size: 26),
+      Font.custom("InstrumentSerif-Regular", size: 26, relativeTo: .body))
+  }
+
+  func testBiggerCornersStayBigger() {
+    let radii = stride(from: CGFloat(1), through: 28, by: 1).map {
+      DayflowCorner.radius($0, isGlass: true)
+    }
+    XCTAssertEqual(radii, radii.sorted())
+    // Capsules are written as very large radii.
+    XCTAssertEqual(DayflowCorner.radius(200, isGlass: true), 200)
+  }
+
+  func testGlassPalettesKeepTheirAppearance() {
+    XCTAssertTrue(DayflowTheme.glassDark.isDark)
+    XCTAssertFalse(DayflowTheme.glassLight.isDark)
+    XCTAssertTrue(DayflowTheme.glassLight.isGlass && DayflowTheme.glassDark.isGlass)
+    XCTAssertFalse(DayflowTheme.light.isGlass || DayflowTheme.dark.isGlass)
+  }
+}

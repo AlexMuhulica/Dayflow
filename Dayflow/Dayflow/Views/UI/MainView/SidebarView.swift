@@ -6,6 +6,9 @@ private enum SidebarMetrics {
   static let itemSize: CGFloat = 56 * scale
   /// Items move closer together before a small window cuts the last ones off.
   static let minItemHeight: CGFloat = 49
+  static let glassItemWidth: CGFloat = 70
+  static let glassItemHeight: CGFloat = 58
+  static let minGlassItemHeight: CGFloat = 47
   static let selectedBackgroundSize: CGFloat = 30 * scale
   static let selectedBackgroundRadius: CGFloat = 10
   static let iconSize: CGFloat = 16 * scale
@@ -16,6 +19,9 @@ private enum SidebarMetrics {
   static let iconContainerSize: CGFloat = 34 * scale
   static let iconLabelSpacing: CGFloat = 3
   static let labelFontSize: CGFloat = 11 * scale
+  static let glassLabelFontSize: CGFloat = 10.5
+  /// Keeps long names off the edge of the glass.
+  static let glassLabelWidth: CGFloat = 62
 }
 
 enum SidebarIcon: CaseIterable {
@@ -102,9 +108,21 @@ struct SidebarView: View {
   @ObservedObject private var badgeManager = NotificationBadgeManager.shared
   @ObservedObject private var taskStore = SmartTaskStore.shared
   @ObservedObject private var assist = TaskAssistStore.shared
+  @Environment(\.dayflowTheme) private var theme
 
   var body: some View {
-    VStack(alignment: .center, spacing: SidebarMetrics.itemSpacing) {
+    if theme.isGlass {
+      items(spacing: 1)
+        .padding(.vertical, 8)
+        .background { DayflowGlass(shape: SwiftUI.RoundedRectangle(cornerRadius: 22)) }
+        .padding(.horizontal, 9)
+    } else {
+      items(spacing: SidebarMetrics.itemSpacing)
+    }
+  }
+
+  private func items(spacing: CGFloat) -> some View {
+    VStack(alignment: .center, spacing: spacing) {
       ForEach(SidebarIcon.allCases, id: \.self) { icon in
         SidebarIconButton(
           icon: icon,
@@ -112,8 +130,11 @@ struct SidebarView: View {
           showBadge: shouldShowBadge(for: icon),
           action: { selectedIcon = icon }
         )
-        .frame(width: SidebarMetrics.itemSize)
-        .frame(minHeight: SidebarMetrics.minItemHeight, maxHeight: SidebarMetrics.itemSize)
+        .frame(width: theme.isGlass ? SidebarMetrics.glassItemWidth : SidebarMetrics.itemSize)
+        .frame(
+          minHeight: theme.isGlass
+            ? SidebarMetrics.minGlassItemHeight : SidebarMetrics.minItemHeight,
+          maxHeight: theme.isGlass ? SidebarMetrics.glassItemHeight : SidebarMetrics.itemSize)
       }
     }
   }
@@ -157,13 +178,22 @@ struct SidebarIconButton: View {
       VStack(spacing: SidebarMetrics.iconLabelSpacing) {
         iconBox
 
-        Text(icon.displayName)
-          .font(.custom("Figtree", size: SidebarMetrics.labelFontSize))
-          .lineLimit(1)
-          .minimumScaleFactor(0.75)
-          .foregroundColor(labelColor)
+        if theme.isGlass {
+          Text(icon.displayName)
+            .font(.custom("Figtree", size: SidebarMetrics.glassLabelFontSize).weight(.medium))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .foregroundColor(labelColor)
+            .frame(maxWidth: SidebarMetrics.glassLabelWidth)
+        } else {
+          Text(icon.displayName)
+            .font(.custom("Figtree", size: SidebarMetrics.labelFontSize))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .foregroundColor(labelColor)
+        }
       }
-      .frame(width: SidebarMetrics.itemSize)
+      .frame(width: theme.isGlass ? SidebarMetrics.glassItemWidth : SidebarMetrics.itemSize)
       .frame(maxHeight: .infinity)
       .contentShape(Rectangle())
     }

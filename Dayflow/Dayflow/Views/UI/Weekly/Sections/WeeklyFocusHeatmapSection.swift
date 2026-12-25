@@ -10,7 +10,7 @@ struct WeeklyFocusHeatmapSection: View {
   private enum Design {
     static let cardWidth: CGFloat = 958
     static let cardHeight: CGFloat = 238
-    static let cornerRadius: CGFloat = 4
+    static var cornerRadius: CGFloat { DayflowCorner.card(4) }
     static let borderColor = WeeklyPalette.cardBorder
     @MainActor static var backgroundColor: Color { WeeklyPalette.contextCardFill }
     static let titleColor = WeeklyPalette.title

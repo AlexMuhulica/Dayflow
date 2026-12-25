@@ -48,11 +48,18 @@ private struct DayflowPopupSurface: ViewModifier {
 
   func body(content: Content) -> some View {
     let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-    content
-      .background(shape.fill(theme.popoverFill))
-      .background(shape.fill(theme.panelSolid))
-      .clipShape(shape)
-      .overlay(shape.strokeBorder(theme.popoverBorder, lineWidth: 1))
+    if theme.isGlass {
+      // The window casts the shadow; the glass's own one would be cut off at its square edge.
+      content
+        .background { DayflowGlass(shape: shape, tint: theme.popoverFill) }
+        .clipShape(shape)
+    } else {
+      content
+        .background(shape.fill(theme.popoverFill))
+        .background(shape.fill(theme.panelSolid))
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(theme.popoverBorder, lineWidth: 1))
+    }
   }
 }
 

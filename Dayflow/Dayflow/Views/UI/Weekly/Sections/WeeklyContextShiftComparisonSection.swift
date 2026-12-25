@@ -16,7 +16,7 @@ struct WeeklyContextShiftComparisonSection: View {
   private enum Design {
     static let sectionWidth: CGFloat = 958
     static let sectionHeight: CGFloat = 414
-    static let cornerRadius: CGFloat = 6
+    static var cornerRadius: CGFloat { DayflowCorner.card(6) }
     @MainActor static var background: Color { WeeklyPalette.canvas }
     static let axisColor = WeeklyPalette.axis
     static let labelColor = WeeklyPalette.text

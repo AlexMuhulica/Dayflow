@@ -13,7 +13,7 @@ struct WeeklyContextChartsSection: View {
   private enum Design {
     static let height: CGFloat = 300
     static let footerHeight: CGFloat = 58
-    static let cornerRadius: CGFloat = 6
+    static var cornerRadius: CGFloat { DayflowCorner.card(6) }
     static let horizontalPadding: CGFloat = 24
     static let topPadding: CGFloat = 16
     static let legendSpacing: CGFloat = 34

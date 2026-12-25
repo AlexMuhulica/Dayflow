@@ -54,7 +54,9 @@ extension MainView {
         .layoutPriority(1)
       Spacer()
     }
-    .frame(width: 80)
+    // The glass panel stays clear of the window buttons above it.
+    .padding(.top, theme.isGlass ? 26 : 0)
+    .frame(width: theme.isGlass ? 88 : 80)
     .fixedSize(horizontal: true, vertical: false)
     .frame(maxHeight: .infinity)
     .layoutPriority(1)
@@ -64,32 +66,37 @@ extension MainView {
   private var rightPanel: some View {
     // Right column: Main white panel including header + content
     ZStack {
-      switch selectedIcon {
-      case .settings:
-        SettingsView()
-          .padding(15)
-      case .chat:
-        ChatPanelView()
-      case .today:
-        TodayView()
-      case .tasks:
-        TasksView()
-      case .flow:
-        Color.clear
-      case .agents:
-        AgentPlaybackView()
-      case .daily:
-        DailyView(selectedDate: $selectedDate)
-      case .weekly:
-        WeeklyView()
-      case .bug:
-        BugReportView()
-          .padding(15)
-      case .timeline:
-        GeometryReader { geo in
-          timelinePanel(geo: geo)
+      Group {
+        switch selectedIcon {
+        case .settings:
+          SettingsView()
+            .padding(15)
+        case .chat:
+          ChatPanelView()
+        case .today:
+          TodayView()
+        case .tasks:
+          TasksView()
+        case .flow:
+          Color.clear
+        case .agents:
+          AgentPlaybackView()
+        case .daily:
+          DailyView(selectedDate: $selectedDate)
+        case .weekly:
+          WeeklyView()
+        case .bug:
+          BugReportView()
+            .padding(15)
+        case .timeline:
+          GeometryReader { geo in
+            timelinePanel(geo: geo)
+          }
         }
       }
+      // Shapes and fonts are fixed when a view is built, so a new design builds the tab again.
+      // Settings do that themselves, so the page with the switch stays open.
+      .id(selectedIcon != .settings && theme.isGlass)
 
       // Outside the switch so it keeps its web view while another tab shows.
       if flowAlive || selectedIcon == .flow {
@@ -101,7 +108,7 @@ extension MainView {
     }
     .padding(0)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    .clipShape(mainPanelShape)
     .background {
       if selectedIcon != .agents || !theme.isDark {
         mainPanelBackground
@@ -109,8 +116,12 @@ extension MainView {
     }
   }
 
+  private var mainPanelShape: SwiftUI.RoundedRectangle {
+    SwiftUI.RoundedRectangle(cornerRadius: theme.isGlass ? 20 : 8, style: .continuous)
+  }
+
   private var mainPanelBackground: some View {
-    let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+    let shape = mainPanelShape
     return
       shape
       .fill(theme.panelFill)
@@ -296,8 +307,10 @@ extension MainView {
   // Figma: the right panel is its own inset card (5pt from the panel edges,
   // 6pt radius, hairline border) rather than a flush column.
   private func timelineRightColumn(geo: GeometryProxy) -> some View {
-    let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
-    let inset: CGFloat = 5
+    // In glass it runs parallel to the corner of the main panel around it.
+    let inset: CGFloat = theme.isGlass ? 6 : 5
+    let shape = SwiftUI.RoundedRectangle(
+      cornerRadius: theme.isGlass ? 14 : 6, style: .continuous)
 
     return ZStack(alignment: .topLeading) {
       switch timelineMode {
@@ -513,17 +526,7 @@ extension MainView {
       .frame(minWidth: stylePreviewAfter ? 122 : 104)
       .frame(height: stylePreviewAfter ? 26 : 23)
       .foregroundColor(textColor)
-      .background(background)
-      .background {
-        if theme.isDark {
-          Rectangle().fill(.ultraThinMaterial)
-        }
-      }
-      .clipShape(RoundedRectangle(cornerRadius: 7))
-      .overlay(
-        RoundedRectangle(cornerRadius: 7)
-          .strokeBorder(stroke, lineWidth: 1)
-      )
+      .modifier(TimelineFooterPill(fill: background, stroke: stroke))
       .contentShape(Rectangle())
     }
     .buttonStyle(ShrinkButtonStyle())

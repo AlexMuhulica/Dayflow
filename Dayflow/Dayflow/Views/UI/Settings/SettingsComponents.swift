@@ -52,15 +52,31 @@ enum SettingsStyle {
   // The one accent — used for primary buttons, active tab pill, progress
   // fills, inline links, focused states. Deliberately the only branded
   // color on this surface. Ink brown in light; the Figma peach in dark.
-  static let ink = Color.dayflowAdaptive(
+  static var ink: Color {
+    if DayflowDesignStore.isGlass { return glassInk }
+    return classicInk
+  }
+
+  private static let classicInk = Color.dayflowAdaptive(
     light: NSColor(red: 0.25, green: 0.17, blue: 0, alpha: 1),
     dark: NSColor(red: 1, green: 0.64, blue: 0.47, alpha: 1))
+  private static let glassInk = Color.dayflowAdaptive(
+    light: NSColor(DayflowTheme.glassLight.accentText),
+    dark: NSColor(DayflowTheme.glassDark.accentText))
 
   // Filled primary button. Ink in light; the Figma confirm orange in dark so
   // white label text stays readable.
-  static let primaryButtonFill = Color.dayflowAdaptive(
+  static var primaryButtonFill: Color {
+    if DayflowDesignStore.isGlass { return glassPrimaryButtonFill }
+    return classicPrimaryButtonFill
+  }
+
+  private static let classicPrimaryButtonFill = Color.dayflowAdaptive(
     light: NSColor(red: 0.25, green: 0.17, blue: 0, alpha: 1),
     dark: NSColor(red: 0.82, green: 0.4, blue: 0.24, alpha: 1))
+  private static let glassPrimaryButtonFill = Color.dayflowAdaptive(
+    light: NSColor(DayflowTheme.glassLight.primaryButtonFill),
+    dark: NSColor(DayflowTheme.glassDark.primaryButtonFill))
 
   // Destructive — only for red-stroked confirm buttons and error copy.
   static let destructive = Color(red: 0.76, green: 0.19, blue: 0.19)
@@ -351,11 +367,13 @@ struct SettingsStatusDot: View {
 // so the scaled switch hugs the right edge of the row cleanly.
 
 struct SettingsToggle: View {
+  @Environment(\.dayflowTheme) private var theme
   @Binding var isOn: Bool
 
   var body: some View {
     Toggle("", isOn: $isOn)
       .toggleStyle(.switch)
+      .tint(theme.isGlass ? theme.accent : nil)
       .labelsHidden()
       .scaleEffect(0.72, anchor: .trailing)
       .pointingHandCursor()

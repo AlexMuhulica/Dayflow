@@ -7,7 +7,8 @@
 
 import SwiftUI
 
-/// The peach glass of the timeline header, for whatever is switched on.
+/// The peach glass of the timeline header, for whatever is switched on. In the glass look it is
+/// a raised capsule in neutral colors.
 struct DayflowGlassCapsule: View {
   @Environment(\.dayflowTheme) private var theme
 
@@ -16,6 +17,7 @@ struct DayflowGlassCapsule: View {
     shape.fill(theme.controlFill)
       .overlay(InnerGlow(shape: shape, color: theme.controlInnerGlow, radius: 3))
       .overlay(shape.strokeBorder(theme.controlBorder, lineWidth: 0.75))
+      .shadow(color: .black.opacity(theme.isGlass ? 0.12 : 0), radius: 2, y: 1)
   }
 }
 
@@ -25,7 +27,9 @@ struct DayflowCapsuleBackground: ViewModifier {
 
   func body(content: Content) -> some View {
     content.background {
-      if isOn {
+      if isOn, theme.isGlass {
+        Capsule(style: .continuous).fill(theme.accent.opacity(theme.isDark ? 0.3 : 0.18))
+      } else if isOn {
         DayflowGlassCapsule()
       } else {
         Capsule(style: .continuous).fill(theme.secondaryButtonFill)
@@ -187,15 +191,19 @@ struct DayflowPill: ViewModifier {
       .padding(.horizontal, 12)
       .padding(.vertical, 7)
       .background {
-        Capsule().fill(isPrimary ? theme.primaryButtonFill : theme.secondaryButtonFill)
-          .overlay {
-            if isPrimary {
-              InnerGlow(shape: Capsule(), color: theme.primaryButtonInnerGlow, radius: 3)
+        if theme.isGlass {
+          DayflowGlass(shape: Capsule(), tint: isPrimary ? theme.primaryButtonFill : nil)
+        } else {
+          Capsule().fill(isPrimary ? theme.primaryButtonFill : theme.secondaryButtonFill)
+            .overlay {
+              if isPrimary {
+                InnerGlow(shape: Capsule(), color: theme.primaryButtonInnerGlow, radius: 3)
+              }
             }
-          }
-          .overlay(
-            Capsule().strokeBorder(
-              isPrimary ? theme.primaryButtonBorder : theme.secondaryButtonBorder, lineWidth: 1))
+            .overlay(
+              Capsule().strokeBorder(
+                isPrimary ? theme.primaryButtonBorder : theme.secondaryButtonBorder, lineWidth: 1))
+        }
       }
       .contentShape(Capsule())
   }

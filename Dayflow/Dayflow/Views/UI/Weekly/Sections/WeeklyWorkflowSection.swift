@@ -34,7 +34,7 @@ struct WeeklyWorkflowSection: View {
 
   private enum Design {
     static let sectionWidth: CGFloat = 958
-    static let cornerRadius: CGFloat = 4
+    static var cornerRadius: CGFloat { DayflowCorner.card(4) }
     static let borderColor = WeeklyPalette.cardBorder
     @MainActor static var backgroundColor: Color { WeeklyPalette.contextCardFill }
     static let dividerColor = WeeklyPalette.divider

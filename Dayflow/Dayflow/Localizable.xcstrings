@@ -17309,6 +17309,16 @@
         }
       }
     },
+    "Classic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klassisch"
+          }
+        }
+      }
+    },
     "claude" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -28914,6 +28924,16 @@
         }
       }
     },
+    "Design" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design"
+          }
+        }
+      }
+    },
     "Designer" : {
       "localizations" : {
         "de" : {
@@ -39382,6 +39402,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "失敗 %lld 輪後放棄"
+          }
+        }
+      }
+    },
+    "Glass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas"
+          }
+        }
+      }
+    },
+    "Glass follows current macOS, Classic is Dayflow's original look." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Glas“ folgt dem aktuellen macOS, „Klassisch“ ist das ursprüngliche Aussehen von Dayflow."
           }
         }
       }
@@ -80369,6 +80409,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "使用任意與 OpenAI 相容的 VLM"
+          }
+        }
+      }
+    },
+    "Use Classic Design" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klassisches Design verwenden"
+          }
+        }
+      }
+    },
+    "Use Glass Design" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas-Design verwenden"
           }
         }
       }

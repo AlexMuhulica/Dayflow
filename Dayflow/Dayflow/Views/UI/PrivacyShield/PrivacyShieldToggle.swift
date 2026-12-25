@@ -21,10 +21,9 @@ struct PrivacyShieldToggle: View {
       .padding(.leading, 6)
       .padding(.trailing, 6)
       .frame(width: 144, height: 28)
-      .background(theme.secondaryButtonFill)
-      .clipShape(RoundedRectangle(cornerRadius: 7))
-      .overlay(
-        RoundedRectangle(cornerRadius: 7).strokeBorder(theme.secondaryButtonBorder, lineWidth: 1)
+      .modifier(
+        TimelineFooterPill(
+          fill: theme.secondaryButtonFill, stroke: theme.secondaryButtonBorder, blursInDark: false)
       )
       .contentShape(Rectangle())
     }
@@ -77,10 +76,14 @@ private struct PrivacyShieldSwitch: View {
   @Environment(\.dayflowTheme) private var theme
   let isOn: Bool
 
+  private var offColor: Color {
+    theme.isGlass ? theme.textPrimary.opacity(0.16) : theme.secondaryButtonBorder.opacity(0.6)
+  }
+
   var body: some View {
     ZStack(alignment: isOn ? .trailing : .leading) {
       Capsule()
-        .fill(isOn ? theme.accent : theme.secondaryButtonBorder.opacity(0.6))
+        .fill(isOn ? theme.accent : offColor)
       Circle()
         .fill(Color.white)
         .frame(width: 12, height: 12)
