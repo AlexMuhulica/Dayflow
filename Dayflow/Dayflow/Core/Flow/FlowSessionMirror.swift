@@ -182,11 +182,42 @@ final class FlowSessionMirror: ObservableObject {
     webBridge?.sendEvent("distractionSimulated", payload: [:])
     guard snapshot.alertStyle != .quiet else { return }
     snoozeUntil = nil
+    guard snapshot.alertStyle != .relentless else {
+      agentWall(message: Self.wallFallback, app: nil)
+      return
+    }
     nudgeStreak += 1
     overlay = .nudge(
       message: String(localized: "Psst... I think you're getting distracted!"),
       escalated: nudgeStreak >= 2)
     armDeadlineTimer()
+  }
+
+  // MARK: - Ultra strict
+
+  static var wallFallback: String { String(localized: "This isn't work.") }
+
+  /// The agent saw a drift in the ultra strict style.
+  func agentWall(message: String, app: FlowStrictWall.App?) {
+    guard snapshot.phase == .active else { return }
+    AnalyticsService.shared.capture(
+      "flow_agent_nudge", ["alert_style": snapshot.alertStyle.rawValue])
+    toastTimer?.invalidate()
+    overlay = .hidden
+    FlowStrictWall.shared.raise(message: message, goal: snapshot.goals?.first, app: app)
+  }
+
+  func wallAnswered(backToWork: Bool) {
+    guard backToWork else {
+      correctMistake()
+      return
+    }
+    isDistracted = false
+    webBridge?.sendEvent("overlayAction", payload: ["action": "backToWork"])
+    // Not a promise to trust: the next screenshots decide.
+    FlowDistractionAgent.shared.noteUserEvent(
+      "The user left the full-screen block and says they are back at work. Judge the next screenshot by what it shows.",
+      markRefocused: true)
   }
 
   // MARK: - Detection agent callbacks
