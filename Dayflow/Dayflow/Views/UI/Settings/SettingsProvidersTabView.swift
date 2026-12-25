@@ -385,8 +385,12 @@ struct SettingsProvidersTabView: View {
               .frame(width: 8, height: 8)
             Text(
               viewModel.antigravityCLIInstalled
-                ? "Antigravity CLI (`agy`) erkannt – nutzt deine Subscription statt API-Key."
-                : "Antigravity CLI (`agy`) nicht gefunden. Bitte installiere `agy` oder wechsle auf API-Key."
+                ? String(
+                  localized:
+                    "Antigravity CLI (`agy`) found. Uses your subscription instead of an API key.")
+                : String(
+                  localized:
+                    "Antigravity CLI (`agy`) not found. Install `agy` or switch to an API key.")
             )
             .font(.custom("Figtree", size: 12))
             .foregroundColor(SettingsStyle.secondary)
@@ -403,7 +407,7 @@ struct SettingsProvidersTabView: View {
           }
 
           Text(
-            "Chat, Aufgaben, Daily Brief und Recaps nutzen das gewählte Modell. Timeline und Flow nutzen die sparsame Low-Variante (\(viewModel.selectedAntigravityModel.lightModelID)). Die Timeline wird alle 30 Minuten aktualisiert, um dein Kontingent zu schonen."
+            "Chat, tasks, Daily Brief, and recaps use the selected model. Timeline and Flow use its economical low variant (\(viewModel.selectedAntigravityModel.lightModelID)). The timeline updates every 30 minutes to save your quota."
           )
           .font(.custom("Figtree", size: 11))
           .foregroundColor(SettingsStyle.meta)

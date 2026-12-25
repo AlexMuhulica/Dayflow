@@ -56,14 +56,14 @@ enum SmartTaskArea: String, Codable, CaseIterable, Sendable {
 
   var displayName: String {
     switch self {
-    case .study: return "Lernen"
-    case .writing: return "Schreiben"
-    case .coding: return "Programmieren"
-    case .research: return "Recherche"
-    case .creative: return "Gestaltung"
-    case .communication: return "Kommunikation"
-    case .admin: return "Organisation"
-    case .other: return "Sonstiges"
+    case .study: return String(localized: "Studying")
+    case .writing: return String(localized: "Writing")
+    case .coding: return String(localized: "Coding")
+    case .research: return String(localized: "Research")
+    case .creative: return String(localized: "Creative")
+    case .communication: return String(localized: "Communication")
+    case .admin: return String(localized: "Admin")
+    case .other: return String(localized: "Other")
     }
   }
 }

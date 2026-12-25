@@ -127,13 +127,14 @@ final class SmartTaskStore: ObservableObject {
     persistence.save(dump)
     do {
       let found = try await intelligence.organize(dump: text, existingTitles: knownTitles)
-      let added = insertNew(found.map { task in
-        var task = task
-        task.dumpId = dump.id
-        return task
-      })
+      let added = insertNew(
+        found.map { task in
+          var task = task
+          task.dumpId = dump.id
+          return task
+        })
       guard !added.isEmpty else {
-        resultMessage = "Nichts Neues gefunden. Dein Text steht noch im Feld."
+        resultMessage = String(localized: "Nothing new found. Your text is still in the box.")
         return
       }
       // Anything typed while the model was working stays in the field.
@@ -170,11 +171,11 @@ final class SmartTaskStore: ObservableObject {
   }
 
   static func summary(tasks: Int, notes: Int) -> String {
-    let taskText = tasks == 1 ? "1 Aufgabe" : "\(tasks) Aufgaben"
-    let noteText = notes == 1 ? "1 Notiz" : "\(notes) Notizen"
-    if notes == 0 { return "\(taskText) hinzugefügt" }
-    if tasks == 0 { return "\(noteText) hinzugefügt" }
-    return "\(taskText) und \(noteText) hinzugefügt"
+    let taskText = tasks == 1 ? String(localized: "1 task") : String(localized: "\(tasks) tasks")
+    let noteText = notes == 1 ? String(localized: "1 note") : String(localized: "\(notes) notes")
+    if notes == 0 { return String(localized: "Added \(taskText)") }
+    if tasks == 0 { return String(localized: "Added \(noteText)") }
+    return String(localized: "Added \(taskText) and \(noteText)")
   }
 
   // MARK: - Suggestions from the timeline
@@ -187,7 +188,7 @@ final class SmartTaskStore: ObservableObject {
 
     let activityText = await Self.recentActivity()
     guard !activityText.isEmpty else {
-      resultMessage = "Es gibt noch keine Aktivitäten von gestern oder heute."
+      resultMessage = String(localized: "There is no activity from yesterday or today yet.")
       return
     }
     do {
@@ -197,8 +198,10 @@ final class SmartTaskStore: ObservableObject {
       defaults.set(Self.today, forKey: Self.detectedDayKey)
       resultMessage =
         added.isEmpty
-        ? "Keine neuen offenen Aufgaben gefunden."
-        : (added.count == 1 ? "1 neuer Vorschlag" : "\(added.count) neue Vorschläge")
+        ? String(localized: "No new open tasks found.")
+        : (added.count == 1
+          ? String(localized: "1 new suggestion")
+          : String(localized: "\(added.count) new suggestions"))
     } catch {
       errorMessage = error.localizedDescription
     }

@@ -11,14 +11,15 @@ enum TaskFormat {
   static let durations = [15, 30, 45, 60, 90, 120, 180, 240, 360, 480]
 
   static func minutes(_ minutes: Int) -> String {
-    guard minutes >= 60 else { return "\(minutes) Min" }
+    guard minutes >= 60 else { return String(localized: "\(minutes) min") }
     let rest = minutes % 60
-    return rest == 0 ? "\(minutes / 60) Std" : "\(minutes / 60) Std \(rest) Min"
+    return rest == 0
+      ? String(localized: "\(minutes / 60) hr")
+      : String(localized: "\(minutes / 60) hr \(rest) min")
   }
 
   static func factor(_ factor: Double) -> String {
-    let number = factor.formatted(
-      .number.precision(.fractionLength(1)).locale(Locale(identifier: "de_DE")))
+    let number = factor.formatted(.number.precision(.fractionLength(1)))
     return "\(number)×"
   }
 
@@ -38,12 +39,11 @@ enum TaskFormat {
     let days =
       calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day ?? 0
     switch days {
-    case ..<0: return ("überfällig", true)
-    case 0: return ("heute", false)
-    case 1: return ("morgen", false)
+    case ..<0: return (String(localized: "overdue"), true)
+    case 0: return (String(localized: "today"), false)
+    case 1: return (String(localized: "tomorrow"), false)
     default:
-      let style = Date.FormatStyle(locale: Locale(identifier: "de_DE"))
-        .weekday(.abbreviated).day().month(.abbreviated)
+      let style = Date.FormatStyle().weekday(.abbreviated).day().month(.abbreviated)
       return (date.formatted(style), false)
     }
   }
@@ -107,12 +107,12 @@ private struct TaskMetaLine: View {
           .help(estimateHelp)
       }
       if let hint {
-        Text("erfahrungsgemäß eher \(TaskFormat.minutes(hint))")
+        Text("more like \(TaskFormat.minutes(hint)) from experience")
           .foregroundColor(theme.accent)
       }
       if task.area != .other { Text(task.area.displayName) }
       if task.priority == .high {
-        Text("Wichtig").foregroundColor(theme.accent)
+        Text("Important").foregroundColor(theme.accent)
       }
       if task.trackedSeconds >= 60 {
         Text("\(TaskFormat.minutes(task.trackedSeconds / 60)) in Flow")
@@ -126,10 +126,11 @@ private struct TaskMetaLine: View {
 
   private var estimateHelp: String {
     guard let estimate = task.estimateMinutes, let plannedMinutes else { return "" }
-    if task.estimateSource == .manual { return "Von dir festgelegt" }
+    if task.estimateSource == .manual { return String(localized: "Set by you") }
     return estimate == plannedMinutes
-      ? "Geschätzt"
-      : "Geschätzt waren \(TaskFormat.minutes(estimate)), angepasst an deine bisherigen Zeiten"
+      ? String(localized: "Estimated")
+      : String(
+        localized: "The estimate was \(TaskFormat.minutes(estimate)), adjusted to your past times")
   }
 }
 
@@ -157,10 +158,11 @@ struct TaskSuggestionRow: View {
       .frame(maxWidth: .infinity, alignment: .leading)
 
       HStack(spacing: 8) {
-        Button(action: onAccept) { TaskPillLabel(text: "Übernehmen", icon: "plus") }
+        Button(action: onAccept) { TaskPillLabel(text: String(localized: "Accept"), icon: "plus") }
           .buttonStyle(.plain)
           .pointingHandCursor()
-        TaskIconButton(icon: "xmark", label: "Vorschlag ablehnen", action: onDismiss)
+        TaskIconButton(
+          icon: "xmark", label: String(localized: "Dismiss suggestion"), action: onDismiss)
       }
     }
     .padding(14)
@@ -212,7 +214,7 @@ struct TaskRow: View {
         }
         .buttonStyle(.plain)
         .pointingHandCursor()
-        .accessibilityLabel("\(task.title) erledigen")
+        .accessibilityLabel("Complete \(task.title)")
 
         Button(action: onToggleExpanded) {
           VStack(alignment: .leading, spacing: 4) {
@@ -230,15 +232,17 @@ struct TaskRow: View {
         .buttonStyle(.plain)
         .pointingHandCursor()
 
-        Button(action: startFocus) { TaskPillLabel(text: "Fokus", icon: "play.fill") }
-          .buttonStyle(.plain)
-          .disabled(flow.isSessionOn)
-          .opacity(flow.isSessionOn ? 0.4 : 1)
-          .pointingHandCursor()
-          .help(
-            flow.isSessionOn
-              ? "Es läuft schon eine Flow-Session"
-              : "Startet eine Flow-Session und misst die Zeit für diese Aufgabe")
+        Button(action: startFocus) {
+          TaskPillLabel(text: String(localized: "Focus"), icon: "play.fill")
+        }
+        .buttonStyle(.plain)
+        .disabled(flow.isSessionOn)
+        .opacity(flow.isSessionOn ? 0.4 : 1)
+        .pointingHandCursor()
+        .help(
+          flow.isSessionOn
+            ? String(localized: "A Flow session is already running")
+            : String(localized: "Starts a Flow session and tracks the time for this task"))
       }
 
       if isExpanded { TaskEditor(task: task) }
@@ -272,34 +276,34 @@ private struct TaskEditor: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      TextField("Titel", text: $title)
-      TextField("Notizen", text: $notes, axis: .vertical).lineLimit(1...8)
+      TextField("Title", text: $title)
+      TextField("Notes", text: $notes, axis: .vertical).lineLimit(1...8)
 
       HStack(spacing: 14) {
-        Picker("Zeit", selection: estimate) {
-          Text("Offen").tag(Int?.none)
+        Picker("Time", selection: estimate) {
+          Text("Not set").tag(Int?.none)
           ForEach(estimateChoices, id: \.self) { minutes in
             Text(TaskFormat.minutes(minutes)).tag(Int?.some(minutes))
           }
         }
-        Picker("Art", selection: area) {
+        Picker("Type", selection: area) {
           ForEach(SmartTaskArea.allCases, id: \.self) { Text($0.displayName).tag($0) }
         }
-        Picker("Priorität", selection: priority) {
-          Text("Hoch").tag(SmartTaskPriority.high)
+        Picker("Priority", selection: priority) {
+          Text("High").tag(SmartTaskPriority.high)
           Text("Normal").tag(SmartTaskPriority.normal)
-          Text("Niedrig").tag(SmartTaskPriority.low)
+          Text("Low").tag(SmartTaskPriority.low)
         }
       }
       .fixedSize()
 
       HStack(spacing: 10) {
-        Toggle("Fällig", isOn: hasDue)
+        Toggle("Due", isOn: hasDue)
         if task.dueDay != nil {
-          DatePicker("Fällig am", selection: due, displayedComponents: .date).labelsHidden()
+          DatePicker("Due on", selection: due, displayedComponents: .date).labelsHidden()
         }
         Spacer()
-        Button("Löschen", role: .destructive) { store.delete(task.id) }
+        Button("Delete", role: .destructive) { store.delete(task.id) }
       }
     }
     .font(.custom("Figtree", size: 13))
@@ -359,11 +363,11 @@ struct TaskDurationQuestion: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("Wie lange hat „\(task.title)“ gedauert?")
+      Text("How long did “\(task.title)” take?")
         .font(.custom("Figtree", size: 13.5).weight(.medium))
         .foregroundColor(theme.textPrimary)
       if let tracked = task.actualMinutes {
-        Text("In Flow gemessen: \(TaskFormat.minutes(tracked))")
+        Text("Tracked in Flow: \(TaskFormat.minutes(tracked))")
           .font(.custom("Figtree", size: 12.5))
           .foregroundColor(theme.textSecondary)
       }
@@ -378,11 +382,14 @@ struct TaskDurationQuestion: View {
           .buttonStyle(.plain)
           .pointingHandCursor()
         }
-        Button(task.actualMinutes == nil ? "Weiß nicht" : "Passt so") { onAnswer(nil) }
-          .buttonStyle(.plain)
-          .font(.custom("Figtree", size: 13))
-          .foregroundColor(theme.textSecondary)
-          .pointingHandCursor()
+        Button(
+          task.actualMinutes == nil
+            ? String(localized: "Not sure") : String(localized: "Looks right")
+        ) { onAnswer(nil) }
+        .buttonStyle(.plain)
+        .font(.custom("Figtree", size: 13))
+        .foregroundColor(theme.textSecondary)
+        .pointingHandCursor()
       }
     }
     .padding(14)
@@ -407,8 +414,8 @@ struct DoneTaskRow: View {
       }
       .buttonStyle(.plain)
       .pointingHandCursor()
-      .help("Wieder öffnen")
-      .accessibilityLabel("\(task.title) wieder öffnen")
+      .help(String(localized: "Reopen"))
+      .accessibilityLabel("Reopen \(task.title)")
 
       Text(task.title)
         .font(.custom("Figtree", size: 13.5))
@@ -425,7 +432,7 @@ struct DoneTaskRow: View {
       .fixedSize()
       .font(.custom("Figtree", size: 12))
 
-      TaskIconButton(icon: "trash", label: "Löschen") { store.delete(task.id) }
+      TaskIconButton(icon: "trash", label: String(localized: "Delete")) { store.delete(task.id) }
     }
     .padding(.horizontal, 14)
   }
@@ -433,9 +440,10 @@ struct DoneTaskRow: View {
   private var timeText: String {
     switch (task.actualMinutes, task.plannedMinutes) {
     case (let actual?, let planned?):
-      return "\(TaskFormat.minutes(actual)), geplant \(TaskFormat.minutes(planned))"
+      return String(
+        localized: "\(TaskFormat.minutes(actual)), planned \(TaskFormat.minutes(planned))")
     case (let actual?, nil): return TaskFormat.minutes(actual)
-    default: return "Dauer eintragen"
+    default: return String(localized: "Add duration")
     }
   }
 }
@@ -461,10 +469,10 @@ struct NoteRow: View {
       .fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      TaskIconButton(icon: "arrow.up.circle", label: "Zur Aufgabe machen") {
+      TaskIconButton(icon: "arrow.up.circle", label: String(localized: "Turn into a task")) {
         store.change(note.id) { $0.kind = .task }
       }
-      TaskIconButton(icon: "trash", label: "Löschen") { store.delete(note.id) }
+      TaskIconButton(icon: "trash", label: String(localized: "Delete")) { store.delete(note.id) }
     }
     .padding(14)
     .modifier(TaskCardBackground())

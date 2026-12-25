@@ -64,7 +64,7 @@ enum SidebarIcon: CaseIterable {
         localized: "sidebar.weekly", defaultValue: "Weekly",
         comment: "Short sidebar label for the weekly recap view.")
     case .chat: return String(localized: "Chat")
-    case .tasks: return "Aufgaben"
+    case .tasks: return String(localized: "Tasks")
     case .flow: return String(localized: "Flow")
     case .agents: return String(localized: "Agents")
     case .bug: return String(localized: "Support")

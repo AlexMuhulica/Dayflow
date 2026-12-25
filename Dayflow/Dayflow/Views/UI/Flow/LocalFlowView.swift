@@ -108,14 +108,14 @@ struct LocalFlowView: View {
       switch mirror.snapshot.phase {
       case .active:
         return mirror.isDistracted
-          ? ("Abgelenkt", coral)
-          : ("Fokussiert", mint)
+          ? (String(localized: "Distracted"), coral)
+          : (String(localized: "Focused"), mint)
       case .onBreak:
-        return ("Pause", sky)
+        return (String(localized: "Break"), sky)
       case .ended:
-        return ("Abgeschlossen", peach)
+        return (String(localized: "Finished"), peach)
       case .idle:
-        return ("Lokal · Bereit", mint)
+        return (String(localized: "Local · Ready"), mint)
       }
     }()
 
@@ -153,11 +153,11 @@ struct LocalFlowView: View {
   private var setupCard: some View {
     VStack(alignment: .leading, spacing: 22) {
       VStack(alignment: .leading, spacing: 4) {
-        Text("Plane deine Fokus-Session")
+        Text("Plan your focus session")
           .font(.custom("InstrumentSerif-Regular", size: 28))
           .foregroundColor(.white)
         Text(
-          "Lege fest, woran du arbeiten willst. Flow beobachtet während der Session lokal deinen Bildschirm und erinnert dich freundlich, wenn du abdriftest."
+          "Decide what you want to work on. During the session, Flow checks your screen and gives you a friendly reminder when you drift off."
         )
         .font(.custom("Figtree", size: 13.5))
         .foregroundColor(.white.opacity(0.82))
@@ -179,7 +179,7 @@ struct LocalFlowView: View {
           HStack(spacing: 8) {
             Image(systemName: "play.fill")
               .font(.system(size: 12, weight: .semibold))
-            Text("Flow-Session starten")
+            Text("Start Flow session")
               .font(.custom("Figtree", size: 14).weight(.semibold))
           }
           .foregroundColor(.white)
@@ -198,7 +198,7 @@ struct LocalFlowView: View {
           HStack(spacing: 6) {
             Image(systemName: "eye")
               .font(.system(size: 12))
-            Text("Overlay testen")
+            Text("Test overlay")
               .font(.custom("Figtree", size: 13).weight(.medium))
           }
           .foregroundColor(.white.opacity(0.9))
@@ -219,12 +219,15 @@ struct LocalFlowView: View {
   private func goalsSection(isActiveSession: Bool) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
-        Text(isActiveSession ? "Aktuelle Ziele" : "Ziele für diese Session")
-          .font(.custom("Figtree", size: 13).weight(.semibold))
-          .foregroundColor(.white.opacity(0.9))
+        Text(
+          isActiveSession
+            ? String(localized: "Current goals") : String(localized: "Goals for this session")
+        )
+        .font(.custom("Figtree", size: 13).weight(.semibold))
+        .foregroundColor(.white.opacity(0.9))
         Spacer()
         if store.tasks.contains(where: \.isCompleted) {
-          Button("Erledigte entfernen") {
+          Button("Remove completed") {
             store.clearCompletedTasks()
           }
           .buttonStyle(.plain)
@@ -235,7 +238,7 @@ struct LocalFlowView: View {
       }
 
       HStack(spacing: 8) {
-        TextField("Was möchtest du schaffen? (Enter zum Hinzufügen)", text: $newGoalText)
+        TextField("What do you want to get done? (Press Enter to add)", text: $newGoalText)
           .textFieldStyle(.plain)
           .font(.custom("Figtree", size: 13.5))
           .foregroundColor(.white)
@@ -267,7 +270,7 @@ struct LocalFlowView: View {
 
       if store.tasks.isEmpty {
         Text(
-          "Optional – ohne feste Ziele erkennt Flow automatisch fokussierte Arbeit vs. Ablenkung."
+          "Optional. Without goals, Flow decides on its own what is focused work and what is a distraction."
         )
         .font(.custom("Figtree", size: 12))
         .foregroundColor(.white.opacity(0.58))
@@ -292,7 +295,7 @@ struct LocalFlowView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
               if task.completedByFlow {
-                Text("von Flow erkannt")
+                Text("noticed by Flow")
                   .font(.custom("Figtree", size: 10.5).weight(.medium))
                   .foregroundColor(mint)
                   .padding(.horizontal, 7)
@@ -322,19 +325,19 @@ struct LocalFlowView: View {
 
   private var durationSection: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("Dauer")
+      Text("Duration")
         .font(.custom("Figtree", size: 13).weight(.semibold))
         .foregroundColor(.white.opacity(0.9))
 
       HStack(spacing: 8) {
         ForEach(Self.durationPresets, id: \.self) { minutes in
           let selected = !store.alwaysOn && store.durationMinutes == minutes
-          pillChoice("\(minutes) Min", selected: selected) {
+          pillChoice(String(localized: "\(minutes) min"), selected: selected) {
             store.alwaysOn = false
             store.durationMinutes = minutes
           }
         }
-        pillChoice("Offen", selected: store.alwaysOn) {
+        pillChoice(String(localized: "Open-ended"), selected: store.alwaysOn) {
           store.alwaysOn = true
         }
       }
@@ -343,27 +346,27 @@ struct LocalFlowView: View {
 
   private var alertStyleSection: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text("Erinnerungs-Stil")
+      Text("Reminder style")
         .font(.custom("Figtree", size: 13).weight(.semibold))
         .foregroundColor(.white.opacity(0.9))
 
       HStack(spacing: 10) {
         alertStyleCard(
           style: .quiet,
-          title: "Leise",
-          subtitle: "Keine Pop-ups, nur stilles Protokoll.",
+          title: String(localized: "Quiet"),
+          subtitle: String(localized: "No pop-ups, only a silent log."),
           icon: "moon.zzz"
         )
         alertStyleCard(
           style: .friendly,
-          title: "Freundlich",
-          subtitle: "Lockere Hinweise mit Pausen dazwischen.",
+          title: String(localized: "Friendly"),
+          subtitle: String(localized: "Relaxed nudges with gaps in between."),
           icon: "face.smiling"
         )
         alertStyleCard(
           style: .feisty,
-          title: "Streng",
-          subtitle: "Direkt und hartnäckig alle 2 Minuten.",
+          title: String(localized: "Strict"),
+          subtitle: String(localized: "Direct and persistent, every 2 minutes."),
           icon: "flame"
         )
       }
@@ -416,7 +419,7 @@ struct LocalFlowView: View {
         HStack(spacing: 6) {
           Image(systemName: showOptions ? "chevron.down" : "chevron.right")
             .font(.system(size: 10, weight: .semibold))
-          Text("Weitere Optionen (Overlay-Position & Prüf-Intervall)")
+          Text("More options (overlay position and check interval)")
             .font(.custom("Figtree", size: 12.5).weight(.medium))
         }
         .foregroundColor(.white.opacity(0.75))
@@ -439,7 +442,7 @@ struct LocalFlowView: View {
           }
 
           HStack(spacing: 8) {
-            Text("Intervall:")
+            Text("Interval:")
               .font(.custom("Figtree", size: 12))
               .foregroundColor(.white.opacity(0.75))
               .frame(width: 72, alignment: .leading)
@@ -488,11 +491,12 @@ struct LocalFlowView: View {
 
         // Live metrics strip
         HStack(spacing: 10) {
-          metricPill(title: "Fokus-Quote", value: "\(focusPct)%", accent: mint)
+          metricPill(title: String(localized: "Focus rate"), value: "\(focusPct)%", accent: mint)
           metricPill(
-            title: "Fokussiert", value: Self.formatDuration(metrics.focusedSeconds), accent: .white)
+            title: String(localized: "Focused"), value: Self.formatDuration(metrics.focusedSeconds),
+            accent: .white)
           metricPill(
-            title: "Ablenkungen",
+            title: String(localized: "Distractions"),
             value:
               metrics.distractionCount == 0
               ? "0"
@@ -510,7 +514,7 @@ struct LocalFlowView: View {
               HStack(spacing: 6) {
                 Image(systemName: "play.fill")
                   .font(.system(size: 12))
-                Text("Weiterarbeiten")
+                Text("Back to work")
                   .font(.custom("Figtree", size: 13.5).weight(.semibold))
               }
               .foregroundColor(.white)
@@ -523,14 +527,14 @@ struct LocalFlowView: View {
             .pointingHandCursor()
           } else {
             Menu {
-              Button("5 Minuten Pause") { store.startBreak(minutes: 5) }
-              Button("10 Minuten Pause") { store.startBreak(minutes: 10) }
-              Button("15 Minuten Pause") { store.startBreak(minutes: 15) }
+              Button("5-minute break") { store.startBreak(minutes: 5) }
+              Button("10-minute break") { store.startBreak(minutes: 10) }
+              Button("15-minute break") { store.startBreak(minutes: 15) }
             } label: {
               HStack(spacing: 6) {
                 Image(systemName: "cup.and.saucer.fill")
                   .font(.system(size: 12))
-                Text("Pause")
+                Text("Break")
                   .font(.custom("Figtree", size: 13.5).weight(.medium))
               }
               .foregroundColor(.white)
@@ -548,7 +552,7 @@ struct LocalFlowView: View {
               HStack(spacing: 6) {
                 Image(systemName: "camera.viewfinder")
                   .font(.system(size: 12))
-                Text("Jetzt prüfen")
+                Text("Check now")
                   .font(.custom("Figtree", size: 13.5).weight(.medium))
               }
               .foregroundColor(.white)
@@ -568,7 +572,7 @@ struct LocalFlowView: View {
             HStack(spacing: 6) {
               Image(systemName: "stop.fill")
                 .font(.system(size: 11))
-              Text("Session beenden")
+              Text("End session")
                 .font(.custom("Figtree", size: 13.5).weight(.semibold))
             }
             .foregroundColor(.white)
@@ -587,7 +591,7 @@ struct LocalFlowView: View {
 
         if !timeline.entries.isEmpty {
           Divider().overlay(Color.white.opacity(0.14))
-          timelineSection(entries: timeline.entries, title: "Live-Aktivitätsverlauf")
+          timelineSection(entries: timeline.entries, title: String(localized: "Live activity"))
         }
 
         Divider().overlay(Color.white.opacity(0.14))
@@ -601,7 +605,7 @@ struct LocalFlowView: View {
               HStack(spacing: 6) {
                 Image(systemName: showAgentLog ? "chevron.down" : "chevron.right")
                   .font(.system(size: 10, weight: .semibold))
-                Text("Agent-Protokoll (\(agent.transcript.count))")
+                Text("Agent log (\(agent.transcript.count))")
                   .font(.custom("Figtree", size: 12.5).weight(.medium))
               }
               .foregroundColor(.white.opacity(0.8))
@@ -612,7 +616,7 @@ struct LocalFlowView: View {
             Spacer()
 
             if mirror.snapshot.phase == .active {
-              Button("Test-Ablenkung") {
+              Button("Test distraction") {
                 mirror.simulateDistraction()
               }
               .buttonStyle(.plain)
@@ -624,7 +628,7 @@ struct LocalFlowView: View {
 
           if showAgentLog {
             if agent.transcript.isEmpty {
-              Text("Noch keine Checks protokolliert – der erste Screenshot läuft in Kürze.")
+              Text("No checks logged yet. The first screenshot comes shortly.")
                 .font(.custom("Figtree", size: 12))
                 .foregroundColor(.white.opacity(0.6))
             } else {
@@ -655,15 +659,16 @@ struct LocalFlowView: View {
 
   private var timerHeading: String {
     if mirror.snapshot.phase == .onBreak {
-      return "Pause läuft"
+      return String(localized: "On a break")
     }
-    return mirror.snapshot.alwaysOn ? "Verstrichene Fokus-Zeit" : "Verbleibende Zeit"
+    return mirror.snapshot.alwaysOn
+      ? String(localized: "Focus time so far") : String(localized: "Time left")
   }
 
   private var agentStatusSubtitle: String {
     if let last = agent.lastTickAt {
       let secondsAgo = max(0, Int(Date().timeIntervalSince(last)))
-      return "\(agent.statusLine) · Letzter Check vor \(secondsAgo)s"
+      return String(localized: "\(agent.statusLine) · Last check \(secondsAgo)s ago")
     }
     return agent.statusLine
   }
@@ -686,9 +691,12 @@ struct LocalFlowView: View {
     VStack(alignment: .leading, spacing: 20) {
       HStack(alignment: .top) {
         VStack(alignment: .leading, spacing: 4) {
-          Text(isHistoryDetail ? "Session-Rückblick" : "Session abgeschlossen")
-            .font(.custom("InstrumentSerif-Regular", size: 28))
-            .foregroundColor(.white)
+          Text(
+            isHistoryDetail
+              ? String(localized: "Session review") : String(localized: "Session finished")
+          )
+          .font(.custom("InstrumentSerif-Regular", size: 28))
+          .foregroundColor(.white)
           Text(Self.formatSessionRange(start: record.startedAt, end: record.endedAt))
             .font(.custom("Figtree", size: 13))
             .foregroundColor(.white.opacity(0.75))
@@ -698,7 +706,7 @@ struct LocalFlowView: View {
           Button {
             inspectedSession = nil
           } label: {
-            Text("Zurück")
+            Text("Back")
               .font(.custom("Figtree", size: 13).weight(.medium))
               .foregroundColor(.white)
               .padding(.horizontal, 14)
@@ -711,11 +719,13 @@ struct LocalFlowView: View {
       }
 
       HStack(spacing: 10) {
-        metricPill(title: "Fokus-Quote", value: "\(record.focusPercentage)%", accent: mint)
         metricPill(
-          title: "Fokussiert", value: Self.formatDuration(record.focusedSeconds), accent: .white)
+          title: String(localized: "Focus rate"), value: "\(record.focusPercentage)%", accent: mint)
         metricPill(
-          title: "Ablenkungen",
+          title: String(localized: "Focused"), value: Self.formatDuration(record.focusedSeconds),
+          accent: .white)
+        metricPill(
+          title: String(localized: "Distractions"),
           value:
             record.distractionCount == 0
             ? "0"
@@ -724,7 +734,8 @@ struct LocalFlowView: View {
         )
         if record.breakSeconds > 0 {
           metricPill(
-            title: "Pausen", value: Self.formatDuration(record.breakSeconds), accent: sky)
+            title: String(localized: "Breaks"), value: Self.formatDuration(record.breakSeconds),
+            accent: sky)
         }
       }
 
@@ -744,7 +755,7 @@ struct LocalFlowView: View {
 
       if !record.completedGoals.isEmpty {
         VStack(alignment: .leading, spacing: 8) {
-          Text("Erledigte Ziele")
+          Text("Completed goals")
             .font(.custom("Figtree", size: 13).weight(.semibold))
             .foregroundColor(.white.opacity(0.9))
           VStack(spacing: 6) {
@@ -767,10 +778,10 @@ struct LocalFlowView: View {
 
       if !record.entries.isEmpty {
         Divider().overlay(Color.white.opacity(0.14))
-        timelineSection(entries: record.entries, title: "Session-Zeitleiste")
+        timelineSection(entries: record.entries, title: String(localized: "Session timeline"))
       } else {
         Text(
-          "Für diese Session wurden noch keine Zeitleisten-Blöcke erstellt (Sessions unter ~1 Minute erzeugen noch keinen eigenen Verlauf)."
+          "This session has no timeline entries yet. Sessions under about a minute don't get one."
         )
         .font(.custom("Figtree", size: 12.5))
         .foregroundColor(.white.opacity(0.65))
@@ -780,7 +791,7 @@ struct LocalFlowView: View {
         Button {
           store.resetToIdle()
         } label: {
-          Text("Neue Session planen")
+          Text("Plan a new session")
             .font(.custom("Figtree", size: 14).weight(.semibold))
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
@@ -828,7 +839,7 @@ struct LocalFlowView: View {
               }
 
               if let done = entry.completedTasks, !done.isEmpty {
-                Text("Erledigt: \(done.joined(separator: ", "))")
+                Text("Done: \(done.joined(separator: ", "))")
                   .font(.custom("Figtree", size: 11))
                   .foregroundColor(mint)
               }
@@ -841,9 +852,11 @@ struct LocalFlowView: View {
               )
               .font(.system(size: 11, design: .monospaced))
               .foregroundColor(.white.opacity(0.75))
-              Text(Self.formatDuration(max(1, Int(entry.endedAt.timeIntervalSince(entry.startedAt)))))
-                .font(.custom("Figtree", size: 11))
-                .foregroundColor(.white.opacity(0.55))
+              Text(
+                Self.formatDuration(max(1, Int(entry.endedAt.timeIntervalSince(entry.startedAt))))
+              )
+              .font(.custom("Figtree", size: 11))
+              .foregroundColor(.white.opacity(0.55))
             }
           }
           .padding(.horizontal, 12)
@@ -879,7 +892,7 @@ struct LocalFlowView: View {
 
   private var historySection: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("Letzte Sessions")
+      Text("Recent sessions")
         .font(.custom("Figtree", size: 13).weight(.semibold))
         .foregroundColor(.white.opacity(0.88))
 
@@ -895,7 +908,7 @@ struct LocalFlowView: View {
                   .foregroundColor(.white)
                 Text(
                   record.goals.isEmpty
-                    ? "Offene Fokus-Session"
+                    ? String(localized: "Open-ended focus session")
                     : record.goals.prefix(2).joined(separator: " · ")
                 )
                 .font(.custom("Figtree", size: 11.5))
@@ -904,7 +917,7 @@ struct LocalFlowView: View {
               }
               .frame(maxWidth: .infinity, alignment: .leading)
 
-              Text("\(record.focusPercentage)% Fokus")
+              Text("\(record.focusPercentage)% focus")
                 .font(.custom("Figtree", size: 12).weight(.semibold))
                 .foregroundColor(record.focusPercentage >= 80 ? mint : peach)
 
@@ -979,7 +992,8 @@ struct LocalFlowView: View {
 
   private var glassCardBackground: some View {
     let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-    return shape
+    return
+      shape
       .fill(.ultraThinMaterial)
       .environment(\.colorScheme, .dark)
       .overlay(

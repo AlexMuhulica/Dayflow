@@ -11,9 +11,17 @@ import SwiftUI
 
 struct AntigravityUsageCardView: View {
   enum Window: String, CaseIterable {
-    case fiveHours = "5 Std."
-    case today = "Heute"
-    case sevenDays = "7 Tage"
+    case fiveHours
+    case today
+    case sevenDays
+
+    var displayName: String {
+      switch self {
+      case .fiveHours: return String(localized: "5 hr")
+      case .today: return String(localized: "Today")
+      case .sevenDays: return String(localized: "7 days")
+      }
+    }
 
     func cutoff(now: Date = Date()) -> Date {
       switch self {
@@ -37,15 +45,15 @@ struct AntigravityUsageCardView: View {
 
     VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Text("Dayflow-Verbrauch (nur diese App)")
+        Text("Dayflow usage (this app only)")
           .font(.custom("Figtree", size: 12.5).weight(.semibold))
           .foregroundColor(SettingsStyle.text)
 
         Spacer()
 
-        Picker("Zeitraum", selection: $selectedWindow) {
+        Picker("Period", selection: $selectedWindow) {
           ForEach(Window.allCases, id: \.self) { window in
-            Text(window.rawValue).tag(window)
+            Text(window.displayName).tag(window)
           }
         }
         .pickerStyle(.segmented)
@@ -55,22 +63,26 @@ struct AntigravityUsageCardView: View {
 
       HStack(spacing: 10) {
         statBox(
-          title: "Aufrufe",
+          title: String(localized: "Calls"),
           value: "\(summary.calls)",
           subtitle: selectedWindow.rawValue
         )
         statBox(
-          title: "Input (neu)",
+          title: String(localized: "Input (new)"),
           value: AntigravityUsageStore.formatTokenCount(summary.inputTokens),
           subtitle: summary.inputTokens > 0
-            ? "\(summary.cacheHitPercentage)% Cache" : "kein Cache"
+            ? String(localized: "\(summary.cacheHitPercentage)% cached")
+            : String(localized: "no cache")
         )
         statBox(
           title: "Output",
           value: AntigravityUsageStore.formatTokenCount(summary.outputTokens),
           subtitle: summary.thinkingTokens > 0
-            ? "inkl. \(AntigravityUsageStore.formatTokenCount(summary.thinkingTokens)) Thinking"
-            : "Gesamt: \(AntigravityUsageStore.formatTokenCount(summary.totalTokens))"
+            ? String(
+              localized:
+                "incl. \(AntigravityUsageStore.formatTokenCount(summary.thinkingTokens)) thinking")
+            : String(
+              localized: "Total: \(AntigravityUsageStore.formatTokenCount(summary.totalTokens))")
         )
       }
 
@@ -86,7 +98,7 @@ struct AntigravityUsageCardView: View {
                 .font(.custom("Figtree", size: 11.5).monospacedDigit())
                 .foregroundColor(SettingsStyle.secondary)
               Text(
-                "\(AntigravityUsageStore.formatTokenCount(item.summary.inputTokens)) neu / \(AntigravityUsageStore.formatTokenCount(item.summary.outputTokens)) out"
+                "\(AntigravityUsageStore.formatTokenCount(item.summary.inputTokens)) new / \(AntigravityUsageStore.formatTokenCount(item.summary.outputTokens)) out"
               )
               .font(.custom("Figtree", size: 11.5).monospacedDigit())
               .foregroundColor(SettingsStyle.meta)
@@ -95,7 +107,7 @@ struct AntigravityUsageCardView: View {
         }
         .padding(.top, 2)
       } else {
-        Text("In diesem Zeitraum wurden noch keine Dayflow-Aufrufe über `agy` protokolliert.")
+        Text("No Dayflow calls through `agy` were logged in this period yet.")
           .font(.custom("Figtree", size: 11.5))
           .foregroundColor(SettingsStyle.meta)
       }
@@ -104,12 +116,12 @@ struct AntigravityUsageCardView: View {
 
       HStack(alignment: .top) {
         VStack(alignment: .leading, spacing: 4) {
-          Text("Antigravity Account-Kontingent (gesamt)")
+          Text("Antigravity account quota (total)")
             .font(.custom("Figtree", size: 11.5).weight(.medium))
             .foregroundColor(SettingsStyle.secondary)
 
           if isLoadingQuota {
-            Text("Lade `agy usage`…")
+            Text("Loading `agy usage`…")
               .font(.custom("Figtree", size: 11))
               .foregroundColor(SettingsStyle.meta)
           } else if !quotaLines.isEmpty {
@@ -119,7 +131,7 @@ struct AntigravityUsageCardView: View {
                 .foregroundColor(SettingsStyle.meta)
             }
           } else {
-            Text("Klicke auf Aktualisieren, um das aktuelle 5h-/Wochen-Limit zu laden.")
+            Text("Click Refresh to load the current 5-hour and weekly limits.")
               .font(.custom("Figtree", size: 11))
               .foregroundColor(SettingsStyle.meta)
           }
@@ -128,7 +140,7 @@ struct AntigravityUsageCardView: View {
         Spacer()
 
         VStack(alignment: .trailing, spacing: 6) {
-          Button(isLoadingQuota ? "Lädt…" : "Aktualisieren") {
+          Button(isLoadingQuota ? String(localized: "Loading…") : String(localized: "Refresh")) {
             refreshQuota()
           }
           .buttonStyle(.plain)
@@ -138,7 +150,7 @@ struct AntigravityUsageCardView: View {
           .pointingHandCursor()
 
           if !store.entries.isEmpty {
-            Button("Log leeren") {
+            Button("Clear log") {
               store.clear()
             }
             .buttonStyle(.plain)

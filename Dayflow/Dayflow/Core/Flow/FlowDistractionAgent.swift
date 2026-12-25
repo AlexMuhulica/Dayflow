@@ -230,7 +230,7 @@ final class FlowDistractionAgent: ObservableObject {
 
   /// Human-readable label for whichever engine/model will watch the next session.
   static var activeModelSummary: String {
-    guard let engine = Engine.current() else { return "Nicht unterstützt" }
+    guard let engine = Engine.current() else { return String(localized: "Not supported") }
     switch engine {
     case .codex: return "ChatGPT (\(FlowAgentSettings.shared.model))"
     case .claude: return "Claude (\(claudeModel))"
