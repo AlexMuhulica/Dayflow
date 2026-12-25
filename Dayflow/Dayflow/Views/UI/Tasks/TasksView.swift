@@ -26,6 +26,7 @@ struct TasksView: View {
       VStack(alignment: .leading, spacing: 28) {
         header
         brainDumpCard
+        PlanSection()
         if !store.suggestions.isEmpty { suggestionsSection }
         openSection
         if !store.notes.isEmpty { notesSection }

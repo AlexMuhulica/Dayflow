@@ -23,6 +23,8 @@
 	<string>$(DAYFLOW_BACKEND_URL)</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Dayflow uses Automation to reopen your agent sessions in the terminal and to send emails you approve through Mail.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Dayflow reads your calendar to find free time and writes focus time for your tasks into its own calendar. Your own events are never changed.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dayflow listens while you talk to Flow about your plan. Audio is only used for that conversation.</string>
 	<key>NSScreenCaptureUsageDescription</key>

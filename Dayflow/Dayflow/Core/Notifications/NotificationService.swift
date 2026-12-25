@@ -119,7 +119,8 @@ final class NotificationService: NSObject, ObservableObject {
       UNNotificationCategory(
         identifier: Self.providerProblemSignInCategory,
         actions: [signIn, later],
-        intentIdentifiers: [])
+        intentIdentifiers: []),
+      Self.planBlockCategory,
     ])
   }
 
@@ -145,7 +146,8 @@ final class NotificationService: NSObject, ObservableObject {
 
   /// Every message of the assistant. Asks for permission the first time there is something to say.
   func notifyAssistant(
-    identifier: String, title: String, body: String, userInfo: [String: String] = [:]
+    identifier: String, title: String, body: String, userInfo: [String: String] = [:],
+    category: String? = nil
   ) {
     Task {
       var status = await authorizationStatus()
@@ -159,6 +161,7 @@ final class NotificationService: NSObject, ObservableObject {
       content.body = body
       content.sound = .default
       content.userInfo = userInfo
+      if let category { content.categoryIdentifier = category }
       do {
         try await center.add(
           UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
@@ -170,7 +173,7 @@ final class NotificationService: NSObject, ObservableObject {
 
   /// Dayflow counts as in front only with a window on screen. An active app with every window
   /// closed shows the user nothing.
-  private var isDayflowInFront: Bool {
+  var isDayflowInFront: Bool {
     NSApp.isActive
       && NSApp.windows.contains { $0.isVisible && !$0.isMiniaturized && $0.canBecomeMain }
   }
@@ -591,6 +594,7 @@ extension NotificationService: UNUserNotificationCenterDelegate {
     let isProviderProblemNotification = identifier.hasPrefix("provider.")
     let isAssistantNotification = identifier.hasPrefix("assistant.")
     let taskID = response.notification.request.content.userInfo["task_id"] as? String
+    let blockID = response.notification.request.content.userInfo["block_id"] as? String
     let actionIdentifier = response.actionIdentifier
     let signInProvider =
       (response.notification.request.content.userInfo["sign_in_provider"]
@@ -623,6 +627,11 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         // If the main window is still opening, it picks the request up when it appears.
         ProviderProblemCenter.shared.showCardAgain()
       } else if isAssistantNotification {
+        guard actionIdentifier != UNNotificationDismissActionIdentifier else { return }
+        if actionIdentifier == Self.startFocusAction, let blockID {
+          PlanStore.shared.startFocus(blockID: blockID)
+          return
+        }
         if let taskID { TaskAssistStore.shared.presentedTaskID = taskID }
         AppDelegate.pendingNotificationNavigationDestination = .tasks
         activateAppForNotificationTap()

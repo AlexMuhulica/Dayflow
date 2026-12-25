@@ -423,6 +423,16 @@
         }
       }
     },
+    "%@ planned, until %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ geplant, bis %@."
+          }
+        }
+      }
+    },
     "- %lldm" : {
       "localizations" : {
         "de" : {
@@ -11058,6 +11068,16 @@
         }
       }
     },
+    "And %lld more." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Und %lld weitere."
+          }
+        }
+      }
+    },
     "Another Dayflow account request is already running." : {
       "localizations" : {
         "de" : {
@@ -12163,6 +12183,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "助理"
+          }
+        }
+      }
+    },
+    "At most per day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens pro Tag"
           }
         }
       }
@@ -14002,6 +14032,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "日曆"
+          }
+        }
+      }
+    },
+    "Calendars that block time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender, die Zeit blockieren"
           }
         }
       }
@@ -25969,6 +26009,16 @@
         }
       }
     },
+    "Dayflow could not create its calendar. Check the accounts in Calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow konnte seinen Kalender nicht anlegen. Prüfe die Accounts in der Kalender-App."
+          }
+        }
+      }
+    },
     "Dayflow couldn't find the %@ command-line tool on this Mac, so it can't sign you in. Install it again or pick another provider in Settings." : {
       "localizations" : {
         "de" : {
@@ -26399,6 +26449,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayflow übernimmt die Vorarbeit. Halte die Maustaste gedrückt für andere Möglichkeiten."
+          }
+        }
+      }
+    },
+    "Dayflow has no access to your calendar. Allow “Full access” for Dayflow." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow hat keinen Zugriff auf deinen Kalender. Erlaube „Voller Zugriff“ für Dayflow."
           }
         }
       }
@@ -28154,6 +28214,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "dayflow_backend"
+          }
+        }
+      }
+    },
+    "Days off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freie Tage"
           }
         }
       }
@@ -33258,6 +33328,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geschätzt"
+          }
+        }
+      }
+    },
+    "Event" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin"
           }
         }
       }
@@ -41208,6 +41288,26 @@
         }
       }
     },
+    "I changed your plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe deinen Plan geändert"
+          }
+        }
+      }
+    },
+    "I changed your plan in %lld places" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe deinen Plan an %lld Stellen geändert"
+          }
+        }
+      }
+    },
     "I don't have a code" : {
       "localizations" : {
         "de" : {
@@ -41342,6 +41442,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "我有邀請碼"
+          }
+        }
+      }
+    },
+    "I planned %lld focus blocks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe %lld Fokusblöcke geplant"
+          }
+        }
+      }
+    },
+    "I planned 1 focus block" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe 1 Fokusblock geplant"
           }
         }
       }
@@ -43328,6 +43448,16 @@
         }
       }
     },
+    "It puts your tasks into free time, in a calendar of its own, and adjusts when something comes up. Your own events are never changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow legt deine Aufgaben in freie Zeiten, in einem eigenen Kalender, und passt den Plan an, wenn etwas dazwischenkommt. Deine eigenen Termine werden nie geändert."
+          }
+        }
+      }
+    },
     "It quietly records your screen while you work and keeps the recordings on this Mac. Pause or resume anytime from the Dayflow icon in your menu bar." : {
       "localizations" : {
         "de" : {
@@ -43934,6 +44064,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "保留"
+          }
+        }
+      }
+    },
+    "Keep a break free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Pause freihalten"
+          }
+        }
+      }
+    },
+    "Keep free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freihalten"
           }
         }
       }
@@ -45137,6 +45287,16 @@
         }
       }
     },
+    "Length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        }
+      }
+    },
     "Let Codex, Claude, Cursor, and other AI tools read your Dayflow timeline. " : {
       "extractionState" : "stale",
       "localizations" : {
@@ -45226,6 +45386,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "允許 Codex、Claude、Cursor 和其他 AI 工具讀取你的 Dayflow 時間軸。連線會儲存至各工具的使用者設定中，因此此 Mac 上的所有專案都可使用 Dayflow。除了你在自己的對話中傳送的內容外，任何資料都不會離開你的 Mac。"
+          }
+        }
+      }
+    },
+    "Let Dayflow move it again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow darf es wieder verschieben"
+          }
+        }
+      }
+    },
+    "Let Dayflow plan your focus time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass Dayflow deine Fokuszeit planen"
           }
         }
       }
@@ -47942,6 +48122,16 @@
         }
       }
     },
+    "More for %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr zu %@"
+          }
+        }
+      }
+    },
     "more like %@ from experience" : {
       "localizations" : {
         "de" : {
@@ -48603,6 +48793,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "中性"
+          }
+        }
+      }
+    },
+    "Never plan this task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aufgabe nie einplanen"
+          }
+        }
+      }
+    },
+    "Never planned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie eingeplant"
           }
         }
       }
@@ -51023,6 +51233,16 @@
         }
       }
     },
+    "Not enough free time before the due date: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor der Frist ist nicht genug Zeit frei: %@"
+          }
+        }
+      }
+    },
     "Not found" : {
       "localizations" : {
         "de" : {
@@ -51319,6 +51539,16 @@
         }
       }
     },
+    "Not today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute nicht"
+          }
+        }
+      }
+    },
     "Not useful yet" : {
       "localizations" : {
         "de" : {
@@ -51437,6 +51667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nichts offen."
+          }
+        }
+      }
+    },
+    "Nothing planned. New tasks show up here by themselves." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts geplant. Neue Aufgaben erscheinen hier von selbst."
           }
         }
       }
@@ -52945,6 +53185,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "開啟錄製檔案夾"
+          }
+        }
+      }
+    },
+    "Open settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
           }
         }
       }
@@ -55561,6 +55811,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plane deine Fokus-Session"
+          }
+        }
+      }
+    },
+    "Planned by Dayflow. If you move this, Dayflow keeps your time. If you delete it, Dayflow leaves the task alone for today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Dayflow geplant. Wenn du das verschiebst, behält Dayflow deine Zeit. Wenn du es löschst, lässt Dayflow die Aufgabe für heute in Ruhe."
           }
         }
       }
@@ -65519,6 +65779,16 @@
         }
       }
     },
+    "Show the whole week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Woche anzeigen"
+          }
+        }
+      }
+    },
     "sidebar.daily" : {
       "comment" : "Short sidebar label for the daily recap view.",
       "localizations" : {
@@ -67290,6 +67560,16 @@
         }
       }
     },
+    "Something more urgent needed the time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas Dringenderes brauchte die Zeit."
+          }
+        }
+      }
+    },
     "Something went wrong" : {
       "localizations" : {
         "de" : {
@@ -68075,6 +68355,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flow-Session starten"
+          }
+        }
+      }
+    },
+    "Start focus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus starten"
           }
         }
       }
@@ -72162,6 +72452,16 @@
         }
       }
     },
+    "The Dayflow calendar is gone, so planning is paused. “Try again” makes a new one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dayflow-Kalender ist weg, deshalb pausiert die Planung. „Erneut versuchen“ legt einen neuen an."
+          }
+        }
+      }
+    },
     "The email is empty." : {
       "localizations" : {
         "de" : {
@@ -72592,6 +72892,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "模型傳回了 JSON，但與每日回顧結構描述不符。\n\n原始輸出：\n%@"
+          }
+        }
+      }
+    },
+    "The old time stays free." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die alte Zeit bleibt frei."
           }
         }
       }
@@ -73503,6 +73813,16 @@
         }
       }
     },
+    "This removes everything that hasn't started yet from the Dayflow calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das entfernt alles aus dem Dayflow-Kalender, was noch nicht begonnen hat."
+          }
+        }
+      }
+    },
     "This screen" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -74400,6 +74720,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "時間分布"
+          }
+        }
+      }
+    },
+    "Time for “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit für „%@“"
           }
         }
       }
@@ -77102,6 +77432,16 @@
         }
       }
     },
+    "Turn planning off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planung ausschalten"
+          }
+        }
+      }
+    },
     "Turn them on to continue. If you come back from System Settings, we'll check automatically." : {
       "localizations" : {
         "de" : {
@@ -78077,6 +78417,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "取消保留對話"
+          }
+        }
+      }
+    },
+    "Until" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis"
           }
         }
       }
@@ -82507,6 +82857,16 @@
         }
       }
     },
+    "Work hours and days off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitszeiten und freie Tage"
+          }
+        }
+      }
+    },
     "Working or waiting" : {
       "localizations" : {
         "de" : {
@@ -83439,6 +83799,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你現在就可以完成設定。Dayflow 會立即開始錄製，並在 %@ 搭配模型執行後產生你的時間軸。"
+          }
+        }
+      }
+    },
+    "You chose this time, so Dayflow leaves it alone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diese Zeit gewählt, deshalb lässt Dayflow sie in Ruhe"
+          }
+        }
+      }
+    },
+    "You didn't get to it before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist vorher nicht dazu gekommen."
           }
         }
       }
@@ -85335,6 +85715,16 @@
         }
       }
     },
+    "Your plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan"
+          }
+        }
+      }
+    },
     "Your preparation is ready" : {
       "localizations" : {
         "de" : {
@@ -85955,12 +86345,62 @@
         }
       }
     },
+    "“%@” gave way to “%@” and has no new time yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ musste „%@“ weichen und hat noch keine neue Zeit."
+          }
+        }
+      }
+    },
     "“%@” is not an email address." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“ ist keine E-Mail-Adresse."
+          }
+        }
+      }
+    },
+    "“%@” is off the plan for now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist vorerst nicht mehr im Plan."
+          }
+        }
+      }
+    },
+    "“%@” is planned: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist geplant: %@."
+          }
+        }
+      }
+    },
+    "“%@” moves to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ verschoben auf %@."
+          }
+        }
+      }
+    },
+    "“%@” took the old time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur alten Zeit steht jetzt „%@“ im Kalender."
           }
         }
       }
