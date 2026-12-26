@@ -243,7 +243,7 @@ extension MainView {
       .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .environmentObject(categoryStore)
       .opacity(contentOpacity)
-      .animation(timelineModeContentAnimation, value: timelineMode)
+      .animation(timelineModeLayoutAnimation, value: timelineMode)
     }
     .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }

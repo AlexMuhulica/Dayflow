@@ -63,6 +63,7 @@ struct ChatView: View {
         Group {
           if theme.isGlass {
             chatContent
+              .modifier(GlassSteadySidebar())
               .inspector(isPresented: glassChatPanel) {
                 glassChatInspector.inspectorColumnWidth(min: 260, ideal: 300, max: 420)
               }

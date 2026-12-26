@@ -182,17 +182,16 @@ struct WeeklyFocusHeatmapSection: View {
 
   private var gridAndAxis: some View {
     VStack(alignment: .leading, spacing: Design.axisTopSpacing) {
-      VStack(alignment: .leading, spacing: resolvedCellGap) {
-        ForEach(snapshot.rows) { row in
-          HStack(spacing: resolvedCellGap) {
-            ForEach(Array(row.values.enumerated()), id: \.offset) { entry in
-              RoundedRectangle(cornerRadius: 0.5, style: .continuous)
-                .fill(color(for: entry.element, rowValues: row.values, index: entry.offset))
-                .frame(width: cellWidth, height: Design.cellHeight)
-            }
+      WeeklyCellGrid(
+        rows: snapshot.rows.map { row in
+          row.values.enumerated().map { index, value in
+            color(for: value, rowValues: row.values, index: index)
           }
-        }
-      }
+        },
+        cellSize: CGSize(width: cellWidth, height: Design.cellHeight),
+        gap: resolvedCellGap,
+        cornerRadius: 0.5
+      )
       .frame(width: gridWidth, alignment: .leading)
 
       ZStack(alignment: .leading) {

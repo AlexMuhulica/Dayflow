@@ -143,18 +143,17 @@ struct WeeklyWorkflowSection: View {
 
   private var gridAndAxis: some View {
     VStack(alignment: .leading, spacing: Design.axisTopSpacing) {
-      VStack(alignment: .leading, spacing: Design.cellGap) {
-        ForEach(snapshot.rows) { row in
-          HStack(spacing: Design.cellGap) {
-            ForEach(Array(row.cells.enumerated()), id: \.element.id) { index, cell in
-              RoundedRectangle(cornerRadius: Design.cellCornerRadius, style: .continuous)
-                .fill(cellFill(for: cell))
-                .frame(width: cellWidth, height: Design.cellHeight)
-                .help(cellHelp(row: row, cell: cell, slotIndex: index))
-            }
-          }
-        }
-      }
+      WeeklyCellGrid(
+        rows: snapshot.rows.map { $0.cells.map(cellFill) },
+        cellSize: CGSize(width: cellWidth, height: Design.cellHeight),
+        gap: Design.cellGap,
+        cornerRadius: Design.cellCornerRadius,
+        help: usesScrollContainers
+          ? { row, column in
+            let row = snapshot.rows[row]
+            return cellHelp(row: row, cell: row.cells[column], slotIndex: column)
+          } : nil
+      )
       .frame(width: gridWidth, alignment: .leading)
 
       VStack(alignment: .leading, spacing: Design.axisLabelSpacing) {
