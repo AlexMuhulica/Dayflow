@@ -5,7 +5,8 @@ extension ClaudeProvider {
   // MARK: - Claude one-step timeline
 
   static func timelineModelConfiguration() -> (model: String, reasoningEffort: String?) {
-    (model: "haiku", reasoningEffort: "medium")
+    let choice = ClaudeModelPreferences.choice(for: .timeline)
+    return (model: choice.model.rawValue, reasoningEffort: choice.effort.rawValue)
   }
 
   private static var timelineFrameMaxHeight: Int { 1080 }

@@ -38,9 +38,10 @@ extension LLMService {
           options: ClaudeCLIStructuredOutputOptions(
             tools: webSearch ? "WebSearch" : "", jsonSchema: schemaText, name: "dayflow-task",
             allowedTools: webSearch ? ["WebSearch"] : [],
-            settingsJSON: #"{"effortLevel":"medium"}"#, settingSources: ""),
+            settingSources: ""),
           workingDirectory: FileManager.default.temporaryDirectory,
-          timeoutSeconds: timeout, tooLongMessage: tooLong, model: "sonnet"
+          timeoutSeconds: timeout, tooLongMessage: tooLong,
+          choice: ClaudeModelPreferences.choice(for: .taskWork)
         ).json
       }.value
 
