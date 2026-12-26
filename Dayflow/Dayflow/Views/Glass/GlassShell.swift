@@ -24,6 +24,7 @@ extension MainView {
       switch selectedIcon {
       case .timeline: glassTimeline
       case .chat: ChatPanelView()
+      case .agents: AgentPlaybackView()
       default: EmptyView()
       }
       glassPageWithoutInspector.modifier(GlassSteadySidebar())
@@ -40,10 +41,9 @@ extension MainView {
       switch selectedIcon {
       case .today: TodayView()
       case .tasks: TasksView()
-      case .timeline, .chat, .flow: Color.clear.allowsHitTesting(false)
+      case .timeline, .chat, .agents, .flow: Color.clear.allowsHitTesting(false)
       case .daily: DailyView(selectedDate: $selectedDate)
       case .weekly: WeeklyView()
-      case .agents: AgentPlaybackView()
       case .bug: BugReportView()
       case .settings: SettingsView()
       }

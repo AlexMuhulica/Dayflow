@@ -7,11 +7,17 @@ struct AgentPlaybackView: View {
   @ObservedObject private var host = AgentPlaybackHost.shared
   @AppStorage("agentsOnboardingCompleted") private var onboardingCompleted = false
   @State private var setupStarted = false
+  /// In the glass look, AgentPlayback's own page instead of Dayflow's.
+  @AppStorage("agentsShowsOriginalPage") private var showsOriginalPage = false
+
+  private var showsWebPage: Bool { !theme.isGlass || showsOriginalPage }
 
   var body: some View {
     Group {
       if !onboardingCompleted {
         onboarding
+      } else if !showsWebPage {
+        GlassAgentsView(showsOriginalPage: $showsOriginalPage)
       } else if let webView = host.webView {
         AgentPlaybackWebView(webView: webView, isDark: theme.isDark)
       } else {
@@ -39,7 +45,10 @@ struct AgentPlaybackView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
+    .glassToolbar { originalPageToolbar }
+    .onChange(of: showsWebPage) { _, shown in host.needsWebPage = shown }
     .onAppear {
+      host.needsWebPage = showsWebPage
       host.setTabSelected(true)
       host.usage.appear(foreground: NSApp.isActive)
       setupStarted = host.hasStarted
@@ -48,6 +57,18 @@ struct AgentPlaybackView: View {
     .onDisappear {
       host.usage.disappear()
       host.setTabSelected(false)
+    }
+  }
+
+  @ToolbarContentBuilder
+  private var originalPageToolbar: some ToolbarContent {
+    if onboardingCompleted, showsWebPage {
+      ToolbarItem(placement: .primaryAction) {
+        Button("Show Dayflow's view", systemImage: "arrow.uturn.backward") {
+          showsOriginalPage = false
+        }
+        .help("Show Dayflow's view")
+      }
     }
   }
 
@@ -177,7 +198,8 @@ final class AgentPlaybackHost: NSObject, ObservableObject, WKNavigationDelegate,
   private var version: String?
   private var isFallback = false
   private var timeout: Task<Void, Never>?
-  private var origin: URL?
+  /// Where the server answers, once it has started.
+  @Published private(set) var origin: URL?
   private let versionKey = "agentPlaybackLastWorkingVersion"
   let usage = AgentPlaybackUsage()
   private var launchStartedAt: TimeInterval?
@@ -191,7 +213,26 @@ final class AgentPlaybackHost: NSObject, ObservableObject, WKNavigationDelegate,
   private var tabSelected = false
   private var idleShutdown: Task<Void, Never>?
   private var stoppedWhileIdle = false
-  private weak var dashboardWindow: NSWindow?
+  weak var dashboardWindow: NSWindow?
+
+  /// AgentPlayback's own page. Dayflow's view only needs the server.
+  var needsWebPage = true {
+    didSet {
+      guard needsWebPage != oldValue else { return }
+      if needsWebPage {
+        if webView == nil, let origin { openWebPage(origin) }
+      } else if origin != nil {
+        closeWebPage()
+        if !pageLoaded { becameReady() }
+      }
+    }
+  }
+
+  /// Everything AgentPlayback stores.
+  nonisolated static var dataDirectory: URL {
+    FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("Dayflow/agents", isDirectory: true)
+  }
 
   private enum FailureCategory: String {
     case preparation
@@ -323,9 +364,7 @@ final class AgentPlaybackHost: NSObject, ObservableObject, WKNavigationDelegate,
       child.on('error', err => { console.error(err.stack ?? err.message); process.exit(1); });
       child.on('exit', (code, signal) => { console.error('DAYFLOW_CHILD_EXIT code=' + code + ' signal=' + signal); stop(); process.exit(code ?? 1); });
       """
-    let dataDirectory = FileManager.default.urls(
-      for: .applicationSupportDirectory, in: .userDomainMask)[0]
-      .appendingPathComponent("Dayflow/agents", isDirectory: true)
+    let dataDirectory = Self.dataDirectory
     // Run the wrapper from a file instead of `node -e`: some endpoint security tools
     // (e.g. SentinelOne) kill processes whose arguments look like overly long paths.
     // If the file can't be written, fall back to the inline script.
@@ -421,7 +460,7 @@ final class AgentPlaybackHost: NSObject, ObservableObject, WKNavigationDelegate,
       {
         serverPID = pid
       }
-      if webView == nil,
+      if origin == nil,
         let range = line.range(
           of: #"agentplayback is running at http://localhost:[0-9]+/"#, options: .regularExpression),
         let port = Int(line[range].split(separator: ":").last?.dropLast() ?? ""),
@@ -429,20 +468,31 @@ final class AgentPlaybackHost: NSObject, ObservableObject, WKNavigationDelegate,
         let url = URL(string: "http://127.0.0.1:\(port)/")
       {
         origin = url
-        let view = WKWebView()
-        view.setValue(false, forKey: "drawsBackground")
-        view.configuration.userContentController.addUserScript(
-          WKUserScript(
-            source: AgentPlaybackAppearance.script, injectionTime: .atDocumentEnd,
-            forMainFrameOnly: true))
-        view.navigationDelegate = self
-        view.uiDelegate = self
-        webView = view
-        view.load(URLRequest(url: url))
+        if needsWebPage { openWebPage(url) } else { becameReady() }
       }
     }
     output = String(output.suffix(16000))
     pendingOutput = String(pendingOutput.suffix(16000))
+  }
+
+  private func openWebPage(_ url: URL) {
+    let view = WKWebView()
+    view.setValue(false, forKey: "drawsBackground")
+    view.configuration.userContentController.addUserScript(
+      WKUserScript(
+        source: AgentPlaybackAppearance.script, injectionTime: .atDocumentEnd,
+        forMainFrameOnly: true))
+    view.navigationDelegate = self
+    view.uiDelegate = self
+    webView = view
+    view.load(URLRequest(url: url))
+  }
+
+  private func closeWebPage() {
+    webView?.stopLoading()
+    webView?.navigationDelegate = nil
+    webView?.uiDelegate = nil
+    webView = nil
   }
 
   private func exited(attempt id: UUID, status: Int32, reason: String) {
@@ -503,15 +553,16 @@ final class AgentPlaybackHost: NSObject, ObservableObject, WKNavigationDelegate,
     serverPID = nil
     if let process, process.isRunning { process.terminate() }
     process = nil
-    webView?.stopLoading()
-    webView?.navigationDelegate = nil
-    webView?.uiDelegate = nil
-    webView = nil
+    closeWebPage()
     origin = nil
   }
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
     guard webView === self.webView else { return }
+    becameReady()
+  }
+
+  private func becameReady() {
     if launchStartedAt != nil {
       var properties = launchProperties
       properties["outcome"] = "success"

@@ -2136,6 +2136,16 @@
         }
       }
     },
+    "%@ tokens" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Token"
+          }
+        }
+      }
+    },
     "%@ until your break ends." : {
       "localizations" : {
         "de" : {
@@ -10218,6 +10228,26 @@
         }
       }
     },
+    "Agent sessions: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agentensitzungen: %lld"
+          }
+        }
+      }
+    },
+    "AgentPlayback may have changed how it stores its data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielleicht speichert AgentPlayback seine Daten inzwischen anders."
+          }
+        }
+      }
+    },
     "AgentPlayback navigation failed: %@" : {
       "localizations" : {
         "de" : {
@@ -10450,6 +10480,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "代理程式"
+          }
+        }
+      }
+    },
+    "Agents active" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agenten im Einsatz"
           }
         }
       }
@@ -15075,6 +15115,16 @@
         }
       }
     },
+    "Change color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe ändern"
+          }
+        }
+      }
+    },
     "Change email" : {
       "localizations" : {
         "de" : {
@@ -19352,6 +19402,16 @@
         }
       }
     },
+    "Code written" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschriebener Code"
+          }
+        }
+      }
+    },
     "Codex" : {
       "localizations" : {
         "de" : {
@@ -20274,6 +20334,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Farbe"
+          }
+        }
+      }
+    },
+    "Color %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe %lld"
           }
         }
       }
@@ -23221,6 +23291,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "修正 Flow 的錯誤"
+          }
+        }
+      }
+    },
+    "Cost" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosten"
           }
         }
       }
@@ -41070,6 +41150,16 @@
         }
       }
     },
+    "Highlight waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten hervorheben"
+          }
+        }
+      }
+    },
     "Highlights" : {
       "localizations" : {
         "de" : {
@@ -46379,6 +46469,16 @@
         }
       }
     },
+    "Lines" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeilen"
+          }
+        }
+      }
+    },
     "Link" : {
       "localizations" : {
         "de" : {
@@ -47225,6 +47325,16 @@
         }
       }
     },
+    "Look for new sessions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Sitzungen suchen"
+          }
+        }
+      }
+    },
     "Looking for Claude Code on this Mac." : {
       "localizations" : {
         "de" : {
@@ -47267,6 +47377,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在這台 Mac 上尋找 Claude Code。"
+          }
+        }
+      }
+    },
+    "Looking for new sessions…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Sitzungen werden gesucht…"
           }
         }
       }
@@ -49012,6 +49132,16 @@
         }
       }
     },
+    "Most at the same time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens gleichzeitig"
+          }
+        }
+      }
+    },
     "Most common work patterns" : {
       "localizations" : {
         "de" : {
@@ -50567,6 +50697,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "代理程式尚無輸出。"
+          }
+        }
+      }
+    },
+    "No agents on this day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Agenten an diesem Tag"
           }
         }
       }
@@ -58550,6 +58690,16 @@
         }
       }
     },
+    "Projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte"
+          }
+        }
+      }
+    },
     "Prompt" : {
       "localizations" : {
         "de" : {
@@ -59720,6 +59870,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read it"
+          }
+        }
+      }
+    },
+    "Reading older days…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ältere Tage werden gelesen…"
+          }
+        }
+      }
+    },
+    "Reading the sessions of your agents…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sitzungen deiner Agenten werden gelesen…"
           }
         }
       }
@@ -65765,6 +65935,36 @@
         }
       }
     },
+    "Session without a title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung ohne Titel"
+          }
+        }
+      }
+    },
+    "Sessions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzungen"
+          }
+        }
+      }
+    },
+    "Sessions with Claude Code and Codex on this Mac show up here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier erscheinen Sitzungen mit Claude Code und Codex auf diesem Mac."
+          }
+        }
+      }
+    },
     "Set goals" : {
       "localizations" : {
         "de" : {
@@ -66567,6 +66767,16 @@
         }
       }
     },
+    "Show AgentPlayback's page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite von AgentPlayback anzeigen"
+          }
+        }
+      }
+    },
     "Show all %lld" : {
       "localizations" : {
         "de" : {
@@ -66665,6 +66875,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "顯示每日目標彈出視窗"
+          }
+        }
+      }
+    },
+    "Show Dayflow's view" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht von Dayflow anzeigen"
           }
         }
       }
@@ -70265,6 +70485,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "狀態：已停止 - 先前的批次失敗"
+          }
+        }
+      }
+    },
+    "Still running" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft noch"
           }
         }
       }
@@ -74799,6 +75029,16 @@
         }
       }
     },
+    "This day can't be shown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Tag kann nicht angezeigt werden"
+          }
+        }
+      }
+    },
     "This didn't work." : {
       "localizations" : {
         "de" : {
@@ -75885,6 +76125,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "週四"
+          }
+        }
+      }
+    },
+    "Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit"
           }
         }
       }
@@ -77340,6 +77590,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "切換記憶面板"
+          }
+        }
+      }
+    },
+    "Token usage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tokenverbrauch"
           }
         }
       }
@@ -81931,6 +82191,16 @@
         }
       }
     },
+    "Waiting for you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf dich"
+          }
+        }
+      }
+    },
     "Waiting for your OK" : {
       "localizations" : {
         "de" : {
@@ -83304,6 +83574,26 @@
         }
       }
     },
+    "What the tokens would cost through the API." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viel würden die Token über die API kosten."
+          }
+        }
+      }
+    },
+    "What the tokens would cost through the API. The prices of some models are missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viel würden die Token über die API kosten. Für einige Modelle fehlen die Preise."
+          }
+        }
+      }
+    },
     "What was wrong with this answer? If you're comfortable, include what you expected instead." : {
       "localizations" : {
         "de" : {
@@ -84284,6 +84574,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arbeitstage: %@"
+          }
+        }
+      }
+    },
+    "Working" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitet"
           }
         }
       }
