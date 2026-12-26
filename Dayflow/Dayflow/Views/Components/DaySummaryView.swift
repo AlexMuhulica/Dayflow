@@ -147,9 +147,10 @@ struct DaySummaryView: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      todayTargetsSection
+      if !theme.isGlass { todayTargetsSection }
 
       ScrollView {
+        if theme.isGlass { glassTargetsSection }
         VStack(alignment: .leading, spacing: Design.sectionSpacing) {
           daySoFarSection
 
@@ -378,6 +379,14 @@ struct DaySummaryView: View {
     .frame(height: Design.targetsHeight)
   }
 
+  private var glassTargetsSection: some View {
+    GlassDayGoals(
+      focusTarget: effectiveGoalPlan.focusTargetDuration, focusCategories: targetFocusCategories,
+      distractionLimit: effectiveGoalPlan.distractionLimitDuration,
+      distracted: totalDistractedTime, isOff: effectiveGoalPlan.isSkipped
+    ) { presentGoalFlow(source: "right_panel_set_goals") }
+  }
+
   private var canShowYesterdayGoalReview: Bool {
     guard explicitYesterdayGoalPlan?.isSkipped == false else { return false }
     return UserDefaults.standard.string(forKey: dayGoalReviewShownTimelineDayKey)
@@ -468,7 +477,9 @@ struct DaySummaryView: View {
     VStack(alignment: .leading, spacing: Design.donutSectionSpacing) {
       VStack(alignment: .leading, spacing: Design.headerSpacing) {
         Text("Your day so far")
-          .font(.custom("InstrumentSerif-Regular", size: 24))
+          .font(
+            theme.isGlass ? .title3.weight(.semibold) : .custom("InstrumentSerif-Regular", size: 24)
+          )
           .foregroundColor(theme.textPrimary)
       }
 

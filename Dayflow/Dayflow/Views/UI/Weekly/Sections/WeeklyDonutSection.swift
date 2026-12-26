@@ -25,7 +25,7 @@ struct WeeklyDonutSection: View {
   private enum Design {
     static let cardWidth: CGFloat = 461
     static let cardHeight: CGFloat = 300
-    static let cornerRadius: CGFloat = 4
+    static var cornerRadius: CGFloat { DayflowCorner.card(4) }
     static let borderColor = WeeklyPalette.cardBorder
     @MainActor static var backgroundColor: Color { WeeklyPalette.cardFill }
     static let titleColor = WeeklyPalette.title

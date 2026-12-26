@@ -27,6 +27,7 @@ struct SettingsPermissionsTabView: View {
   private var rows: some View {
     VStack(alignment: .leading, spacing: 8) {
       accessibilityRow
+      if DayflowDesignStore.isGlass { Divider() }
       screenRecordingRow
       footnote
     }

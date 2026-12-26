@@ -36,6 +36,10 @@ struct MainView: View {
   @State var showTimelineCalendarPopover = false
   @State var timelineCalendarButtonFrame: CGRect = .zero
   @State var selectedActivity: TimelineActivity? = nil
+  /// The day's summary next to the timeline, in the glass look.
+  @AppStorage("glassShowsInspector") var showsGlassInspector = true
+  @State var glassInspectorWidth = GlassColumnWidth(358)
+  @State var glassTimelineActions = GlassTimelineActions()
   @State var weekInspectorContentVisible = false
   @State var scrollToNowTick: Int = 0
   @State var hasAnyActivities: Bool = true

@@ -154,7 +154,7 @@ struct DatePickerSheet: View {
         .pointingHandCursor()
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
-        .background(Color.accentColor)
+        .background(DayflowDesignStore.accent)
         .foregroundColor(.white)
         .cornerRadius(8)
       }

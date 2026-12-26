@@ -34,6 +34,12 @@ struct WeeklyDateRange: Equatable, Sendable {
     return String(localized: "\(startText) - \(endText)")
   }
 
+  /// Short enough for a toolbar, like "21.–27. Dez.".
+  var shortTitle: String {
+    let last = Self.calendar.date(byAdding: .day, value: 6, to: weekStart) ?? weekStart
+    return (weekStart..<last).formatted(.interval.day().month(.abbreviated))
+  }
+
   private static let calendar: Calendar = {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .autoupdatingCurrent

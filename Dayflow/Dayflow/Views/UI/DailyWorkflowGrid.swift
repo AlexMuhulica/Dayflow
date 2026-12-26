@@ -365,9 +365,7 @@ func gridLabelColumnWidth(
   for rows: [DailyWorkflowGridRow], layoutScale: CGFloat
 ) -> CGFloat {
   let fontSize = 12 * layoutScale
-  let font =
-    NSFont(name: "Figtree-Regular", size: fontSize)
-    ?? NSFont.systemFont(ofSize: fontSize, weight: .regular)
+  let font = NSFont.dayflow("Figtree-Regular", size: fontSize)
   let measuredMax = rows.reduce(CGFloat.zero) { currentMax, row in
     let width = (row.name as NSString).size(withAttributes: [.font: font]).width
     return max(currentMax, width)

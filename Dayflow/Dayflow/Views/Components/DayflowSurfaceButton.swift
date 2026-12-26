@@ -27,11 +27,26 @@ struct DayflowSurfaceButton<Content: View>: View {
   @State private var isHovered = false
   @State private var isPressed = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.dayflowTheme) private var theme
 
   private let hoverAnim = Animation.spring(response: 0.22, dampingFraction: 0.85)
   private let pressAnim = Animation.spring(response: 0.26, dampingFraction: 0.75)
 
   var body: some View {
+    if theme.isGlass {
+      Button(action: action) {
+        HStack(spacing: 8, content: content)
+          .frame(minWidth: minWidth.map { max(0, $0 - 28) })
+      }
+      .buttonStyle(
+        GlassContentButtonStyle(
+          isPrimary: foreground == .white || foreground == theme.primaryButtonText))
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     Button(action: {
       withAnimation(pressAnim) { isPressed = true }
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {

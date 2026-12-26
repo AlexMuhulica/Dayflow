@@ -104,10 +104,14 @@ struct TimelineReviewOverlay: View {
     )
   }
 
+  @ViewBuilder
   private var overlayBackground: some View {
-    Rectangle()
-      .fill(Color(hex: "FBE9E0").opacity(0.92))
-      .ignoresSafeArea()
+    // In the glass look a sheet is behind it.
+    if !DayflowDesignStore.isGlass {
+      Rectangle()
+        .fill(Color(hex: "FBE9E0").opacity(0.92))
+        .ignoresSafeArea()
+    }
   }
 
   private var closeButton: some View {
@@ -119,12 +123,19 @@ struct TimelineReviewOverlay: View {
         } label: {
           Image(systemName: "xmark")
             .font(.system(size: 12, weight: .semibold))
-            .foregroundColor(Color(hex: "FF6D00").opacity(0.8))
+            .foregroundColor(
+              DayflowDesignStore.isGlass ? .secondary : Color(hex: "FF6D00").opacity(0.8)
+            )
             .frame(width: 28, height: 28)
             .background(
               Circle()
-                .fill(Color.white.opacity(0.7))
-                .overlay(Circle().stroke(Color(hex: "DABCA4"), lineWidth: 1))
+                .fill(
+                  DayflowDesignStore.isGlass
+                    ? Color.primary.opacity(0.08) : Color.white.opacity(0.7)
+                )
+                .overlay(
+                  Circle().stroke(
+                    DayflowDesignStore.isGlass ? .clear : Color(hex: "DABCA4"), lineWidth: 1))
             )
         }
         .buttonStyle(.plain)
@@ -218,7 +229,7 @@ struct TimelineReviewOverlay: View {
     VStack(spacing: 14) {
       Text("Swipe on each card on your Timeline to review your day.")
         .font(.custom("Figtree", size: 14).weight(.medium))
-        .foregroundColor(Color(hex: "98806D"))
+        .foregroundColor(ReviewTone.soft("98806D"))
         .lineLimit(1)
         .minimumScaleFactor(0.95)
 
@@ -235,12 +246,12 @@ struct TimelineReviewOverlay: View {
       VStack(spacing: 12) {
         Text("All caught up!")
           .font(.custom("InstrumentSerif-Regular", size: 40))
-          .foregroundColor(Color(hex: "333333"))
+          .foregroundColor(ReviewTone.ink("333333"))
         Text(
           "You've reviewed all your activities so far.\nThe Timeline right panel will be updated with your rating."
         )
         .font(.custom("Figtree", size: 16).weight(.medium))
-        .foregroundColor(Color(hex: "333333"))
+        .foregroundColor(ReviewTone.ink("333333"))
         .multilineTextAlignment(.center)
       }
 
@@ -251,7 +262,7 @@ struct TimelineReviewOverlay: View {
       } label: {
         Text("Close")
           .font(.custom("Figtree", size: 14).weight(.semibold))
-          .foregroundColor(Color(hex: "333333"))
+          .foregroundColor(ReviewTone.ink("333333"))
           .padding(.horizontal, 24)
           .padding(.vertical, 10)
           .background(
@@ -278,10 +289,10 @@ struct TimelineReviewOverlay: View {
     VStack(spacing: 12) {
       Text("Nothing to review yet")
         .font(.custom("InstrumentSerif-Regular", size: 28))
-        .foregroundColor(Color(hex: "333333"))
+        .foregroundColor(ReviewTone.ink("333333"))
       Text("Come back after a few timeline cards appear.")
         .font(.custom("Figtree", size: 14).weight(.medium))
-        .foregroundColor(Color(hex: "707070"))
+        .foregroundColor(ReviewTone.soft("707070"))
     }
   }
 

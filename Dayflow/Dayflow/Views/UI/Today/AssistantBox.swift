@@ -58,20 +58,25 @@ struct AssistantBox: View {
           assistant.clear()
         }
       }
-      Button {
-        assistant.sendDraft()
-      } label: {
-        Image(systemName: "arrow.up")
-          .font(.system(size: 12, weight: .bold))
-          .foregroundColor(theme.primaryButtonText)
-          .frame(width: 28, height: 28)
-          .background(Circle().fill(theme.primaryButtonFill))
+      if theme.isGlass {
+        GlassSendButton { assistant.sendDraft() }
+          .disabled(!hasDraft || assistant.isThinking)
+      } else {
+        Button {
+          assistant.sendDraft()
+        } label: {
+          Image(systemName: "arrow.up")
+            .font(.system(size: 12, weight: .bold))
+            .foregroundColor(theme.primaryButtonText)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(theme.primaryButtonFill))
+        }
+        .buttonStyle(.plain)
+        .disabled(!hasDraft || assistant.isThinking)
+        .opacity(hasDraft && !assistant.isThinking ? 1 : 0.4)
+        .pointingHandCursor()
+        .accessibilityLabel(String(localized: "Send"))
       }
-      .buttonStyle(.plain)
-      .disabled(!hasDraft || assistant.isThinking)
-      .opacity(hasDraft && !assistant.isThinking ? 1 : 0.4)
-      .pointingHandCursor()
-      .accessibilityLabel(String(localized: "Send"))
     }
   }
 

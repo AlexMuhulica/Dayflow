@@ -84,6 +84,19 @@ struct TimelineFeedbackModal: View {
   @Environment(\.dayflowTheme) private var theme
 
   var body: some View {
+    if theme.isGlass {
+      GlassFeedbackCard(
+        message: $message, shareLogs: $shareLogs, isDone: mode == .thanks, content: content,
+        submit: onSubmit, close: onClose
+      )
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(Text(content.accessibilityLabel))
+    } else {
+      classic
+    }
+  }
+
+  private var classic: some View {
     ZStack(alignment: .topTrailing) {
       modalCard
 

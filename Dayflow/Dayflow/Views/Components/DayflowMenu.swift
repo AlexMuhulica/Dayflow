@@ -3,6 +3,7 @@
 //  Dayflow
 //
 //  A list of choices in Dayflow's own look, for everything that would otherwise be a system menu.
+//  The glass look uses the system's menus.
 //
 
 import SwiftUI
@@ -23,6 +24,7 @@ struct DayflowMenuSection {
 struct DayflowMenu<Label: View>: View {
   let sections: () -> [DayflowMenuSection]
   @ViewBuilder let label: () -> Label
+  @Environment(\.dayflowTheme) private var theme
   @State private var isOpen = false
 
   init(
@@ -37,14 +39,18 @@ struct DayflowMenu<Label: View>: View {
   }
 
   var body: some View {
-    Button {
-      isOpen = true
-    } label: {
-      label()
+    if theme.isGlass {
+      GlassMenu(sections: sections, label: label)
+    } else {
+      Button {
+        isOpen = true
+      } label: {
+        label()
+      }
+      .buttonStyle(DayflowPressScaleButtonStyle())
+      .pointingHandCursor()
+      .dayflowPopup(isPresented: $isOpen) { DayflowMenuList(sections: sections()) }
     }
-    .buttonStyle(DayflowPressScaleButtonStyle())
-    .pointingHandCursor()
-    .dayflowPopup(isPresented: $isOpen) { DayflowMenuList(sections: sections()) }
   }
 }
 

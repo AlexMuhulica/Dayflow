@@ -106,24 +106,33 @@ private struct FlowSuggestionRow: View {
       .pointingHandCursor()
       .help(String(localized: "Add as a goal for this session"))
 
-      Button(action: onStart) {
-        HStack(spacing: 5) {
-          Image(systemName: "play.fill").font(.system(size: 9, weight: .semibold))
-          Text(TaskFormat.minutes(suggestion.minutes))
-            .font(.custom("Figtree", size: 12).weight(.medium))
+      if DayflowDesignStore.isGlass {
+        Button(TaskFormat.minutes(suggestion.minutes), systemImage: "play.fill", action: onStart)
+          .buttonStyle(.bordered)
+          .buttonBorderShape(.capsule)
+          .fixedSize()
+          .help(String(localized: "Start a session for only this task"))
+          .accessibilityLabel("Start a session for only this task")
+      } else {
+        Button(action: onStart) {
+          HStack(spacing: 5) {
+            Image(systemName: "play.fill").font(.system(size: 9, weight: .semibold))
+            Text(TaskFormat.minutes(suggestion.minutes))
+              .font(.custom("Figtree", size: 12).weight(.medium))
+          }
+          .foregroundColor(.white)
+          .padding(.horizontal, 11)
+          .frame(height: 28)
+          .background(Capsule().fill(isNow ? peach : Color.white.opacity(0.14)))
+          .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
+          .contentShape(Capsule())
         }
-        .foregroundColor(.white)
-        .padding(.horizontal, 11)
-        .frame(height: 28)
-        .background(Capsule().fill(isNow ? peach : Color.white.opacity(0.14)))
-        .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
-        .contentShape(Capsule())
+        .buttonStyle(DayflowPressScaleButtonStyle())
+        .pointingHandCursor()
+        .fixedSize()
+        .help(String(localized: "Start a session for only this task"))
+        .accessibilityLabel("Start a session for only this task")
       }
-      .buttonStyle(DayflowPressScaleButtonStyle())
-      .pointingHandCursor()
-      .fixedSize()
-      .help(String(localized: "Start a session for only this task"))
-      .accessibilityLabel("Start a session for only this task")
     }
     .padding(.horizontal, 11)
     .padding(.vertical, 7)

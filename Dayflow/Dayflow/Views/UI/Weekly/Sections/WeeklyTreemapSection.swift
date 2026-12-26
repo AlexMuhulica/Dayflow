@@ -17,7 +17,7 @@ struct WeeklyTreemapSection: View {
 
   enum Design {
     static let sectionSize = CGSize(width: 958, height: 549)
-    static let cornerRadius: CGFloat = 4
+    static var cornerRadius: CGFloat { DayflowCorner.card(4) }
     static let borderColor = WeeklyPalette.cardBorder
     @MainActor static var background: Color { WeeklyPalette.cardFill }
     static let titleOrigin = CGPoint(x: 40, y: 34)

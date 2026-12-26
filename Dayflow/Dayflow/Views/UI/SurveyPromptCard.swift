@@ -235,9 +235,20 @@ struct SurveyPromptCard: View {
     .accessibilityLabel("\(value) out of 5")
   }
 
+  @ViewBuilder
   private func primaryButton(_ title: String, isEnabled: Bool, action: @escaping () -> Void)
     -> some View
   {
+    if theme.isGlass {
+      GlassWideButton(title: title, isPrimary: true, action: action).disabled(!isEnabled)
+    } else {
+      classicPrimaryButton(title, isEnabled: isEnabled, action: action)
+    }
+  }
+
+  private func classicPrimaryButton(
+    _ title: String, isEnabled: Bool, action: @escaping () -> Void
+  ) -> some View {
     Button(action: action) {
       Text(title)
         .font(.custom("Figtree", size: 14).weight(.medium))
@@ -255,7 +266,16 @@ struct SurveyPromptCard: View {
     .allowsHitTesting(isEnabled)
   }
 
+  @ViewBuilder
   private func secondaryButton(_ title: String, action: @escaping () -> Void) -> some View {
+    if theme.isGlass {
+      GlassWideButton(title: title, action: action)
+    } else {
+      classicSecondaryButton(title, action: action)
+    }
+  }
+
+  private func classicSecondaryButton(_ title: String, action: @escaping () -> Void) -> some View {
     Button(action: action) {
       Text(title)
         .font(.custom("Figtree", size: 14).weight(theme.isDark ? .medium : .regular))

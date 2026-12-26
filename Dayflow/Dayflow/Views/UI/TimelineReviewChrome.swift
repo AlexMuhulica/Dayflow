@@ -135,7 +135,7 @@ struct TimelineReviewCategoryPill: View {
       Circle().fill(color).frame(width: 8, height: 8)
       Text(name)
         .font(.custom("Figtree", size: 10).weight(.bold))
-        .foregroundColor(Color(hex: "333333"))
+        .foregroundColor(ReviewTone.ink("333333"))
     }
     .padding(.horizontal, 6)
     .padding(.vertical, 4)
@@ -151,12 +151,12 @@ struct TimelineReviewTimeRangePill: View {
   var body: some View {
     Text(timeRange)
       .font(.custom("Figtree", size: 10).weight(.bold))
-      .foregroundColor(Color(hex: "656565"))
+      .foregroundColor(ReviewTone.soft("656565"))
       .padding(.horizontal, 6)
       .padding(.vertical, 4)
-      .background(Color(hex: "F5F0E9").opacity(0.9))
+      .background(ReviewTone.field("F5F0E9").opacity(0.9))
       .cornerRadius(6)
-      .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(hex: "E4E4E4"), lineWidth: 0.75))
+      .overlay(RoundedRectangle(cornerRadius: 6).stroke(ReviewTone.line("E4E4E4"), lineWidth: 0.75))
   }
 }
 
@@ -181,7 +181,7 @@ struct TimelineReviewRatingRow: View {
         ZUndoIcon(size: 16)
         Text("Undo")
           .font(.custom("Figtree", size: 12).weight(.medium))
-          .foregroundColor(Color(hex: "98806D"))
+          .foregroundColor(ReviewTone.soft("98806D"))
       }
     }
     .buttonStyle(.plain)
@@ -196,7 +196,7 @@ struct TimelineReviewRatingRow: View {
         TimelineReviewFooterIcon(rating: rating, size: 16)
         Text(rating.title)
           .font(.custom("Figtree", size: 12).weight(.medium))
-          .foregroundColor(Color(hex: "98806D"))
+          .foregroundColor(ReviewTone.soft("98806D"))
       }
     }
     .buttonStyle(.plain)
@@ -208,7 +208,7 @@ struct ZUndoIcon: View {
   let size: CGFloat
   var body: some View {
     ZStack {
-      RoundedRectangle(cornerRadius: 4).fill(Color(hex: "D6AB8A").opacity(0.7))
+      RoundedRectangle(cornerRadius: 4).fill(ReviewTone.key)
       Text("Z")
         .font(.custom("Figtree", size: size * 0.525).weight(.bold))
         .foregroundColor(.white)
@@ -250,14 +250,14 @@ struct TimelineReviewFooterIcon: View {
   }
   var body: some View {
     ZStack {
-      RoundedRectangle(cornerRadius: size * 0.25).fill(Color(hex: "D6AB8A").opacity(0.7))
+      RoundedRectangle(cornerRadius: size * 0.25).fill(ReviewTone.key)
       Path { path in
         path.move(to: CGPoint(x: size * 0.3125, y: size * 0.5))
         path.addLine(to: CGPoint(x: size * 0.59375, y: size * 0.33762))
         path.addLine(to: CGPoint(x: size * 0.59375, y: size * 0.66238))
         path.closeSubpath()
       }
-      .fill(Color.white)
+      .fill(ReviewTone.card)
     }
     .frame(width: size, height: size)
     .rotationEffect(rotation)
@@ -334,7 +334,7 @@ struct SummaryLabelRow: View {
           }
           Text(formatDuration(duration))
             .font(.custom("Figtree", size: 16).weight(.semibold))
-            .foregroundColor(Color(hex: "333333"))
+            .foregroundColor(ReviewTone.ink("333333"))
             .padding(.leading, 18)
         }
       }
@@ -513,4 +513,18 @@ struct TrackpadScrollHandler: NSViewRepresentable {
       monitoredView = nil
     }
   }
+}
+
+/// The colors of the review. The glass look takes the system's, in both appearances.
+enum ReviewTone {
+  private static var isGlass: Bool { DayflowDesignStore.isGlass }
+
+  static func ink(_ classic: String) -> Color { isGlass ? .primary : Color(hex: classic) }
+  static func soft(_ classic: String) -> Color { isGlass ? .secondary : Color(hex: classic) }
+  static func field(_ classic: String) -> Color {
+    isGlass ? .primary.opacity(0.08) : Color(hex: classic)
+  }
+  static func line(_ classic: String) -> Color { isGlass ? .clear : Color(hex: classic) }
+  static var key: Color { isGlass ? .secondary : Color(hex: "D6AB8A").opacity(0.7) }
+  static var card: Color { isGlass ? Color(nsColor: .controlBackgroundColor) : .white }
 }

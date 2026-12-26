@@ -18,8 +18,8 @@ import SwiftUI
 
 enum SettingsStyle {
   // Spacing
-  static let sectionSpacing: CGFloat = 44
-  static let rowVerticalPadding: CGFloat = 14
+  static var sectionSpacing: CGFloat { DayflowDesignStore.isGlass ? 28 : 44 }
+  static var rowVerticalPadding: CGFloat { DayflowDesignStore.isGlass ? 7 : 14 }
 
   // Type colors (resolve per appearance; dark values mirror the timeline tokens)
   static let text = Color.dayflowAdaptive(
@@ -52,15 +52,31 @@ enum SettingsStyle {
   // The one accent — used for primary buttons, active tab pill, progress
   // fills, inline links, focused states. Deliberately the only branded
   // color on this surface. Ink brown in light; the Figma peach in dark.
-  static let ink = Color.dayflowAdaptive(
+  static var ink: Color {
+    if DayflowDesignStore.isGlass { return glassInk }
+    return classicInk
+  }
+
+  private static let classicInk = Color.dayflowAdaptive(
     light: NSColor(red: 0.25, green: 0.17, blue: 0, alpha: 1),
     dark: NSColor(red: 1, green: 0.64, blue: 0.47, alpha: 1))
+  private static let glassInk = Color.dayflowAdaptive(
+    light: NSColor(DayflowTheme.glassLight.accentText),
+    dark: NSColor(DayflowTheme.glassDark.accentText))
 
   // Filled primary button. Ink in light; the Figma confirm orange in dark so
   // white label text stays readable.
-  static let primaryButtonFill = Color.dayflowAdaptive(
+  static var primaryButtonFill: Color {
+    if DayflowDesignStore.isGlass { return glassPrimaryButtonFill }
+    return classicPrimaryButtonFill
+  }
+
+  private static let classicPrimaryButtonFill = Color.dayflowAdaptive(
     light: NSColor(red: 0.25, green: 0.17, blue: 0, alpha: 1),
     dark: NSColor(red: 0.82, green: 0.4, blue: 0.24, alpha: 1))
+  private static let glassPrimaryButtonFill = Color.dayflowAdaptive(
+    light: NSColor(DayflowTheme.glassLight.primaryButtonFill),
+    dark: NSColor(DayflowTheme.glassDark.primaryButtonFill))
 
   // Destructive — only for red-stroked confirm buttons and error copy.
   static let destructive = Color(red: 0.76, green: 0.19, blue: 0.19)
@@ -115,9 +131,18 @@ struct SettingsSection<Content: View, Trailing: View>: View {
         Spacer(minLength: 12)
         trailing()
       }
-      .padding(.bottom, 14)
+      .padding(.bottom, DayflowDesignStore.isGlass ? 10 : 14)
+      .padding(.horizontal, DayflowDesignStore.isGlass ? 4 : 0)
 
-      content()
+      if DayflowDesignStore.isGlass {
+        content()
+          .padding(.horizontal, 16)
+          .padding(.vertical, 10)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .modifier(TaskCardBackground())
+      } else {
+        content()
+      }
     }
   }
 }
@@ -159,7 +184,7 @@ struct SettingsRow<Trailing: View>: View {
         VStack(alignment: .leading, spacing: 3) {
           Text(label)
             .font(.custom("Figtree", size: 14))
-            .fontWeight(.semibold)
+            .fontWeight(DayflowDesignStore.isGlass ? .regular : .semibold)
             .foregroundColor(SettingsStyle.text)
             .fixedSize(horizontal: false, vertical: true)
           if let subtitle {
@@ -211,6 +236,25 @@ struct SettingsPrimaryButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    Button(action: action) {
+      HStack(spacing: 6) {
+        if isLoading {
+          ProgressView().controlSize(.small)
+        } else if let systemImage {
+          Image(systemName: systemImage)
+        }
+        Text(title)
+      }
+    }
+    .buttonStyle(GlassContentButtonStyle(isPrimary: true))
+    .disabled(isDisabled || isLoading)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 8) {
         if isLoading {
@@ -246,6 +290,22 @@ struct SettingsSecondaryButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    Button(action: action) {
+      HStack(spacing: 5) {
+        if let systemImage { Image(systemName: systemImage) }
+        Text(title)
+      }
+    }
+    .buttonStyle(.bordered)
+    .buttonBorderShape(.capsule)
+    .disabled(isDisabled)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 6) {
         if let systemImage {
@@ -276,6 +336,21 @@ struct SettingsLinkButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    Button(action: action) {
+      HStack(spacing: 4) {
+        Text(title)
+        if let systemImage { Image(systemName: systemImage).imageScale(.small) }
+      }
+    }
+    .buttonStyle(.link)
+    .tint(SettingsStyle.ink)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 5) {
         Text(title)
@@ -351,14 +426,18 @@ struct SettingsStatusDot: View {
 // so the scaled switch hugs the right edge of the row cleanly.
 
 struct SettingsToggle: View {
+  @Environment(\.dayflowTheme) private var theme
   @Binding var isOn: Bool
 
   var body: some View {
-    Toggle("", isOn: $isOn)
-      .toggleStyle(.switch)
-      .labelsHidden()
-      .scaleEffect(0.72, anchor: .trailing)
-      .pointingHandCursor()
+    let toggle = Toggle("", isOn: $isOn).toggleStyle(.switch).labelsHidden()
+    if theme.isGlass {
+      toggle.controlSize(.small)
+    } else {
+      toggle
+        .scaleEffect(0.72, anchor: .trailing)
+        .pointingHandCursor()
+    }
   }
 }
 

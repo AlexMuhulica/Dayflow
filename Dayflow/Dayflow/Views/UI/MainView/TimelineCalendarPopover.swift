@@ -86,20 +86,30 @@ struct TimelineCalendarPopover: View {
     .padding(.top, Self.topPadding)
     .padding(.bottom, Self.bottomPadding)
     .frame(width: Self.preferredWidth, alignment: .topLeading)
-    .background {
-      ZStack {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-          .fill(.ultraThinMaterial)
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-          .fill(theme.popoverFill)
+    .modifier(Surface())
+  }
+
+  private struct Surface: ViewModifier {
+    @Environment(\.dayflowTheme) private var theme
+
+    func body(content: Content) -> some View {
+      let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+      if theme.isGlass {
+        // The system's popover is the surface.
+        content
+      } else {
+        content
+          .background {
+            ZStack {
+              shape.fill(.ultraThinMaterial)
+              shape.fill(theme.popoverFill)
+            }
+          }
+          .overlay { shape.strokeBorder(theme.popoverBorder, lineWidth: 1) }
+          .clipShape(shape)
+          .shadow(color: .black.opacity(0.16), radius: 4, x: 0, y: 1)
       }
     }
-    .overlay {
-      RoundedRectangle(cornerRadius: 8, style: .continuous)
-        .strokeBorder(theme.popoverBorder, lineWidth: 1)
-    }
-    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-    .shadow(color: .black.opacity(0.16), radius: 4, x: 0, y: 1)
   }
 
   private var monthHeader: some View {

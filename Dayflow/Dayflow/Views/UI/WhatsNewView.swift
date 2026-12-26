@@ -230,12 +230,12 @@ struct WhatsNewView: View {
           VStack(alignment: .leading, spacing: 6) {
             Text("What's New in \(releaseNote.version) 🎉")
               .font(.custom("InstrumentSerif-Regular", size: 32))
-              .foregroundColor(.black.opacity(0.9))
+              .foregroundColor(WhatsNewTone.ink.opacity(0.9))
 
             Text(releaseNote.title)
               .font(.custom("Figtree", size: 17))
               .fontWeight(.semibold)
-              .foregroundColor(.black.opacity(0.78))
+              .foregroundColor(WhatsNewTone.ink.opacity(0.78))
               .fixedSize(horizontal: false, vertical: true)
           }
 
@@ -245,7 +245,7 @@ struct WhatsNewView: View {
             Image(systemName: "xmark")
               .font(.system(size: 13, weight: .semibold))
               .padding(8)
-              .background(Color.black.opacity(0.05))
+              .background(WhatsNewTone.ink.opacity(0.05))
               .clipShape(Circle())
           }
           .buttonStyle(PlainButtonStyle())
@@ -263,13 +263,13 @@ struct WhatsNewView: View {
             ForEach(Array(releaseNote.highlights.enumerated()), id: \.offset) { _, highlight in
               HStack(alignment: .top, spacing: 12) {
                 Circle()
-                  .fill(Color(red: 0.25, green: 0.17, blue: 0).opacity(0.6))
+                  .fill(WhatsNewTone.brand.opacity(0.6))
                   .frame(width: 6, height: 6)
                   .padding(.top, 7)
 
                 Text(highlight)
                   .font(.custom("Figtree", size: 15))
-                  .foregroundColor(.black.opacity(0.75))
+                  .foregroundColor(WhatsNewTone.ink.opacity(0.75))
                   .fixedSize(horizontal: false, vertical: true)
               }
             }
@@ -279,7 +279,7 @@ struct WhatsNewView: View {
         if let betaSignup = releaseNote.betaSignup {
           Label(betaSignup.followUp, systemImage: "chart.bar.xaxis")
             .font(.custom("Figtree", size: 13))
-            .foregroundColor(.black.opacity(0.58))
+            .foregroundColor(WhatsNewTone.ink.opacity(0.58))
         }
 
         if releaseNote.showsWeeklyFeedbackSurvey {
@@ -295,7 +295,7 @@ struct WhatsNewView: View {
         {
           Text(previewIntro)
             .font(.custom("Figtree", size: 14))
-            .foregroundColor(.black.opacity(0.72))
+            .foregroundColor(WhatsNewTone.ink.opacity(0.72))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 6)
         }
@@ -310,12 +310,12 @@ struct WhatsNewView: View {
                 .frame(maxWidth: .infinity)
                 .background(
                   RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(red: 0.985, green: 0.985, blue: 0.985))
+                    .fill(WhatsNewTone.box(Color(red: 0.985, green: 0.985, blue: 0.985)))
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(
                   RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color.black.opacity(0.06), lineWidth: 1)
+                    .stroke(WhatsNewTone.ink.opacity(0.06), lineWidth: 1)
                 )
             }
           }
@@ -341,11 +341,14 @@ struct WhatsNewView: View {
     }
     .frame(maxHeight: 760)
     .frame(width: 780)
-    .background(
-      RoundedRectangle(cornerRadius: 16, style: .continuous)
-        .fill(Color.white)
-        .shadow(color: Color.black.opacity(0.25), radius: 40, x: 0, y: 20)
-    )
+    .background {
+      // In the glass look the system's sheet is the frame.
+      if !DayflowDesignStore.isGlass {
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+          .fill(Color.white)
+          .shadow(color: Color.black.opacity(0.25), radius: 40, x: 0, y: 20)
+      }
+    }
     .onAppear {
       AnalyticsService.shared.screen("whats_new")
       if releaseNote.showsWeeklyFeedbackSurvey && didHydrateSurveyState == false {
@@ -360,8 +363,7 @@ struct WhatsNewView: View {
       guard releaseNote.githubStar != nil else { return }
       await checkGitHubStarStatus()
     }
-    .environment(\.colorScheme, .light)
-    .preferredColorScheme(.light)
+    .modifier(WhatsNewAppearance())
   }
 
   private func dismiss() {
@@ -381,14 +383,14 @@ struct WhatsNewView: View {
       Text("How do you feel about Weekly so far?")
         .font(.custom("Figtree", size: 15))
         .fontWeight(.semibold)
-        .foregroundColor(.black.opacity(0.85))
+        .foregroundColor(WhatsNewTone.ink.opacity(0.85))
         .fixedSize(horizontal: false, vertical: true)
 
       Text(
         "A quick answer helps shape where Weekly goes next."
       )
       .font(.custom("Figtree", size: 13))
-      .foregroundColor(.black.opacity(0.62))
+      .foregroundColor(WhatsNewTone.ink.opacity(0.62))
       .fixedSize(horizontal: false, vertical: true)
 
       HStack(spacing: 10) {
@@ -401,7 +403,7 @@ struct WhatsNewView: View {
         Text("How can we improve Weekly?")
           .font(.custom("Figtree", size: 15))
           .fontWeight(.semibold)
-          .foregroundColor(.black.opacity(0.85))
+          .foregroundColor(WhatsNewTone.ink.opacity(0.85))
 
         WhatsNewSurveyTextEditor(
           text: $weeklyImprovementText,
@@ -411,11 +413,11 @@ struct WhatsNewView: View {
         .frame(minHeight: 78)
         .background(
           RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(Color.white)
+            .fill(WhatsNewTone.card)
         )
         .overlay(
           RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .stroke(Color.black.opacity(0.1), lineWidth: 1)
+            .stroke(WhatsNewTone.ink.opacity(0.1), lineWidth: 1)
         )
       }
       .padding(.top, 4)
@@ -442,7 +444,7 @@ struct WhatsNewView: View {
               .fontWeight(.semibold)
             }
           },
-          background: Color(red: 0.25, green: 0.17, blue: 0),
+          background: WhatsNewTone.brand,
           foreground: .white,
           borderColor: .clear,
           cornerRadius: 8,
@@ -457,7 +459,7 @@ struct WhatsNewView: View {
         if hasSubmittedWeeklyFeedback {
           Label("Saved.", systemImage: "checkmark.circle.fill")
             .font(.custom("Figtree", size: 14))
-            .foregroundColor(Color(red: 0.25, green: 0.17, blue: 0))
+            .foregroundColor(WhatsNewTone.brand)
         }
       }
     }
@@ -476,7 +478,7 @@ struct WhatsNewView: View {
         Text(option.title)
           .font(.custom("Figtree", size: 14))
           .fontWeight(isSelected ? .semibold : .regular)
-          .foregroundColor(.black.opacity(0.82))
+          .foregroundColor(WhatsNewTone.ink.opacity(0.82))
           .fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity)
@@ -486,16 +488,16 @@ struct WhatsNewView: View {
         RoundedRectangle(cornerRadius: 10, style: .continuous)
           .fill(
             isSelected
-              ? Color(red: 0.25, green: 0.17, blue: 0).opacity(0.06)
-              : Color.white
+              ? WhatsNewTone.brand.opacity(0.06)
+              : WhatsNewTone.card
           )
       )
       .overlay(
         RoundedRectangle(cornerRadius: 10, style: .continuous)
           .stroke(
             isSelected
-              ? Color(red: 0.25, green: 0.17, blue: 0).opacity(0.28)
-              : Color.black.opacity(0.1),
+              ? WhatsNewTone.brand.opacity(0.28)
+              : WhatsNewTone.ink.opacity(0.1),
             lineWidth: 1
           )
       )
@@ -511,25 +513,25 @@ struct WhatsNewView: View {
         Text(signup.title)
           .font(.custom("Figtree", size: 17))
           .fontWeight(.bold)
-          .foregroundColor(.black.opacity(0.86))
+          .foregroundColor(WhatsNewTone.ink.opacity(0.86))
 
         Text(signup.description)
           .font(.custom("Figtree", size: 14))
-          .foregroundColor(.black.opacity(0.68))
+          .foregroundColor(WhatsNewTone.ink.opacity(0.68))
       }
 
       if hasSubmittedAgentsBeta {
         Label("You're on the beta list.", systemImage: "checkmark.circle.fill")
           .font(.custom("Figtree", size: 14))
           .fontWeight(.semibold)
-          .foregroundColor(Color(red: 0.25, green: 0.17, blue: 0))
+          .foregroundColor(WhatsNewTone.brand)
           .padding(.vertical, 6)
       } else {
         VStack(alignment: .leading, spacing: 8) {
           Text("How many agents do you launch per day?")
             .font(.custom("Figtree", size: 14))
             .fontWeight(.semibold)
-            .foregroundColor(.black.opacity(0.82))
+            .foregroundColor(WhatsNewTone.ink.opacity(0.82))
 
           HStack(spacing: 8) {
             ForEach(AgentsPerDayOption.allCases) { option in
@@ -578,7 +580,7 @@ struct WhatsNewView: View {
               .fontWeight(.semibold)
             }
           },
-          background: Color(red: 0.25, green: 0.17, blue: 0),
+          background: WhatsNewTone.brand,
           foreground: .white,
           borderColor: .clear,
           cornerRadius: 8,
@@ -594,11 +596,11 @@ struct WhatsNewView: View {
     .padding(18)
     .background(
       RoundedRectangle(cornerRadius: 14, style: .continuous)
-        .fill(Color(red: 0.985, green: 0.975, blue: 0.955))
+        .fill(WhatsNewTone.box(Color(red: 0.985, green: 0.975, blue: 0.955)))
     )
     .overlay(
       RoundedRectangle(cornerRadius: 14, style: .continuous)
-        .stroke(Color(red: 0.25, green: 0.17, blue: 0).opacity(0.1), lineWidth: 1)
+        .stroke(WhatsNewTone.brand.opacity(0.1), lineWidth: 1)
     )
     .padding(.top, 4)
   }
@@ -613,19 +615,19 @@ struct WhatsNewView: View {
       Text(option.title)
         .font(.custom("Figtree", size: 13))
         .fontWeight(isSelected ? .semibold : .regular)
-        .foregroundColor(.black.opacity(0.8))
+        .foregroundColor(WhatsNewTone.ink.opacity(0.8))
         .frame(maxWidth: .infinity)
         .padding(.vertical, 9)
         .background(
           RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(isSelected ? Color.white : Color.white.opacity(0.55))
+            .fill(isSelected ? WhatsNewTone.card : WhatsNewTone.card.opacity(0.55))
         )
         .overlay(
           RoundedRectangle(cornerRadius: 8, style: .continuous)
             .stroke(
               isSelected
-                ? Color(red: 0.25, green: 0.17, blue: 0).opacity(0.35)
-                : Color.black.opacity(0.09),
+                ? WhatsNewTone.brand.opacity(0.35)
+                : WhatsNewTone.ink.opacity(0.09),
               lineWidth: 1
             )
         )
@@ -646,28 +648,28 @@ struct WhatsNewView: View {
         Text(title)
           .font(.custom("Figtree", size: 13))
           .fontWeight(.semibold)
-          .foregroundColor(.black.opacity(0.78))
+          .foregroundColor(WhatsNewTone.ink.opacity(0.78))
 
         if isRequired {
           Text("*")
             .font(.custom("Figtree", size: 13))
-            .foregroundColor(.black.opacity(0.42))
+            .foregroundColor(WhatsNewTone.ink.opacity(0.42))
         }
       }
 
       TextField(placeholder, text: text)
         .textFieldStyle(.plain)
         .font(.custom("Figtree", size: 14))
-        .foregroundColor(.black.opacity(0.84))
+        .foregroundColor(WhatsNewTone.ink.opacity(0.84))
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
           RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(Color.white)
+            .fill(WhatsNewTone.card)
         )
         .overlay(
           RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .stroke(Color.black.opacity(0.1), lineWidth: 1)
+            .stroke(WhatsNewTone.ink.opacity(0.1), lineWidth: 1)
         )
         .disabled(isSubmittingAgentsBeta)
     }
@@ -679,11 +681,11 @@ struct WhatsNewView: View {
       Text(cta.title)
         .font(.custom("Figtree", size: 16))
         .fontWeight(.bold)
-        .foregroundColor(.black.opacity(0.86))
+        .foregroundColor(WhatsNewTone.ink.opacity(0.86))
 
       Text(cta.description)
         .font(.custom("Figtree", size: 14))
-        .foregroundColor(.black.opacity(0.75))
+        .foregroundColor(WhatsNewTone.ink.opacity(0.75))
         .fixedSize(horizontal: false, vertical: true)
 
       DayflowSurfaceButton(
@@ -697,7 +699,7 @@ struct WhatsNewView: View {
               .fontWeight(.semibold)
           }
         },
-        background: Color(red: 0.25, green: 0.17, blue: 0),
+        background: WhatsNewTone.brand,
         foreground: .white,
         borderColor: .clear,
         cornerRadius: 8,
@@ -720,17 +722,17 @@ struct WhatsNewView: View {
         HStack(alignment: .top, spacing: 14) {
           Image(systemName: "star.fill")
             .font(.system(size: 22, weight: .semibold))
-            .foregroundColor(Color(red: 0.25, green: 0.17, blue: 0))
+            .foregroundColor(WhatsNewTone.brand)
             .padding(.top, 2)
 
           VStack(alignment: .leading, spacing: 6) {
             Text(prompt.title)
               .font(.custom("InstrumentSerif-Regular", size: 26))
-              .foregroundColor(.black.opacity(0.9))
+              .foregroundColor(WhatsNewTone.ink.opacity(0.9))
 
             Text(prompt.description)
               .font(.custom("Figtree", size: 15))
-              .foregroundColor(.black.opacity(0.72))
+              .foregroundColor(WhatsNewTone.ink.opacity(0.72))
               .fixedSize(horizontal: false, vertical: true)
           }
         }
@@ -739,7 +741,7 @@ struct WhatsNewView: View {
           Label("Starred. Thank you!", systemImage: "checkmark.circle.fill")
             .font(.custom("Figtree", size: 16))
             .fontWeight(.semibold)
-            .foregroundColor(Color(red: 0.25, green: 0.17, blue: 0))
+            .foregroundColor(WhatsNewTone.brand)
         } else {
           DayflowSurfaceButton(
             action: handleGitHubStarTap,
@@ -755,7 +757,7 @@ struct WhatsNewView: View {
                 .fontWeight(.semibold)
               }
             },
-            background: Color(red: 0.25, green: 0.17, blue: 0),
+            background: WhatsNewTone.brand,
             foreground: .white,
             borderColor: .clear,
             cornerRadius: 10,
@@ -772,11 +774,11 @@ struct WhatsNewView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-          .fill(Color(red: 0.985, green: 0.975, blue: 0.955))
+          .fill(WhatsNewTone.box(Color(red: 0.985, green: 0.975, blue: 0.955)))
       )
       .overlay(
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-          .stroke(Color(red: 0.25, green: 0.17, blue: 0).opacity(0.14), lineWidth: 1)
+          .stroke(WhatsNewTone.brand.opacity(0.14), lineWidth: 1)
       )
       .padding(.top, 8)
     }
@@ -895,10 +897,10 @@ struct WhatsNewView: View {
 
   private var tweetEmbedPlaceholder: some View {
     RoundedRectangle(cornerRadius: 12, style: .continuous)
-      .fill(Color(red: 0.985, green: 0.982, blue: 0.972))
+      .fill(WhatsNewTone.box(Color(red: 0.985, green: 0.982, blue: 0.972)))
       .overlay(
         RoundedRectangle(cornerRadius: 12, style: .continuous)
-          .stroke(Color.black.opacity(0.08), lineWidth: 1)
+          .stroke(WhatsNewTone.ink.opacity(0.08), lineWidth: 1)
       )
       .overlay(
         ProgressView()
@@ -944,18 +946,18 @@ struct WhatsNewView: View {
           .frame(width: 36, height: 36)
           .background(
             Circle()
-              .fill(Color(red: 0.25, green: 0.17, blue: 0))
+              .fill(WhatsNewTone.brand)
           )
 
         VStack(alignment: .leading, spacing: 2) {
           Text(preview.authorName)
             .font(.custom("Figtree", size: 14))
             .fontWeight(.semibold)
-            .foregroundColor(.black.opacity(0.86))
+            .foregroundColor(WhatsNewTone.ink.opacity(0.86))
 
           Text("\(preview.authorHandle) - \(preview.dateText)")
             .font(.custom("Figtree", size: 13))
-            .foregroundColor(.black.opacity(0.48))
+            .foregroundColor(WhatsNewTone.ink.opacity(0.48))
         }
 
         Spacer()
@@ -963,7 +965,7 @@ struct WhatsNewView: View {
 
       Text(preview.body)
         .font(.custom("Figtree", size: 15))
-        .foregroundColor(.black.opacity(0.78))
+        .foregroundColor(WhatsNewTone.ink.opacity(0.78))
         .fixedSize(horizontal: false, vertical: true)
 
       Button(action: { openSocialPreview(preview) }) {
@@ -974,7 +976,7 @@ struct WhatsNewView: View {
           Image(systemName: "arrow.up.right")
             .font(.system(size: 11, weight: .semibold))
         }
-        .foregroundColor(Color(red: 0.25, green: 0.17, blue: 0))
+        .foregroundColor(WhatsNewTone.brand)
       }
       .buttonStyle(.plain)
       .pointingHandCursor()
@@ -982,11 +984,11 @@ struct WhatsNewView: View {
     .padding(16)
     .background(
       RoundedRectangle(cornerRadius: 12, style: .continuous)
-        .fill(Color(red: 0.985, green: 0.982, blue: 0.972))
+        .fill(WhatsNewTone.box(Color(red: 0.985, green: 0.982, blue: 0.972)))
     )
     .overlay(
       RoundedRectangle(cornerRadius: 12, style: .continuous)
-        .stroke(Color.black.opacity(0.08), lineWidth: 1)
+        .stroke(WhatsNewTone.ink.opacity(0.08), lineWidth: 1)
     )
     .padding(.top, 2)
   }
@@ -1276,18 +1278,18 @@ private struct WhatsNewSurveyTextEditor: NSViewRepresentable {
     scrollView.hasHorizontalScroller = false
     scrollView.autohidesScrollers = true
     scrollView.focusRingType = .none
-    scrollView.appearance = NSAppearance(named: .aqua)
+    if !DayflowDesignStore.isGlass { scrollView.appearance = NSAppearance(named: .aqua) }
 
     let textView = PlaceholderTextView()
     textView.delegate = context.coordinator
     textView.placeholder = placeholder
-    textView.font = NSFont(name: "Figtree", size: fontSize) ?? .systemFont(ofSize: fontSize)
-    textView.textColor = NSColor.black.withAlphaComponent(0.82)
+    textView.font = NSFont.dayflow("Figtree", size: fontSize)
+    textView.textColor = WhatsNewTone.nsInk.withAlphaComponent(0.82)
     textView.insertionPointColor = .systemBlue
     textView.drawsBackground = false
     textView.backgroundColor = .clear
     textView.focusRingType = .none
-    textView.appearance = NSAppearance(named: .aqua)
+    if !DayflowDesignStore.isGlass { textView.appearance = NSAppearance(named: .aqua) }
     textView.isRichText = false
     textView.importsGraphics = false
     textView.isAutomaticQuoteSubstitutionEnabled = false
@@ -1312,7 +1314,7 @@ private struct WhatsNewSurveyTextEditor: NSViewRepresentable {
   }
 
   func updateNSView(_ nsView: NSScrollView, context: Context) {
-    nsView.appearance = NSAppearance(named: .aqua)
+    if !DayflowDesignStore.isGlass { nsView.appearance = NSAppearance(named: .aqua) }
 
     guard let textView = nsView.documentView as? PlaceholderTextView else { return }
 
@@ -1323,7 +1325,7 @@ private struct WhatsNewSurveyTextEditor: NSViewRepresentable {
     textView.placeholder = placeholder
     textView.isEditable = isEditable
     textView.isSelectable = true
-    textView.appearance = NSAppearance(named: .aqua)
+    if !DayflowDesignStore.isGlass { textView.appearance = NSAppearance(named: .aqua) }
     textView.needsDisplay = true
   }
 
@@ -1361,7 +1363,7 @@ private final class PlaceholderTextView: NSTextView {
 
     let attributes: [NSAttributedString.Key: Any] = [
       .font: font,
-      .foregroundColor: NSColor.black.withAlphaComponent(0.35),
+      .foregroundColor: WhatsNewTone.nsInk.withAlphaComponent(0.35),
     ]
 
     (placeholder as NSString).draw(
@@ -1560,4 +1562,25 @@ struct WhatsNewView_Previews: PreviewProvider {
       }
     }
   }
+}
+
+/// The classic page is always light; the glass one follows the Mac.
+private struct WhatsNewAppearance: ViewModifier {
+  func body(content: Content) -> some View {
+    if DayflowDesignStore.isGlass {
+      content
+    } else {
+      content.environment(\.colorScheme, .light).preferredColorScheme(.light)
+    }
+  }
+}
+
+private enum WhatsNewTone {
+  private static var isGlass: Bool { DayflowDesignStore.isGlass }
+
+  static var ink: Color { isGlass ? .primary : .black }
+  static var nsInk: NSColor { isGlass ? .labelColor : .black }
+  static var brand: Color { isGlass ? .accentColor : Color(red: 0.25, green: 0.17, blue: 0) }
+  static var card: Color { isGlass ? .primary.opacity(0.05) : .white }
+  static func box(_ classic: Color) -> Color { isGlass ? .primary.opacity(0.04) : classic }
 }

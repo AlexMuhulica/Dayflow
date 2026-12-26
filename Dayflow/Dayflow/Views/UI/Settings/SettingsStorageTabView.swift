@@ -133,7 +133,23 @@ struct SettingsStorageTabView: View {
   }
 
   /// Compact dropdown matching the storage-limit picker below.
+  @ViewBuilder
   private func settingsMenu<Value: Hashable>(
+    selected: String,
+    options: [(value: Value, label: String)],
+    onSelect: @escaping (Value) -> Void
+  ) -> some View {
+    if DayflowDesignStore.isGlass,
+      let value = options.first(where: { $0.label == selected })?.value
+    {
+      GlassSettingsPicker(
+        label: selected, selection: value, options: options, onSelect: onSelect)
+    } else {
+      classicSettingsMenu(selected: selected, options: options, onSelect: onSelect)
+    }
+  }
+
+  private func classicSettingsMenu<Value: Hashable>(
     selected: String,
     options: [(value: Value, label: String)],
     onSelect: @escaping (Value) -> Void
@@ -159,6 +175,7 @@ struct SettingsStorageTabView: View {
       )
     }
     .menuStyle(BorderlessButtonMenuStyle())
+    .tint(nil)
     .menuIndicator(.hidden)
     .fixedSize()
     .pointingHandCursor()
@@ -224,7 +241,7 @@ struct SettingsStorageTabView: View {
         VStack(alignment: .leading, spacing: 3) {
           Text(label)
             .font(.custom("Figtree", size: 14))
-            .fontWeight(.semibold)
+            .fontWeight(DayflowDesignStore.isGlass ? .regular : .semibold)
             .foregroundColor(SettingsStyle.text)
           Text(metadata)
             .font(.custom("Figtree", size: 12))
@@ -235,32 +252,11 @@ struct SettingsStorageTabView: View {
         HStack(spacing: 8) {
           SettingsSecondaryButton(title: String(localized: "Open"), action: action)
 
-          Menu {
-            ForEach(StorageSettingsViewModel.storageOptions) { candidate in
-              Button(candidate.label) {
-                viewModel.handleLimitSelection(for: category, index: candidate.id)
-              }
-            }
-          } label: {
-            HStack(spacing: 5) {
-              Text(option.label)
-                .font(.custom("Figtree", size: 13))
-                .fontWeight(.semibold)
-              Image(systemName: "chevron.down")
-                .font(.system(size: 10, weight: .semibold))
-            }
-            .foregroundColor(SettingsStyle.ink)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(
-              RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(Color.black.opacity(0.05))
-            )
-          }
-          .menuStyle(BorderlessButtonMenuStyle())
-          .menuIndicator(.hidden)
-          .fixedSize()
-          .pointingHandCursor()
+          settingsMenu(
+            selected: option.label,
+            options: StorageSettingsViewModel.storageOptions.map { ($0.id, $0.label) },
+            onSelect: { viewModel.handleLimitSelection(for: category, index: $0) }
+          )
         }
       }
       .padding(.vertical, SettingsStyle.rowVerticalPadding)
