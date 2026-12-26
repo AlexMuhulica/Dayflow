@@ -79,6 +79,13 @@ final class DailyBriefMenuBarNotice {
     MainWindowController.shared.showMainWindow()
     NSApp.activate(ignoringOtherApps: true)
 
+    if DayflowDesignStore.shared.isGlass {
+      // The brief is on the Daily page, which marks it as opened.
+      DailyBriefStore.shared.dismissReadyNotice()
+      NotificationCenter.default.post(
+        name: .navigateToDaily, object: nil, userInfo: ["day": DailyBriefStore.todayDayString()])
+      return
+    }
     // The brief lives over the Timeline, so switch there first.
     NotificationCenter.default.post(name: .navigateToTimeline, object: nil)
     DailyBriefStore.shared.present(source: "menu_bar_notice")

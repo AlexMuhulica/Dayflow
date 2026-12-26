@@ -68,14 +68,12 @@ extension MainView {
     actions.today = { navigateTimeline(to: timelineDisplayDate(from: Date()), method: "today") }
     actions.go = { navigateTimeline(to: $0, method: "picker") }
     actions.setMode = { setTimelineMode($0) }
-    actions.openBrief = { dailyBrief.present(source: "manual") }
     actions.copy = { copyTimelineToClipboard() }
     actions.editCategories = { showCategoryEditor = true }
     actions.toggleInspector = { withAnimation { glassInspectorPresented.wrappedValue.toggle() } }
     return GlassTimelineBar(
       mode: timelineMode, date: selectedDate, canGoForward: canNavigateTimelineForward,
-      showsToday: shouldShowTodayButton, showsBrief: dailyBrief.isFeatureEnabled,
-      copyState: copyTimelineState,
+      showsToday: shouldShowTodayButton, copyState: copyTimelineState,
       canToggleInspector: timelineMode == .day || selectedActivity != nil, actions: actions)
   }
 }
@@ -88,7 +86,6 @@ final class GlassTimelineActions {
   var today: () -> Void = {}
   var go: (Date) -> Void = { _ in }
   var setMode: (TimelineMode) -> Void = { _ in }
-  var openBrief: () -> Void = {}
   var copy: () -> Void = {}
   var editCategories: () -> Void = {}
   var toggleInspector: () -> Void = {}
@@ -101,7 +98,6 @@ private struct GlassTimelineBar: ViewModifier {
   let date: Date
   let canGoForward: Bool
   let showsToday: Bool
-  let showsBrief: Bool
   let copyState: TimelineCopyState
   let canToggleInspector: Bool
   let actions: GlassTimelineActions
@@ -136,10 +132,6 @@ private struct GlassTimelineBar: ViewModifier {
             showsCalendar = false
           }
         }
-      if showsBrief {
-        Button("Open today's brief", systemImage: "sun.horizon") { actions.openBrief() }
-          .help("Open today's brief")
-      }
       GlassTimelineMenu(copyState: copyState, copy: { actions.copy() }) { actions.editCategories() }
     }
     GlassToolbarGap()

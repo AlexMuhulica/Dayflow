@@ -22,6 +22,7 @@ extension DailyView {
       ScrollView(.vertical, showsIndicators: false) {
         VStack(alignment: .leading, spacing: sectionSpacing) {
           if !theme.isGlass { topControls(scale: scale) }
+          if theme.isGlass, isViewingToday { glassBrief(.tasks).padding(.bottom, 12) }
           workflowSection(scale: scale, isViewingToday: isViewingToday)
             .padding(.horizontal, CGFloat(StandupStyle.todayPadding))
             // "After": gap between the date row and this section is 32pt
@@ -41,6 +42,10 @@ extension DailyView {
           // "Section gap" tweak is the total (VStack spacing + this padding).
           .padding(
             .top, max(0, (theme.isGlass ? 32 : CGFloat(StandupStyle.sectionGap)) - sectionSpacing))
+          if theme.isGlass {
+            if !isViewingToday { glassBrief(.tasks).padding(.top, 12) }
+            glassBrief(.reading).padding(.top, 12)
+          }
         }
         .frame(width: contentWidth, alignment: .leading)
         .padding(.horizontal, horizontalInset)
@@ -85,6 +90,9 @@ extension DailyView {
         refreshWorkflowData()
       }
     }
+  }
+  func glassBrief(_ part: GlassBrief.Part) -> some View {
+    GlassBrief(part: part, day: workflowDayString(for: selectedDate))
   }
   func topControls(scale: CGFloat) -> some View {
     let canMoveToNextDay = canNavigateForward(from: selectedDate)

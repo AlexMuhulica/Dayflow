@@ -35,12 +35,15 @@ enum DailyBriefRangeSummarizer {
   ) throws -> DailyBriefRangeSummary {
     guard !entries.isEmpty else {
       throw DailyBriefGenerator.GenerationError(
-        message: "No completed work saved in this range yet.")
+        message: String(localized: "No completed work saved in this range yet."))
     }
 
     // Oldest first reads more naturally as a story of the period.
     let ordered = entries.sorted { $0.day < $1.day }
-    let summaryPrompt = prompt(entries: ordered, range: range, startDay: startDay, endDay: endDay)
+    let summaryPrompt = [
+      prompt(entries: ordered, range: range, startDay: startDay, endDay: endDay),
+      DailyBriefGenerator.languageInstruction,
+    ].compactMap { $0 }.joined(separator: "\n\n")
     let run: DailyBriefGenerator.StructuredClaudeResult
     switch provider {
     case .claude:
@@ -55,7 +58,8 @@ enum DailyBriefRangeSummarizer {
         options: options,
         workingDirectory: FileManager.default.temporaryDirectory,
         timeoutSeconds: timeoutSeconds,
-        tooLongMessage: "Claude took too long on the summary, so Dayflow stopped it. Try again."
+        tooLongMessage: String(
+          localized: "Claude took too long on the summary, so Dayflow stopped it. Try again.")
       )
 
     case .chatGPT:
@@ -154,7 +158,7 @@ enum DailyBriefRangeSummarizer {
 
     return """
       Here is everything a Dayflow user completed from \(startDay) to \(endDay) \
-      (\(range.label.lowercased())), one line per accomplishment: [index] day · project · what they did · apps.
+      (\(range.rawValue.replacingOccurrences(of: "_", with: " "))), one line per accomplishment: [index] day · project · what they did · apps.
 
       \(lines.joined(separator: "\n"))
 

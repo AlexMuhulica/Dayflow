@@ -8332,6 +8332,16 @@
         }
       }
     },
+    "A summary for a review or a weekly update, from everything you completed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Zusammenfassung aus allem, was du erledigt hast, zum Beispiel für ein Mitarbeitergespräch oder ein Wochenupdate."
+          }
+        }
+      }
+    },
     "A timeline of your Codex and Claude Code sessions, right here in Dayflow." : {
       "localizations" : {
         "de" : {
@@ -9445,6 +9455,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "加入你的電子郵件地址，以便我們回覆。"
+          }
+        }
+      }
+    },
+    "Add your Gemini API key in Settings to run the Daily brief." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinterlege in den Einstellungen deinen Gemini-API-Schlüssel, damit der Brief entstehen kann."
           }
         }
       }
@@ -10767,6 +10787,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已全部處理完畢！"
+          }
+        }
+      }
+    },
+    "All days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Tage"
           }
         }
       }
@@ -13770,6 +13800,16 @@
         }
       }
     },
+    "Brief options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionen für den Brief"
+          }
+        }
+      }
+    },
     "Briefing" : {
       "comment" : "Agent milestone noun: instructions or summary, NOT adjective short.",
       "extractionState" : "manual",
@@ -13906,6 +13946,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "簡報範本"
+          }
+        }
+      }
+    },
+    "Bring back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurückholen"
           }
         }
       }
@@ -16775,6 +16825,16 @@
         }
       }
     },
+    "Choose folder…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner auswählen …"
+          }
+        }
+      }
+    },
     "Choose how Daily generates this recap, or turn generation off." : {
       "localizations" : {
         "de" : {
@@ -17980,6 +18040,16 @@
         }
       }
     },
+    "Claude couldn't finish the brief. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude konnte den Brief nicht fertigstellen. Versuch es noch einmal."
+          }
+        }
+      }
+    },
     "Claude Desktop" : {
       "localizations" : {
         "de" : {
@@ -18026,6 +18096,16 @@
         }
       }
     },
+    "Claude hit its usage limit. Try again after it resets." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Nutzungslimit von Claude ist erreicht. Versuch es wieder, sobald es zurückgesetzt ist."
+          }
+        }
+      }
+    },
     "Claude is ready" : {
       "localizations" : {
         "de" : {
@@ -18068,6 +18148,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude 已就緒"
+          }
+        }
+      }
+    },
+    "Claude isn't signed in. Open Terminal, run `claude`, then type /login." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude ist nicht angemeldet. Öffne das Terminal, starte `claude` und gib /login ein."
           }
         }
       }
@@ -18160,6 +18250,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Claude 付費訂閱"
+          }
+        }
+      }
+    },
+    "Claude ran out of steps before finishing. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude ist nicht rechtzeitig fertig geworden. Versuch es noch einmal."
           }
         }
       }
@@ -18390,6 +18490,46 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Claude 傳回了多個轉錄 JSON 承載資料。"
+          }
+        }
+      }
+    },
+    "Claude took longer than 20 minutes on your brief, so Dayflow stopped it. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude hat für deinen Brief länger als 20 Minuten gebraucht, deshalb hat Dayflow abgebrochen. Versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "Claude took too long on the summary, so Dayflow stopped it. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude hat für die Zusammenfassung zu lange gebraucht, deshalb hat Dayflow abgebrochen. Versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "Claude's account has a billing or API key problem, so the brief couldn't run." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit der Abrechnung oder dem API-Schlüssel von Claude stimmt etwas nicht, deshalb gibt es keinen Brief."
+          }
+        }
+      }
+    },
+    "Claude's answer came back in an unexpected shape. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort von Claude hatte ein unerwartetes Format. Versuch es noch einmal."
           }
         }
       }
@@ -21038,6 +21178,16 @@
         }
       }
     },
+    "Completed on %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt am %@"
+          }
+        }
+      }
+    },
     "Conducted competitive analysis of NLS video search tools (TwelveLabs, WayinVideo, AP Moments, YouTube Ask) during Pod 1 Review" : {
       "localizations" : {
         "de" : {
@@ -22927,6 +23077,16 @@
         }
       }
     },
+    "Copy prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prompt kopieren"
+          }
+        }
+      }
+    },
     "Copy standup update" : {
       "localizations" : {
         "de" : {
@@ -24812,6 +24972,16 @@
         }
       }
     },
+    "Daily data has not been generated yet. If this is unexpected, please report a bug." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Daten für den Tagesrückblick sind noch nicht erstellt. Wenn dich das wundert, melde bitte einen Fehler."
+          }
+        }
+      }
+    },
     "Daily generation returned no usable items for %@." : {
       "localizations" : {
         "de" : {
@@ -26369,6 +26539,16 @@
         }
       }
     },
+    "Dayflow couldn't find Claude Code on this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow hat Claude Code auf diesem Mac nicht gefunden."
+          }
+        }
+      }
+    },
     "Dayflow couldn't find the %@ command-line tool on this Mac, so it can't sign you in. Install it again or pick another provider in Settings." : {
       "localizations" : {
         "de" : {
@@ -26559,6 +26739,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Dayflow 無法開啟資料庫，因此必須結束。這通常是因為磁碟已滿, 請釋出一些空間，然後重新開啟 Dayflow。\n\n錯誤：%@"
+          }
+        }
+      }
+    },
+    "Dayflow couldn't reach Claude. Try again in a bit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow erreicht Claude gerade nicht. Versuch es gleich noch einmal."
+          }
+        }
+      }
+    },
+    "Dayflow couldn't reach Gemini. Try again in a bit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow erreicht Gemini gerade nicht. Versuch es gleich noch einmal."
           }
         }
       }
@@ -26789,6 +26989,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Dayflow 每日回顧"
+          }
+        }
+      }
+    },
+    "Dayflow didn't find tasks from yesterday that an agent could do." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow hat von gestern keine Aufgaben gefunden, die ein Agent übernehmen könnte."
           }
         }
       }
@@ -27223,6 +27433,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Dayflow 正在將你的螢幕使用時間整理成卡片"
+          }
+        }
+      }
+    },
+    "Dayflow is writing your brief. This usually takes a few minutes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow schreibt gerade deinen Brief. Das dauert meist ein paar Minuten."
           }
         }
       }
@@ -28531,6 +28751,16 @@
         }
       }
     },
+    "Dayflow writes your brief in the morning, once there is enough of the days before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow schreibt deinen Brief morgens, sobald von den Tagen davor genug erfasst ist."
+          }
+        }
+      }
+    },
     "dayflow_backend" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -29234,6 +29464,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "詳細資訊"
+          }
+        }
+      }
+    },
+    "Didn't finish" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht fertig geworden"
           }
         }
       }
@@ -36964,6 +37204,16 @@
         }
       }
     },
+    "Folder for the agent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner für den Agenten"
+          }
+        }
+      }
+    },
     "Follow the steps below, run a quick test, and Dayflow will switch you over automatically." : {
       "localizations" : {
         "de" : {
@@ -38297,6 +38547,16 @@
         }
       }
     },
+    "Gemini couldn't finish the brief. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini konnte den Brief nicht fertigstellen. Versuch es noch einmal."
+          }
+        }
+      }
+    },
     "Gemini free tier • fast & accurate" : {
       "localizations" : {
         "de" : {
@@ -38570,6 +38830,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Gemini 提示詞自訂"
+          }
+        }
+      }
+    },
+    "Gemini's answer came back in an unexpected shape. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort von Gemini hatte ein unerwartetes Format. Versuch es noch einmal."
           }
         }
       }
@@ -39514,6 +39784,16 @@
         }
       }
     },
+    "Give this task to your agent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib diese Aufgabe an deinen Agenten"
+          }
+        }
+      }
+    },
     "Give up after %lld failed turns" : {
       "localizations" : {
         "de" : {
@@ -40140,6 +40420,36 @@
         }
       }
     },
+    "Hand over" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergeben"
+          }
+        }
+      }
+    },
+    "Hand over again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut übergeben"
+          }
+        }
+      }
+    },
+    "Hand over to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergeben an"
+          }
+        }
+      }
+    },
     "Hand to agent" : {
       "localizations" : {
         "de" : {
@@ -40731,6 +41041,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "嗨！發現錯誤、有新想法，或只是有些疑惑嗎？請在這裡留言，Dayflow 團隊的真人成員會在此聊天中回覆你。"
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausblenden"
           }
         }
       }
@@ -45210,6 +45530,16 @@
         }
       }
     },
+    "Keep tracking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Blick behalten"
+          }
+        }
+      }
+    },
     "Keeps the menu bar controller running right after you sign in so capture can resume instantly." : {
       "localizations" : {
         "de" : {
@@ -45354,6 +45684,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "關鍵資訊"
+          }
+        }
+      }
+    },
+    "Key team decisions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wichtige Entscheidungen im Team"
           }
         }
       }
@@ -45631,6 +45971,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "上個%@"
+          }
+        }
+      }
+    },
+    "Last 30 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 30 Tage"
+          }
+        }
+      }
+    },
+    "Last 7 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 7 Tage"
           }
         }
       }
@@ -46009,6 +46369,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Später oder nie"
+          }
+        }
+      }
+    },
+    "Latest in your industry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues aus deiner Branche"
           }
         }
       }
@@ -47331,6 +47701,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neue Sitzungen suchen"
+          }
+        }
+      }
+    },
+    "Looked at" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angesehen"
           }
         }
       }
@@ -50915,6 +51295,16 @@
         }
       }
     },
+    "No completed work saved in this range yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Zeitraum ist noch nichts Erledigtes gespeichert."
+          }
+        }
+      }
+    },
     "No context shift or distraction pattern was detected in this week." : {
       "localizations" : {
         "de" : {
@@ -51049,6 +51439,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "尚未選擇每日回顧的供應商。請使用上方的齒輪按鈕選擇一個，以重新開啟每日回顧產生功能。"
+          }
+        }
+      }
+    },
+    "No Daily provider is selected. Click the gear button above, then choose a provider to turn recap generation back on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für den Tagesrückblick ist kein Anbieter ausgewählt. Wähle oben über die Schaltfläche für den Anbieter einen aus, dann wird er wieder erstellt."
           }
         }
       }
@@ -51245,6 +51645,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "尚無專注活動"
+          }
+        }
+      }
+    },
+    "No folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Ordner"
           }
         }
       }
@@ -52243,6 +52653,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "未設定"
+          }
+        }
+      }
+    },
+    "Not enough captured activity in the previous 3 days to generate a standup." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den letzten 3 Tagen wurde zu wenig erfasst, um ein Stand-up zu erstellen."
           }
         }
       }
@@ -54134,6 +54554,16 @@
         }
       }
     },
+    "Open in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ öffnen"
+          }
+        }
+      }
+    },
     "Open in Mail" : {
       "localizations" : {
         "de" : {
@@ -54339,6 +54769,16 @@
         }
       }
     },
+    "Open the app and paste the prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App öffnen und Prompt einfügen"
+          }
+        }
+      }
+    },
     "Open the dashboard to explore your activity. Choose an earlier date to review past sessions." : {
       "localizations" : {
         "de" : {
@@ -54473,6 +54913,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟今天的簡報"
+          }
+        }
+      }
+    },
+    "Open what %@ wrote" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen, was %@ geschrieben hat"
           }
         }
       }
@@ -58839,6 +59289,16 @@
         }
       }
     },
+    "Prompt for the agent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prompt für den Agenten"
+          }
+        }
+      }
+    },
     "PROMPT FOR YOUR AGENT" : {
       "localizations" : {
         "de" : {
@@ -59159,6 +59619,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "被 YouTube 吸引走"
+          }
+        }
+      }
+    },
+    "Put aside" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weglegen"
+          }
+        }
+      }
+    },
+    "Quarter to date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Quartal"
           }
         }
       }
@@ -60140,6 +60620,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letzte Sessions"
+          }
+        }
+      }
+    },
+    "Recent site-seeing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzlich angesehen"
           }
         }
       }
@@ -61783,6 +62273,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在重新產生…"
+          }
+        }
+      }
+    },
+    "Related to your interests" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passend zu deinen Interessen"
           }
         }
       }
@@ -63810,6 +64310,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在這台 Mac 上使用 Codex 或 Claude Code 執行任務，然後返回「代理程式」。初始處理可能需要一些時間。"
+          }
+        }
+      }
+    },
+    "Run in the background" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Hintergrund ausführen"
           }
         }
       }
@@ -66777,6 +67287,16 @@
         }
       }
     },
+    "Show all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anzeigen"
+          }
+        }
+      }
+    },
     "Show all %lld" : {
       "localizations" : {
         "de" : {
@@ -67023,6 +67543,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示較少選項"
+          }
+        }
+      }
+    },
+    "Show large" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groß anzeigen"
           }
         }
       }
@@ -71231,6 +71761,16 @@
         }
       }
     },
+    "Summary: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenfassung: %@"
+          }
+        }
+      }
+    },
     "Sun" : {
       "localizations" : {
         "de" : {
@@ -71890,7 +72430,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimm dir diese Aufgaben ab"
+            "value" : "Diese Aufgaben kannst du abgeben"
           }
         },
         "fr" : {
@@ -72213,6 +72753,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%@的任務"
+          }
+        }
+      }
+    },
+    "Tasks for your agents" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben für deine Agenten"
           }
         }
       }
@@ -74031,6 +74581,16 @@
         }
       }
     },
+    "The folder the agent should work in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner, in dem der Agent arbeiten soll"
+          }
+        }
+      }
+    },
     "The install didn't finish. Check your internet connection and try again, or install it yourself from Claude's website." : {
       "localizations" : {
         "de" : {
@@ -74701,6 +75261,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es gibt keinen Entwurf."
+          }
+        }
+      }
+    },
+    "There's no recent activity to build a brief from." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine aktuelle Aktivität, aus der ein Brief entstehen könnte."
           }
         }
       }
@@ -77314,6 +77884,36 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "今天截至目前。明天再回來查看完整的一天。"
+          }
+        }
+      }
+    },
+    "Today's brief" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heutiger Brief"
+          }
+        }
+      }
+    },
+    "Today's brief is below." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der heutige Brief steht weiter unten."
+          }
+        }
+      }
+    },
+    "Today's daily recap will be generated tomorrow morning." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der heutige Tagesrückblick entsteht morgen früh."
           }
         }
       }
@@ -83686,6 +84286,26 @@
         }
       }
     },
+    "What you complete shows up here after your first brief." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach deinem ersten Brief steht hier, was du erledigt hast."
+          }
+        }
+      }
+    },
+    "What you completed yesterday" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du gestern erledigt hast"
+          }
+        }
+      }
+    },
     "What you saved" : {
       "localizations" : {
         "de" : {
@@ -83830,6 +84450,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wann willst du es machen?"
+          }
+        }
+      }
+    },
+    "When handing over" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Übergeben"
           }
         }
       }
@@ -84452,6 +85082,16 @@
         }
       }
     },
+    "With %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %@"
+          }
+        }
+      }
+    },
     "With several goals, the time isn't recorded for single tasks." : {
       "localizations" : {
         "de" : {
@@ -84654,6 +85294,16 @@
         }
       }
     },
+    "Write again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu schreiben"
+          }
+        }
+      }
+    },
     "Write down everything on your mind. Order and form don't matter." : {
       "localizations" : {
         "de" : {
@@ -84670,6 +85320,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "E-Mail schreiben"
+          }
+        }
+      }
+    },
+    "Write now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt schreiben"
+          }
+        }
+      }
+    },
+    "Write summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenfassung schreiben"
+          }
+        }
+      }
+    },
+    "Write the brief again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brief neu schreiben"
           }
         }
       }
@@ -84700,6 +85380,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schreibt die E-Mail …"
+          }
+        }
+      }
+    },
+    "Writing your summary…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Zusammenfassung wird geschrieben …"
           }
         }
       }
@@ -84838,6 +85528,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Y"
+          }
+        }
+      }
+    },
+    "Year to date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Jahr"
           }
         }
       }
@@ -86675,6 +87375,16 @@
         }
       }
     },
+    "Your Claude account can't use the Opus model the brief needs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Claude-Konto kann das Opus-Modell für den Brief nicht nutzen."
+          }
+        }
+      }
+    },
     "Your daily recap for yesterday is ready" : {
       "localizations" : {
         "de" : {
@@ -86901,6 +87611,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的 Dayflow Pro 試用版已啟用。"
+          }
+        }
+      }
+    },
+    "Your docket today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Aufgaben heute"
           }
         }
       }

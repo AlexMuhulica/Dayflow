@@ -31,6 +31,7 @@ struct GlassSidebar: View {
   @ObservedObject private var badges = NotificationBadgeManager.shared
   @ObservedObject private var tasks = SmartTaskStore.shared
   @ObservedObject private var assist = TaskAssistStore.shared
+  @ObservedObject private var brief = DailyBriefStore.shared
 
   var body: some View {
     List(
@@ -61,7 +62,7 @@ struct GlassSidebar: View {
     switch icon {
     case .bug: return badges.supportUnreadCount
     case .flow: return badges.flowWaitlistUnreadCount
-    case .daily: return badges.hasPendingDailyRecap ? 1 : 0
+    case .daily: return badges.hasPendingDailyRecap || brief.shouldAutoPresent ? 1 : 0
     case .today: return assist.waiting.count
     case .tasks: return tasks.suggestions.count
     default: return 0

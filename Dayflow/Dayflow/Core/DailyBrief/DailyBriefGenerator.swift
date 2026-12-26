@@ -179,7 +179,8 @@ enum DailyBriefGenerator {
     let cards = nonIdleCards(
       StorageManager.shared.fetchTimelineCards(forDay: input.sourceDay), categories: categories)
     guard !cards.isEmpty else {
-      throw GenerationError(message: "There's no recent activity to build a brief from.")
+      throw GenerationError(
+        message: String(localized: "There's no recent activity to build a brief from."))
     }
 
     let candidates = exportCandidates(for: cards, into: candidatesDirectory)
@@ -292,6 +293,15 @@ enum DailyBriefGenerator {
     let items: [DailyBriefDocketItem]?
   }
 
+  /// The brief is on the Daily page between other text in the app's language. What later runs
+  /// compare, and the names of real things, stay as they are.
+  static var languageInstruction: String? {
+    LLMOutputLanguagePreferences.languageInstruction(forJSON: true).map {
+      $0 + " Keep the titles of pages, articles and documents, the names of people, apps and"
+        + " projects, quotes, URLs, file paths and topicSlug values in their original form."
+    }
+  }
+
   /// Fills in one part's prompt, runs Claude, and decodes the answer.
   private static func runPart(
     _ part: Part, input: Input, values: [String: String], runDirectory: URL,
@@ -319,12 +329,7 @@ enum DailyBriefGenerator {
     let basePrompt = DailyBriefPrompt.build(template: template, values: partValues)
     var prompt =
       part == .extras ? adaptedExtrasPrompt(basePrompt, for: input.provider) : basePrompt
-    // These tasks also land in the Tasks tab, so they follow the app's output language.
-    if part == .docket, input.provider != .claude,
-      let language = LLMOutputLanguagePreferences.languageInstruction(forJSON: true)
-    {
-      prompt += "\n\n" + language
-    }
+    if let language = languageInstruction { prompt += "\n\n" + language }
     let transcriptURL = DailyBriefStore.transcriptURL(for: input.day, part: part)
 
     let run: StructuredClaudeResult
@@ -339,7 +344,9 @@ enum DailyBriefGenerator {
         timeoutSeconds: runTimeoutSeconds,
         transcriptURL: transcriptURL,
         tooLongMessage:
-          "Claude took longer than 20 minutes on your brief, so Dayflow stopped it. Try again.",
+          String(
+            localized:
+              "Claude took longer than 20 minutes on your brief, so Dayflow stopped it. Try again."),
         model: part.model
       )
 
@@ -1193,10 +1200,12 @@ enum DailyBriefGenerator {
         + "result=\(resultText.prefix(500)) stderr=\(run.stderr.suffix(500))")
 
     if subtype == "error_max_turns" {
-      throw GenerationError(message: "Claude ran out of steps before finishing. Try again.")
+      throw GenerationError(
+        message: String(localized: "Claude ran out of steps before finishing. Try again."))
     }
     if subtype.contains("structured_output") {
-      throw GenerationError(message: "Claude's answer came back in an unexpected shape. Try again.")
+      throw GenerationError(
+        message: String(localized: "Claude's answer came back in an unexpected shape. Try again."))
     }
     let rawMessage =
       [resultText, run.stderr, run.stdout]
@@ -1405,21 +1414,23 @@ enum DailyBriefGenerator {
       domain: "DailyBrief", code: 0, userInfo: [NSLocalizedDescriptionKey: raw])
     switch TimelineFailureClassifier.classify(error).kind {
     case .usageLimitHit:
-      return "Claude hit its usage limit. Try again after it resets."
+      return String(localized: "Claude hit its usage limit. Try again after it resets.")
     case .providerLoginExpired:
-      return "Claude isn't signed in. Open Terminal, run `claude`, then type /login."
+      return String(
+        localized: "Claude isn't signed in. Open Terminal, run `claude`, then type /login.")
     case .cliNotInstalled:
-      return "Dayflow couldn't find Claude Code on this Mac."
+      return String(localized: "Dayflow couldn't find Claude Code on this Mac.")
     case .outOfCredits, .paymentPastDue, .apiKeyProblem, .accountBlocked:
-      return "Claude's account has a billing or API key problem, so the brief couldn't run."
+      return String(
+        localized: "Claude's account has a billing or API key problem, so the brief couldn't run.")
     case .modelMisconfigured:
-      return "Your Claude account can't use the Opus model the brief needs."
+      return String(localized: "Your Claude account can't use the Opus model the brief needs.")
     case .transient:
-      return "Dayflow couldn't reach Claude. Try again in a bit."
+      return String(localized: "Dayflow couldn't reach Claude. Try again in a bit.")
     case .modelFlaky:
-      return "Claude's answer came back in an unexpected shape. Try again."
+      return String(localized: "Claude's answer came back in an unexpected shape. Try again.")
     default:
-      return "Claude couldn't finish the brief. Try again."
+      return String(localized: "Claude couldn't finish the brief. Try again.")
     }
   }
 

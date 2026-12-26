@@ -270,8 +270,9 @@ extension MainView {
       presentDailyBriefIfNeeded(source: "timeline_open")
     } else {
       showTimelineReview = false
-      // The brief lives over the Timeline panel, so leaving the tab closes it.
-      if dailyBrief.isPresented {
+      // The brief lives over the Timeline panel, so leaving the tab closes it. In the glass look
+      // the Daily page opens and closes it.
+      if !theme.isGlass, dailyBrief.isPresented {
         dailyBrief.dismiss()
       }
     }
@@ -461,7 +462,7 @@ extension MainView {
   /// been seen yet. A brief that finishes while the user is already on the
   /// Timeline doesn't pop up; the ready notice announces it instead.
   func presentDailyBriefIfNeeded(source: String) {
-    guard selectedIcon == .timeline,
+    guard !theme.isGlass, selectedIcon == .timeline,
       dailyBrief.shouldAutoPresent,
       !dailyBrief.isPresented,
       goalFlowPresentation == nil

@@ -21,6 +21,9 @@ struct GlassWindowChrome: NSViewRepresentable {
   final class ChromeView: NSView {
     var isGlass = false
 
+    /// It fills the window behind the content and must never take a click.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
       window?.keepTitleInGlass()

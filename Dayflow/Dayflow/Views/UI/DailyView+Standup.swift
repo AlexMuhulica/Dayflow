@@ -568,30 +568,7 @@ extension DailyView {
   }
   func sanitizedBulletText(_ raw: String) -> String? {
     let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return nil }
-    guard
-      trimmed.caseInsensitiveCompare(DailyStandupPlaceholder.notGeneratedMessage) != .orderedSame
-    else {
-      return nil
-    }
-    guard
-      trimmed.caseInsensitiveCompare(DailyStandupPlaceholder.todayNotGeneratedMessage)
-        != .orderedSame
-    else {
-      return nil
-    }
-    guard
-      trimmed.caseInsensitiveCompare(DailyStandupPlaceholder.insufficientHistoryMessage)
-        != .orderedSame
-    else {
-      return nil
-    }
-    guard
-      trimmed.caseInsensitiveCompare(DailyStandupPlaceholder.noProviderSelectedMessage)
-        != .orderedSame
-    else {
-      return nil
-    }
+    guard !trimmed.isEmpty, !DailyStandupPlaceholder.contains(trimmed) else { return nil }
     return trimmed
   }
   func refreshStandupDraftIfNeeded(

@@ -27,14 +27,6 @@ extension MainView {
       .sheet(isPresented: inGlass($privacyShield.showUpgrade)) {
         PrivacyShieldUpgradeModal()
       }
-      .sheet(
-        isPresented: Binding(
-          get: { theme.isGlass && dailyBrief.isPresented && goalFlowPresentation == nil },
-          set: { if !$0, dailyBrief.isPresented { dailyBrief.dismiss() } })
-      ) {
-        DailyBriefOverlay()
-          .frame(minWidth: 780, idealWidth: 940, minHeight: 520, idealHeight: 680)
-      }
   }
 
   private func inGlass(_ isShown: Binding<Bool>) -> Binding<Bool> {
