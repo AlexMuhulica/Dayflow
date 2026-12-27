@@ -2,36 +2,12 @@
 //  AgentDay.swift
 //  Dayflow
 //
-//  What AgentPlayback found out about the coding agents of one day.
+//  The tokens, their price and the code of one day, as AgentPlayback counted them.
 //
 
 import Foundation
 
 struct AgentDay: Equatable {
-  /// One conversation with an agent. Times are hours since midnight and go past 24 at night.
-  struct Session: Identifiable, Equatable {
-    let id: String
-    let title: String?
-    let project: String
-    let provider: String
-    let lane: Int
-    /// When the agent was busy or waiting. A session can have breaks.
-    let stretches: [ClosedRange<Double>]
-    /// The parts of the stretches in which the agent needed an answer.
-    let waits: [ClosedRange<Double>]
-    let isActive: Bool
-    let cost: Double?
-
-    var start: Double { stretches.first?.lowerBound ?? 0 }
-    var end: Double { stretches.last?.upperBound ?? 0 }
-    var duration: TimeInterval { Self.length(stretches) }
-    var waiting: TimeInterval { Self.length(waits) }
-
-    private static func length(_ ranges: [ClosedRange<Double>]) -> TimeInterval {
-      ranges.reduce(0) { $0 + ($1.upperBound - $1.lowerBound) } * 3600
-    }
-  }
-
   struct Project: Identifiable, Equatable {
     let name: String
     let duration: TimeInterval
@@ -59,19 +35,14 @@ struct AgentDay: Equatable {
     var id: Double { hour }
   }
 
-  /// The hours that the dial shows.
+  /// The hours in which there was something.
   let hours: ClosedRange<Double>
-  let sessions: [Session]
   let projects: [Project]
   let providers: [Provider]
   let code: [CodeStep]
-  let mostAtOnce: Int
   /// False when the prices of some models are not known, so the cost is too low.
   let knowsAllPrices: Bool
 
-  var lanes: Int { (sessions.map(\.lane).max() ?? -1) + 1 }
-  var duration: TimeInterval { projects.reduce(0) { $0 + $1.duration } }
-  var waiting: TimeInterval { sessions.reduce(0) { $0 + $1.waiting } }
   var tokens: Int { providers.reduce(0) { $0 + $1.tokens } }
   var cost: Double { providers.reduce(0) { $0 + $1.cost } }
   var linesAdded: Int { projects.reduce(0) { $0 + $1.linesAdded } }
@@ -106,21 +77,6 @@ struct AgentDayIndex: Decodable, Equatable {
 extension AgentDay: Decodable {
   /// The file as AgentPlayback writes it. It groups projects in slots, `labels` has their names.
   private struct File: Decodable {
-    struct Thread: Decodable {
-      let id: String
-      let category: String
-      let provider: String
-      let start: Double
-      let end: Double
-      let lane: Int
-      let segments: [[Double]]?
-      /// Shares of the time between start and end.
-      let blockedRanges: [[Double]]?
-      let state: String?
-      let title: String?
-      let summary: String?
-      let usd: Double?
-    }
     struct Share: Decodable {
       let category: String
       let hours: Double
@@ -155,20 +111,17 @@ extension AgentDay: Decodable {
       let id: String
       let name: String
     }
-    struct Stats: Decodable { let peakConcurrent: Int? }
     struct Meta: Decodable {
       let dayStart: Double
       let dayEnd: Double
     }
 
-    let threads: [Thread]
     let donut: [Share]
     let labels: [String: String]
     let codeTotals: [Lines]?
     let code: Code?
     let tokens: Tokens
     let providers: [Provider]?
-    let stats: Stats?
     let meta: Meta
   }
 
@@ -177,20 +130,6 @@ extension AgentDay: Decodable {
     let name = { (slot: String) in file.labels[slot] ?? "Other" }
 
     hours = file.meta.dayStart...max(file.meta.dayEnd, file.meta.dayStart + 1)
-    sessions = file.threads.map { thread in
-      let stretches = Self.ranges(thread.segments ?? [[thread.start, thread.end]])
-      let length = thread.end - thread.start
-      let blocked = Self.ranges(
-        (thread.blockedRanges ?? []).map { $0.map { thread.start + $0 * length } })
-      return Session(
-        id: thread.id, title: Self.title(thread.title ?? thread.summary),
-        project: name(thread.category), provider: thread.provider, lane: thread.lane,
-        stretches: stretches,
-        waits: stretches.flatMap { stretch in
-          blocked.filter { $0.overlaps(stretch) }.map { $0.clamped(to: stretch) }
-        },
-        isActive: thread.state == "active", cost: thread.usd)
-    }
     projects = file.donut.map { share in
       let amounts = file.tokens.byCategory.first { $0.category == share.category }?.byProvider
       let lines = file.codeTotals?.first { $0.category == share.category }
@@ -216,21 +155,7 @@ extension AgentDay: Decodable {
     } else {
       code = []
     }
-    mostAtOnce = file.stats?.peakConcurrent ?? 0
     knowsAllPrices = file.tokens.cost?.priced ?? true
-  }
-
-  private static func ranges(_ pairs: [[Double]]) -> [ClosedRange<Double>] {
-    pairs.compactMap { $0.count == 2 && $0[0] <= $0[1] ? $0[0]...$0[1] : nil }
-  }
-
-  /// Titles are the first words of the conversation, with an English count like "(3 turns)".
-  static func title(_ text: String?) -> String? {
-    let line = (text ?? "").split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
-    let title = line.replacing(
-      #/\s*\(\d+ (agents|stretches|turns|subagents?)( · \d+ (agents|stretches|turns|subagents?))*\)$/#,
-      with: "")
-    return title.isEmpty ? nil : title
   }
 
   /// "claude-opus-5-6" becomes "Opus 5.6" and "gpt-5.2-codex" "GPT 5.2 Codex".

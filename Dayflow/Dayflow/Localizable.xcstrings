@@ -8194,6 +8194,16 @@
         }
       }
     },
+    "A picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Bild"
+          }
+        }
+      }
+    },
     "A quick answer helps shape where Weekly goes next." : {
       "localizations" : {
         "de" : {
@@ -11248,6 +11258,16 @@
         }
       }
     },
+    "and %lld more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "und %lld weitere"
+          }
+        }
+      }
+    },
     "And %lld more." : {
       "localizations" : {
         "de" : {
@@ -12316,6 +12336,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "提出問題、分析時間軸並產生圖表。"
+          }
+        }
+      }
+    },
+    "Asks you something" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt dich etwas"
           }
         }
       }
@@ -15217,6 +15247,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "變更電子郵件"
+          }
+        }
+      }
+    },
+    "Changed files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geänderte Dateien"
           }
         }
       }
@@ -24155,6 +24195,16 @@
         }
       }
     },
+    "Count tokens again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token neu zählen"
+          }
+        }
+      }
+    },
     "Count: %lld" : {
       "localizations" : {
         "de" : {
@@ -24197,6 +24247,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "數量：%lld"
+          }
+        }
+      }
+    },
+    "Course of the day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesverlauf"
           }
         }
       }
@@ -35831,6 +35891,16 @@
         }
       }
     },
+    "Files changed: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geänderte Dateien: %lld"
+          }
+        }
+      }
+    },
     "Fill in any blockers you may have" : {
       "localizations" : {
         "de" : {
@@ -39854,6 +39924,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„Glas“ folgt dem aktuellen macOS, „Klassisch“ ist das ursprüngliche Aussehen von Dayflow."
+          }
+        }
+      }
+    },
+    "Go to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu %@ wechseln"
           }
         }
       }
@@ -45182,6 +45262,16 @@
         }
       }
     },
+    "just now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gerade eben"
+          }
+        }
+      }
+    },
     "Keep" : {
       "comment" : "Keep a timeline card when reviewing it.",
       "extractionState" : "manual",
@@ -48677,6 +48767,26 @@
         }
       }
     },
+    "Messages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten"
+          }
+        }
+      }
+    },
+    "Messages: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten: %lld"
+          }
+        }
+      }
+    },
     "Messaging Alex on Slack about the design review" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -50023,6 +50133,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "需要注意"
+          }
+        }
+      }
+    },
+    "Needs you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht dich"
           }
         }
       }
@@ -54695,6 +54815,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "開啟錄製檔案夾"
+          }
+        }
+      }
+    },
+    "Open session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung öffnen"
           }
         }
       }
@@ -67487,6 +67617,16 @@
         }
       }
     },
+    "Show earlier messages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühere Nachrichten anzeigen"
+          }
+        }
+      }
+    },
     "Show fewer options" : {
       "localizations" : {
         "de" : {
@@ -67529,6 +67669,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示較少選項"
+          }
+        }
+      }
+    },
+    "Show folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner zeigen"
           }
         }
       }
@@ -67625,6 +67775,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ganze Woche anzeigen"
+          }
+        }
+      }
+    },
+    "Show whole answer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Antwort anzeigen"
           }
         }
       }
@@ -71009,6 +71169,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Läuft noch"
+          }
+        }
+      }
+    },
+    "Stopped with an error" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem Fehler abgebrochen"
           }
         }
       }
@@ -82785,6 +82955,16 @@
         }
       }
     },
+    "Waiting for you: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf dich: %lld"
+          }
+        }
+      }
+    },
     "Waiting for your OK" : {
       "localizations" : {
         "de" : {
@@ -85172,6 +85352,16 @@
         }
       }
     },
+    "Work of your agents" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitszeit der Agenten"
+          }
+        }
+      }
+    },
     "Work on this day" : {
       "localizations" : {
         "de" : {
@@ -85198,6 +85388,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arbeitstage: %@"
+          }
+        }
+      }
+    },
+    "Worked for %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gearbeitet"
           }
         }
       }
@@ -85274,6 +85474,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "工作中或等待中"
+          }
+        }
+      }
+    },
+    "Working right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitet gerade"
+          }
+        }
+      }
+    },
+    "Working: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitet: %lld"
           }
         }
       }
@@ -88057,6 +88277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的本機伺服器"
+          }
+        }
+      }
+    },
+    "Your messages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Nachrichten"
           }
         }
       }

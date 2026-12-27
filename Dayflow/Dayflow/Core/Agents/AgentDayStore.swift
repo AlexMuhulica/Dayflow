@@ -46,7 +46,8 @@ final class AgentDayStore: ObservableObject {
   var key: String { chosenKey ?? todayKey }
   var isToday: Bool { key == todayKey }
   var date: Date { Self.date(key) ?? now() }
-  var canGoBack: Bool { index.days.first.map { $0 < key } ?? false }
+  /// The index is empty without AgentPlayback, but there can still be sessions.
+  var canGoBack: Bool { index.days.first.map { $0 < key } ?? true }
 
   func go(to date: Date) {
     let key = min(Self.key(date), todayKey)

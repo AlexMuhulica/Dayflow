@@ -2,7 +2,8 @@
 //  GlassAgentInspector.swift
 //  Dayflow
 //
-//  The numbers of the agents page: the chosen session, the day, its projects, tokens and code.
+//  Next to the sessions: the course of the chosen one, or the day with its projects, tokens and
+//  code.
 //
 
 import Charts
@@ -10,32 +11,42 @@ import SwiftUI
 
 struct GlassAgentInspector: View {
   @Environment(\.dayflowTheme) private var theme
-  let day: AgentDay
-  let session: AgentDay.Session?
+  let sessions: [AgentSession]
+  /// Tokens and code, if AgentPlayback has counted them.
+  let day: AgentDay?
+  let session: AgentSession?
   @ObservedObject var store: AgentDayStore
+  @ObservedObject var host: AgentPlaybackHost
   let closeSession: () -> Void
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
         if let session {
-          details(of: session)
+          GlassAgentSessionDetails(session: session, close: closeSession)
+        } else {
+          overview
           Divider()
-        }
-        overview
-        Divider()
-        projects
-        if day.tokens > 0 {
-          Divider()
-          tokens
-        }
-        if day.linesAdded + day.linesRemoved > 0 {
-          Divider()
-          code
+          projects
+          if let day, day.tokens > 0 {
+            Divider()
+            tokens(day)
+          } else if let problem {
+            Divider()
+            VStack(alignment: .leading, spacing: 10) {
+              header("Token usage")
+              Text(problem).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+            }
+          }
+          if let day, day.linesAdded + day.linesRemoved > 0 {
+            Divider()
+            code(day)
+          }
         }
       }
       .padding(18)
     }
+    .id(session?.id)
     .glassScrollEdge()
     .foregroundStyle(theme.textPrimary)
   }
@@ -54,84 +65,60 @@ struct GlassAgentInspector: View {
     .accessibilityElement(children: .combine)
   }
 
-  // MARK: Session
-
-  private func details(of session: AgentDay.Session) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
-      HStack(alignment: .top) {
-        Text(session.title ?? String(localized: "Session without a title"))
-          .font(.title3.weight(.semibold))
-          .lineLimit(4)
-          .textSelection(.enabled)
-        Spacer(minLength: 8)
-        Button("Close", systemImage: "xmark", action: closeSession)
-          .labelStyle(.iconOnly)
-          .buttonStyle(.borderless)
-          .help("Close")
-      }
-      row("Project", agentProjectTitle(session.project))
-      row("Agent", day.providers.first { $0.id == session.provider }?.name ?? session.provider)
-      row("Time", agentTimeRange(session))
-      row("Duration", duration(session.duration))
-      if session.waiting >= 60 { row("Waiting for you", duration(session.waiting)) }
-      if let cost = session.cost { row("Cost", agentCost(cost)) }
-      if session.isActive { row("Status", String(localized: "Still running")) }
-    }
-  }
-
   // MARK: Day
 
   private var overview: some View {
     VStack(alignment: .leading, spacing: 10) {
       header("Summary")
-      row("Agents active", duration(day.duration))
-      row("Waiting for you", duration(day.waiting))
-      row("Sessions", day.sessions.count.formatted())
-      row("Most at the same time", day.mostAtOnce.formatted())
+      row("Sessions", sessions.count.formatted())
+      row("Work of your agents", duration(sessions.reduce(0) { $0 + $1.worked }))
+      row("Your messages", sessions.reduce(0) { $0 + $1.turns.count }.formatted())
     }
   }
 
+  private var shares: [(name: String, worked: TimeInterval)] {
+    Dictionary(grouping: sessions, by: \.project)
+      .map { (name: $0.key, worked: $0.value.reduce(0) { $0 + $1.worked }) }
+      .sorted { ($0.worked, $1.name) > ($1.worked, $0.name) }
+  }
+
   private var projects: some View {
-    VStack(alignment: .leading, spacing: 14) {
+    let shares = shares
+    let all = max(shares.reduce(0) { $0 + $1.worked }, 1)
+    return VStack(alignment: .leading, spacing: 14) {
       header("Projects")
-      ForEach(day.projects) { project in
+      ForEach(shares, id: \.name) { project in
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 8) {
             GlassProjectColorButton(project: project.name, store: store)
             Text(agentProjectTitle(project.name)).lineLimit(1)
             Spacer(minLength: 8)
-            Text(duration(project.duration)).monospacedDigit()
+            Text(duration(project.worked)).monospacedDigit()
           }
           .font(.callout)
           GeometryReader { geo in
             Capsule()
               .fill(store.color(of: project.name))
-              .frame(width: max(6, geo.size.width * share(project)))
+              .frame(width: max(6, geo.size.width * project.worked / all))
           }
           .frame(height: 6)
           .background(.quaternary, in: Capsule())
-          if project.tokens > 0 {
-            HStack {
-              Text("\(short(project.tokens)) tokens")
-              Spacer(minLength: 8)
-              Text(agentCost(project.cost))
-            }
-            .font(.caption)
-            .monospacedDigit()
-            .foregroundStyle(.secondary)
-          }
         }
       }
     }
   }
 
-  private func share(_ project: AgentDay.Project) -> Double {
-    day.duration > 0 ? project.duration / day.duration : 0
-  }
-
   // MARK: Tokens
 
-  private var tokens: some View {
+  /// Why there are no numbers. The sessions don't need AgentPlayback.
+  private var problem: String? {
+    if store.isUnreadable {
+      return String(localized: "AgentPlayback may have changed how it stores its data.")
+    }
+    return store.isToday ? host.error : nil
+  }
+
+  private func tokens(_ day: AgentDay) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       header("Token usage")
       HStack(alignment: .firstTextBaseline) {
@@ -157,11 +144,11 @@ struct GlassAgentInspector: View {
             .foregroundStyle(.secondary)
         }
       }
-      Text(costNote).font(.caption).foregroundStyle(.secondary)
+      Text(costNote(day)).font(.caption).foregroundStyle(.secondary)
     }
   }
 
-  private var costNote: LocalizedStringKey {
+  private func costNote(_ day: AgentDay) -> LocalizedStringKey {
     day.knowsAllPrices
       ? "What the tokens would cost through the API."
       : "What the tokens would cost through the API. The prices of some models are missing."
@@ -169,7 +156,7 @@ struct GlassAgentInspector: View {
 
   // MARK: Code
 
-  private var code: some View {
+  private func code(_ day: AgentDay) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack(alignment: .firstTextBaseline) {
         header("Code written")
@@ -186,7 +173,7 @@ struct GlassAgentInspector: View {
       .chartXAxis {
         AxisMarks(values: .automatic(desiredCount: 4)) { value in
           AxisGridLine()
-          AxisValueLabel { if let hour = value.as(Double.self) { Text(agentClock(hour)) } }
+          AxisValueLabel { if let hour = value.as(Double.self) { Text(clock(hour)) } }
         }
       }
       .chartYAxis {
@@ -215,6 +202,12 @@ struct GlassAgentInspector: View {
     }
     .font(.callout)
     .monospacedDigit()
+  }
+
+  /// Hours after midnight count on, so 25 is one in the morning.
+  private func clock(_ hour: Double) -> String {
+    let start = Calendar.current.startOfDay(for: store.date)
+    return start.addingTimeInterval(hour * 3600).formatted(date: .omitted, time: .shortened)
   }
 
   private func duration(_ time: TimeInterval) -> String {
