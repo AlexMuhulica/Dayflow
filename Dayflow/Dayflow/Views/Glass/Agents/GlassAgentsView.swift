@@ -2,8 +2,8 @@
 //  GlassAgentsView.swift
 //  Dayflow
 //
-//  The agents page in the glass look: the day as a dial, its numbers in the inspector.
-//  AgentPlayback reads the sessions, its own page can be shown instead.
+//  The agents page in the glass look: what your agents did, and which of them need you.
+//  AgentPlayback counts the tokens and the code, its own page can be shown instead.
 //
 
 import SwiftUI
@@ -11,9 +11,9 @@ import SwiftUI
 struct GlassAgentsView: View {
   @ObservedObject private var host = AgentPlaybackHost.shared
   @ObservedObject private var store = AgentDayStore.shared
+  @ObservedObject private var sessionStore = AgentSessionStore.shared
   @Binding var showsOriginalPage: Bool
   @AppStorage("glassShowsAgentsInspector") private var showsInspector = true
-  @AppStorage("agentsHighlightsWaiting") private var highlightsWaiting = true
   @State private var selection: String?
   @State private var showsCalendar = false
   @State private var isRefreshing = false
@@ -40,41 +40,47 @@ struct GlassAgentsView: View {
       .toolbar { toolbar }
       .background(WindowReader { host.dashboardWindow = $0 })
       .task(id: host.origin) { await store.follow(server: host.origin) }
+      .task(id: store.key) { await sessionStore.follow(day: day) }
       .onChange(of: store.key) { selection = nil }
+      .onChange(of: selection) { if selection != nil { withAnimation { showsInspector = true } } }
   }
+
+  /// From 4 in the morning to 4 in the morning, like in the timeline.
+  private var day: Range<Date> {
+    let calendar = Calendar.current
+    let noon = store.date
+    let start = calendar.date(bySettingHour: 4, minute: 0, second: 0, of: noon) ?? noon
+    return start..<(calendar.date(byAdding: .day, value: 1, to: start) ?? noon)
+  }
+
+  private var isLoaded: Bool { sessionStore.loadedDay == day.lowerBound }
+  private var sessions: [AgentSession] { isLoaded ? sessionStore.sessions : [] }
 
   // MARK: Page
 
   @ViewBuilder
   private var page: some View {
-    if let day = store.day, !day.sessions.isEmpty {
-      TimelineView(.everyMinute) { context in
-        GlassAgentDial(
-          day: day, color: store.color(of:), highlightsWaiting: highlightsWaiting,
-          currentHour: store.isToday ? hour(of: context.date) : nil, selection: $selection)
+    if !sessions.isEmpty {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 28) {
+          GlassAgentSessions(
+            sessions: sessions, isToday: store.isToday, color: store.color(of:),
+            selection: $selection)
+          VStack(alignment: .leading, spacing: 8) {
+            GlassBriefHeading(title: String(localized: "Course of the day"))
+            TimelineView(.everyMinute) { context in
+              GlassAgentTimeline(
+                sessions: sessions, now: store.isToday ? context.date : nil,
+                color: store.color(of:), selection: $selection)
+            }
+          }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 32)
       }
-      .padding(.horizontal, 12)
-      .padding(.vertical, 8)
-      .frame(maxWidth: 860, maxHeight: 860)
-      .safeAreaInset(edge: .bottom, spacing: 0) { footer(day) }
-    } else if store.isUnreadable {
-      ContentUnavailableView {
-        Label("This day can't be shown", systemImage: "exclamationmark.triangle")
-      } description: {
-        Text("AgentPlayback may have changed how it stores its data.")
-      } actions: {
-        Button("Show AgentPlayback's page") { showsOriginalPage = true }
-      }
-    } else if store.isToday, let error = host.error {
-      ContentUnavailableView {
-        Label("We couldn’t start Agents", systemImage: "exclamationmark.triangle")
-      } description: {
-        Text(error).textSelection(.enabled)
-      } actions: {
-        Button("Try again") { host.start() }
-        Link("Install Node.js", destination: URL(string: "https://nodejs.org/en/download")!)
-      }
-    } else if store.loadedKey != store.key || (store.day == nil && isReading) {
+      .glassScrollEdge()
+    } else if !isLoaded {
       VStack(spacing: 12) {
         ProgressView().controlSize(.small)
         Text("Reading the sessions of your agents…").foregroundStyle(.secondary)
@@ -86,52 +92,14 @@ struct GlassAgentsView: View {
     }
   }
 
-  /// Today is read when the server starts, older days one after the other afterwards.
-  private var isReading: Bool {
-    guard host.error == nil else { return false }
-    return store.isToday ? !host.isReady : store.index.isPartial
-  }
-
-  private func footer(_ day: AgentDay) -> some View {
-    HStack(spacing: 16) {
-      if day.waiting > 0, highlightsWaiting {
-        legend("Working", isWaiting: false)
-        legend("Waiting for you", isWaiting: true)
-      }
-    }
-    .font(.caption)
-    .foregroundStyle(.secondary)
-    .frame(height: 16)
-    .padding(.bottom, 14)
-  }
-
-  private func legend(_ title: LocalizedStringKey, isWaiting: Bool) -> some View {
-    HStack(spacing: 6) {
-      Canvas { context, size in
-        let shape = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 4)
-        context.fill(shape, with: .color(.secondary.opacity(isWaiting ? 0.25 : 1)))
-        if isWaiting {
-          context.clip(to: shape)
-          for x in stride(from: -size.height, to: size.width, by: 5) {
-            var line = Path()
-            line.move(to: CGPoint(x: x, y: size.height))
-            line.addLine(to: CGPoint(x: x + size.height, y: 0))
-            context.stroke(line, with: .color(.secondary), lineWidth: 1.5)
-          }
-        }
-      }
-      .frame(width: 22, height: 8)
-      Text(title)
-    }
-  }
-
   // MARK: Inspector
 
   @ViewBuilder
   private var inspector: some View {
-    if let day = store.day, !day.sessions.isEmpty {
+    if !sessions.isEmpty {
       GlassAgentInspector(
-        day: day, session: day.sessions.first { $0.id == selection }, store: store
+        sessions: sessions, day: store.loadedKey == store.key ? store.day : nil,
+        session: sessions.first { $0.id == selection }, store: store, host: host
       ) { selection = nil }
     } else {
       Color.clear
@@ -148,12 +116,13 @@ struct GlassAgentsView: View {
   }
 
   private var subtitle: String {
-    if store.isToday, host.error == nil, !host.isReady {
-      return String(localized: "Looking for new sessions…")
-    }
-    if store.index.isPartial, host.isReady { return String(localized: "Reading older days…") }
-    guard let day = store.day, !day.sessions.isEmpty else { return "" }
-    return String(localized: "Agent sessions: \(day.sessions.count)")
+    let count = { (status: AgentSession.Status) in sessions.count { $0.status == status } }
+    let parts = [
+      count(.needsAnswer) > 0 ? String(localized: "Waiting for you: \(count(.needsAnswer))") : nil,
+      count(.working) > 0 ? String(localized: "Working: \(count(.working))") : nil,
+    ].compactMap { $0 }
+    if !parts.isEmpty { return parts.joined(separator: " · ") }
+    return sessions.isEmpty ? "" : String(localized: "Agent sessions: \(sessions.count)")
   }
 
   @ToolbarContentBuilder
@@ -182,10 +151,8 @@ struct GlassAgentsView: View {
           }
         }
       Menu {
-        Button("Look for new sessions", systemImage: "arrow.clockwise") { refresh() }
+        Button("Count tokens again", systemImage: "arrow.clockwise") { refresh() }
           .disabled(!host.isReady || isRefreshing)
-        Toggle("Highlight waiting", systemImage: "hourglass", isOn: $highlightsWaiting)
-        Divider()
         Button("Show AgentPlayback's page", systemImage: "opticaldisc") {
           showsOriginalPage = true
         }
@@ -211,13 +178,6 @@ struct GlassAgentsView: View {
       await store.refresh(server: server)
       isRefreshing = false
     }
-  }
-
-  /// Hours since the midnight before 4 in the morning, like in the sessions.
-  private func hour(of date: Date) -> Double {
-    let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-    let hour = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
-    return hour < 4 ? hour + 24 : hour
   }
 }
 
