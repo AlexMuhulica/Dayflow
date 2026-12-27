@@ -25,10 +25,8 @@ struct LocalFlowView: View {
   @State private var showOptions = false
   @State private var inspectedSession: LocalFlowSessionRecord?
 
-  private let peach = Color(hex: "FF9F6F")
-  private let coral = Color(hex: "FF7B6B")
-  private let mint = Color(hex: "7CE0B8")
-  private let sky = Color(hex: "89C4FF")
+  @Environment(\.dayflowTheme) private var theme
+  private var palette: FlowPalette { theme.flow }
 
   init(
     store: LocalFlowSessionStore? = nil, tasks: SmartTaskStore? = nil, plan: PlanStore? = nil
@@ -88,7 +86,7 @@ struct LocalFlowView: View {
   private var background: some View {
     let picture = FlowWaitlistBackgroundView()
       .blur(radius: 10, opaque: true)
-      .overlay(Color(red: 28 / 255, green: 44 / 255, blue: 54 / 255).opacity(0.62))
+      .overlay(palette.veil)
     if DayflowDesignStore.isGlass {
       // Runs on under the toolbar and the sidebar.
       picture.ignoresSafeArea()
@@ -128,14 +126,14 @@ struct LocalFlowView: View {
       switch mirror.snapshot.phase {
       case .active:
         return mirror.isDistracted
-          ? (String(localized: "Distracted"), coral)
-          : (String(localized: "Focused"), mint)
+          ? (String(localized: "Distracted"), palette.coralInk)
+          : (String(localized: "Focused"), palette.mintInk)
       case .onBreak:
-        return (String(localized: "Break"), sky)
+        return (String(localized: "Break"), palette.skyInk)
       case .ended:
-        return (String(localized: "Finished"), peach)
+        return (String(localized: "Finished"), palette.peachInk)
       case .idle:
-        return (String(localized: "Local · Ready"), mint)
+        return (String(localized: "Local · Ready"), palette.mintInk)
       }
     }()
 
@@ -145,27 +143,27 @@ struct LocalFlowView: View {
         .frame(width: 7, height: 7)
       Text(info.label)
         .font(.custom("Figtree", size: 12).weight(.medium))
-        .foregroundColor(.white.opacity(0.92))
+        .foregroundColor(palette.ink(0.92))
     }
     .padding(.horizontal, 10)
     .padding(.vertical, 5)
-    .background(Capsule().fill(Color.black.opacity(0.28)))
-    .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 0.75))
+    .background(Capsule().fill(palette.well(0.28)))
+    .overlay(Capsule().stroke(palette.line(0.18), lineWidth: 0.75))
   }
 
   private var providerBadge: some View {
     HStack(spacing: 6) {
       Image(systemName: "sparkles")
         .font(.system(size: 10, weight: .semibold))
-        .foregroundColor(peach)
+        .foregroundColor(palette.peachInk)
       Text(FlowDistractionAgent.activeModelSummary)
         .font(.custom("Figtree", size: 12).weight(.medium))
-        .foregroundColor(.white.opacity(0.9))
+        .foregroundColor(palette.ink(0.9))
     }
     .padding(.horizontal, 10)
     .padding(.vertical, 5)
-    .background(Capsule().fill(Color.black.opacity(0.28)))
-    .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 0.75))
+    .background(Capsule().fill(palette.well(0.28)))
+    .overlay(Capsule().stroke(palette.line(0.18), lineWidth: 0.75))
   }
 
   // MARK: - Setup Card (Idle)
@@ -175,12 +173,12 @@ struct LocalFlowView: View {
       VStack(alignment: .leading, spacing: 4) {
         Text("Plan your focus session")
           .font(.custom("InstrumentSerif-Regular", size: 28))
-          .foregroundColor(.white)
+          .foregroundColor(palette.ink)
         Text(
           "Decide what you want to work on. During the session, Flow checks your screen and gives you a friendly reminder when you drift off."
         )
         .font(.custom("Figtree", size: 13.5))
-        .foregroundColor(.white.opacity(0.82))
+        .foregroundColor(palette.ink(0.82))
         .fixedSize(horizontal: false, vertical: true)
       }
 
@@ -218,7 +216,7 @@ struct LocalFlowView: View {
         .foregroundColor(.white)
         .frame(maxWidth: .infinity)
         .frame(height: 42)
-        .background(Capsule().fill(peach))
+        .background(Capsule().fill(palette.peach))
         .overlay(Capsule().stroke(Color(hex: "F4C8B1"), lineWidth: 0.75))
         .contentShape(Capsule())
       }
@@ -232,11 +230,11 @@ struct LocalFlowView: View {
           Text("Test overlay")
             .font(.custom("Figtree", size: 13).weight(.medium))
         }
-        .foregroundColor(.white.opacity(0.9))
+        .foregroundColor(palette.ink(0.9))
         .padding(.horizontal, 16)
         .frame(height: 42)
-        .background(Capsule().fill(Color.white.opacity(0.12)))
-        .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
+        .background(Capsule().fill(palette.raised(0.12)))
+        .overlay(Capsule().stroke(palette.line(0.22), lineWidth: 0.75))
         .contentShape(Capsule())
       }
       .buttonStyle(.plain)
@@ -262,7 +260,7 @@ struct LocalFlowView: View {
             ? String(localized: "Current goals") : String(localized: "Goals for this session")
         )
         .font(.custom("Figtree", size: 13).weight(.semibold))
-        .foregroundColor(.white.opacity(0.9))
+        .foregroundColor(palette.ink(0.9))
         Spacer()
         if store.tasks.contains(where: \.isCompleted) {
           Button("Remove completed") {
@@ -270,7 +268,7 @@ struct LocalFlowView: View {
           }
           .buttonStyle(.plain)
           .font(.custom("Figtree", size: 12))
-          .foregroundColor(.white.opacity(0.65))
+          .foregroundColor(palette.ink(0.65))
           .pointingHandCursor()
         }
       }
@@ -279,16 +277,16 @@ struct LocalFlowView: View {
         TextField(
           "What do you want to get done? (Press Enter to add)", text: $newGoalText,
           prompt: Text("What do you want to get done? (Press Enter to add)")
-            .foregroundColor(.white.opacity(0.55))
+            .foregroundColor(palette.ink(0.55))
         )
         .textFieldStyle(.plain)
         .font(.custom("Figtree", size: 13.5))
-        .foregroundColor(.white)
+        .foregroundColor(palette.ink)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.24)))
+        .background(RoundedRectangle(cornerRadius: 10).fill(palette.well(0.24)))
         .overlay(
-          RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.18), lineWidth: 0.75)
+          RoundedRectangle(cornerRadius: 10).stroke(palette.line(0.18), lineWidth: 0.75)
         )
         .onSubmit {
           addGoal()
@@ -301,12 +299,15 @@ struct LocalFlowView: View {
             .font(.system(size: 13, weight: .semibold))
             .foregroundColor(.white)
             .frame(width: 36, height: 36)
-            .background(RoundedRectangle(cornerRadius: 10).fill(peach.opacity(0.88)))
+            .background(RoundedRectangle(cornerRadius: 10).fill(palette.peach.opacity(0.88)))
             .contentShape(RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
         .disabled(newGoalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        .opacity(newGoalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
+        .opacity(
+          !newGoalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? 1 : palette.isDark ? 0.45 : 0.7
+        )
         .pointingHandCursor()
       }
 
@@ -315,7 +316,7 @@ struct LocalFlowView: View {
           "Optional. Without goals, Flow decides on its own what is focused work and what is a distraction."
         )
         .font(.custom("Figtree", size: 12))
-        .foregroundColor(.white.opacity(0.58))
+        .foregroundColor(palette.ink(0.58))
       } else {
         VStack(spacing: 6) {
           ForEach(store.tasks) { task in
@@ -325,31 +326,31 @@ struct LocalFlowView: View {
               } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
                   .font(.system(size: 15))
-                  .foregroundColor(task.isCompleted ? mint : .white.opacity(0.55))
+                  .foregroundColor(task.isCompleted ? palette.mintInk : palette.ink(0.55))
               }
               .buttonStyle(.plain)
               .pointingHandCursor()
 
               Text(task.title)
                 .font(.custom("Figtree", size: 13.5))
-                .foregroundColor(task.isCompleted ? .white.opacity(0.5) : .white)
+                .foregroundColor(task.isCompleted ? palette.ink(0.5) : palette.ink)
                 .strikethrough(task.isCompleted)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
               if task.linkedTaskID != nil {
                 Image(systemName: "checklist")
                   .font(.system(size: 11, weight: .medium))
-                  .foregroundColor(.white.opacity(0.5))
+                  .foregroundColor(palette.ink(0.5))
                   .help(String(localized: "From your tasks. Checking it off finishes the task."))
               }
 
               if task.completedByFlow {
                 Text("noticed by Flow")
                   .font(.custom("Figtree", size: 10.5).weight(.medium))
-                  .foregroundColor(mint)
+                  .foregroundColor(palette.mintInk)
                   .padding(.horizontal, 7)
                   .padding(.vertical, 2)
-                  .background(Capsule().fill(mint.opacity(0.15)))
+                  .background(Capsule().fill(palette.mintInk.opacity(0.15)))
               }
 
               Button {
@@ -357,7 +358,7 @@ struct LocalFlowView: View {
               } label: {
                 Image(systemName: "xmark")
                   .font(.system(size: 10, weight: .semibold))
-                  .foregroundColor(.white.opacity(0.45))
+                  .foregroundColor(palette.ink(0.45))
                   .frame(width: 22, height: 22)
               }
               .buttonStyle(.plain)
@@ -365,13 +366,13 @@ struct LocalFlowView: View {
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 9).fill(Color.white.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: 9).fill(palette.goalRow))
           }
         }
         if !isActiveSession, store.sharesTimeAmongGoals {
           Text("With several goals, the time isn't recorded for single tasks.")
             .font(.custom("Figtree", size: 12))
-            .foregroundColor(.white.opacity(0.58))
+            .foregroundColor(palette.ink(0.58))
         }
       }
     }
@@ -381,7 +382,7 @@ struct LocalFlowView: View {
     VStack(alignment: .leading, spacing: 10) {
       Text("Duration")
         .font(.custom("Figtree", size: 13).weight(.semibold))
-        .foregroundColor(.white.opacity(0.9))
+        .foregroundColor(palette.ink(0.9))
 
       if DayflowDesignStore.isGlass {
         GlassFlowChoice(
@@ -415,7 +416,7 @@ struct LocalFlowView: View {
     VStack(alignment: .leading, spacing: 10) {
       Text("Reminder style")
         .font(.custom("Figtree", size: 13).weight(.semibold))
-        .foregroundColor(.white.opacity(0.9))
+        .foregroundColor(palette.ink(0.9))
 
       LazyVGrid(columns: Array(repeating: GridItem(spacing: 10), count: 2), spacing: 10) {
         alertStyleCard(
@@ -457,14 +458,14 @@ struct LocalFlowView: View {
         HStack(spacing: 6) {
           Image(systemName: icon)
             .font(.system(size: 12, weight: .semibold))
-            .foregroundColor(selected ? peach : .white.opacity(0.75))
+            .foregroundColor(selected ? palette.peachInk : palette.ink(0.75))
           Text(title)
             .font(.custom("Figtree", size: 13).weight(.semibold))
-            .foregroundColor(.white)
+            .foregroundColor(palette.ink)
         }
         Text(subtitle)
           .font(.custom("Figtree", size: 11.5))
-          .foregroundColor(.white.opacity(0.72))
+          .foregroundColor(palette.ink(0.72))
           .fixedSize(horizontal: false, vertical: true)
           .multilineTextAlignment(.leading)
       }
@@ -472,11 +473,11 @@ struct LocalFlowView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .background(
         RoundedRectangle(cornerRadius: 12)
-          .fill(selected ? peach.opacity(0.22) : Color.black.opacity(0.18))
+          .fill(selected ? palette.peach.opacity(0.22) : palette.well(0.18))
       )
       .overlay(
         RoundedRectangle(cornerRadius: 12)
-          .stroke(selected ? peach : Color.white.opacity(0.15), lineWidth: selected ? 1.2 : 0.75)
+          .stroke(selected ? palette.peach : palette.line(0.15), lineWidth: selected ? 1.2 : 0.75)
       )
       .contentShape(RoundedRectangle(cornerRadius: 12))
     }
@@ -495,7 +496,7 @@ struct LocalFlowView: View {
           Text("More options (overlay position and check interval)")
             .font(.custom("Figtree", size: 12.5).weight(.medium))
         }
-        .foregroundColor(.white.opacity(0.75))
+        .foregroundColor(palette.ink(0.75))
       }
       .buttonStyle(.plain)
       .pointingHandCursor()
@@ -505,7 +506,7 @@ struct LocalFlowView: View {
           HStack(spacing: 8) {
             Text("Position:")
               .font(.custom("Figtree", size: 12))
-              .foregroundColor(.white.opacity(0.75))
+              .foregroundColor(palette.ink(0.75))
               .frame(width: 72, alignment: .leading)
             if DayflowDesignStore.isGlass {
               GlassFlowChoice(
@@ -524,7 +525,7 @@ struct LocalFlowView: View {
           HStack(spacing: 8) {
             Text("Interval:")
               .font(.custom("Figtree", size: 12))
-              .foregroundColor(.white.opacity(0.75))
+              .foregroundColor(palette.ink(0.75))
               .frame(width: 72, alignment: .leading)
             if DayflowDesignStore.isGlass {
               GlassFlowChoice(
@@ -542,7 +543,7 @@ struct LocalFlowView: View {
           }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 11).fill(Color.black.opacity(0.18)))
+        .background(RoundedRectangle(cornerRadius: 11).fill(palette.well(0.18)))
       }
     }
   }
@@ -564,32 +565,33 @@ struct LocalFlowView: View {
         VStack(spacing: 6) {
           Text(timerHeading)
             .font(.custom("Figtree", size: 13).weight(.medium))
-            .foregroundColor(.white.opacity(0.75))
+            .foregroundColor(palette.ink(0.75))
 
           Text(clockText(at: now))
             .font(.system(size: 56, weight: .light, design: .rounded).monospacedDigit())
-            .foregroundColor(.white)
+            .foregroundColor(palette.ink)
 
           Text(agentStatusSubtitle)
             .font(.custom("Figtree", size: 12.5))
-            .foregroundColor(.white.opacity(0.72))
+            .foregroundColor(palette.ink(0.72))
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
 
         // Live metrics strip
         HStack(spacing: 10) {
-          metricPill(title: String(localized: "Focus rate"), value: "\(focusPct)%", accent: mint)
+          metricPill(
+            title: String(localized: "Focus rate"), value: "\(focusPct)%", accent: palette.mintInk)
           metricPill(
             title: String(localized: "Focused"), value: Self.formatDuration(metrics.focusedSeconds),
-            accent: .white)
+            accent: palette.ink)
           metricPill(
             title: String(localized: "Distractions"),
             value:
               metrics.distractionCount == 0
               ? "0"
               : "\(metrics.distractionCount) · \(Self.formatDuration(metrics.distractedSeconds))",
-            accent: metrics.distractionCount > 0 ? coral : .white.opacity(0.85)
+            accent: metrics.distractionCount > 0 ? palette.coralInk : palette.ink(0.85)
           )
         }
 
@@ -605,16 +607,16 @@ struct LocalFlowView: View {
           classicSessionControls
         }
 
-        Divider().overlay(Color.white.opacity(0.14))
+        Divider().overlay(palette.line(0.14))
 
         goalsSection(isActiveSession: true)
 
         if !timeline.entries.isEmpty {
-          Divider().overlay(Color.white.opacity(0.14))
+          Divider().overlay(palette.line(0.14))
           timelineSection(entries: timeline.entries, title: String(localized: "Live activity"))
         }
 
-        Divider().overlay(Color.white.opacity(0.14))
+        Divider().overlay(palette.line(0.14))
 
         // Collapsible Agent Transcript & Quick Simulation
         VStack(alignment: .leading, spacing: 8) {
@@ -628,7 +630,7 @@ struct LocalFlowView: View {
                 Text("Agent log (\(agent.transcript.count))")
                   .font(.custom("Figtree", size: 12.5).weight(.medium))
               }
-              .foregroundColor(.white.opacity(0.8))
+              .foregroundColor(palette.ink(0.8))
             }
             .buttonStyle(.plain)
             .pointingHandCursor()
@@ -641,7 +643,7 @@ struct LocalFlowView: View {
               }
               .buttonStyle(.plain)
               .font(.custom("Figtree", size: 11.5))
-              .foregroundColor(.white.opacity(0.65))
+              .foregroundColor(palette.ink(0.65))
               .pointingHandCursor()
             }
           }
@@ -650,24 +652,24 @@ struct LocalFlowView: View {
             if agent.transcript.isEmpty {
               Text("No checks logged yet. The first screenshot comes shortly.")
                 .font(.custom("Figtree", size: 12))
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(palette.ink(0.6))
             } else {
               VStack(alignment: .leading, spacing: 6) {
                 ForEach(agent.transcript.suffix(12).reversed()) { entry in
                   HStack(alignment: .top, spacing: 8) {
                     Text(FlowSessionTimeline.clock(entry.date))
                       .font(.system(size: 11, design: .monospaced))
-                      .foregroundColor(.white.opacity(0.5))
+                      .foregroundColor(palette.ink(0.5))
                     Text(entry.text)
                       .font(.system(size: 11.5, design: .monospaced))
-                      .foregroundColor(.white.opacity(0.86))
+                      .foregroundColor(palette.ink(0.86))
                       .textSelection(.enabled)
                       .frame(maxWidth: .infinity, alignment: .leading)
                   }
                 }
               }
               .padding(10)
-              .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.28)))
+              .background(RoundedRectangle(cornerRadius: 10).fill(palette.well(0.28)))
             }
           }
         }
@@ -692,7 +694,7 @@ struct LocalFlowView: View {
           .foregroundColor(.white)
           .frame(maxWidth: .infinity)
           .frame(height: 40)
-          .background(Capsule().fill(peach))
+          .background(Capsule().fill(palette.peach))
           .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -717,11 +719,11 @@ struct LocalFlowView: View {
             Text("Break")
               .font(.custom("Figtree", size: 13.5).weight(.medium))
           }
-          .foregroundColor(.white)
+          .foregroundColor(palette.ink)
           .frame(maxWidth: .infinity)
           .frame(height: 40)
-          .background(Capsule().fill(Color.white.opacity(0.14)))
-          .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
+          .background(Capsule().fill(palette.raised(0.14)))
+          .overlay(Capsule().stroke(palette.line(0.22), lineWidth: 0.75))
         }
 
         Button {
@@ -733,11 +735,11 @@ struct LocalFlowView: View {
             Text("Check now")
               .font(.custom("Figtree", size: 13.5).weight(.medium))
           }
-          .foregroundColor(.white)
+          .foregroundColor(palette.ink)
           .padding(.horizontal, 16)
           .frame(height: 40)
-          .background(Capsule().fill(Color.white.opacity(0.14)))
-          .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
+          .background(Capsule().fill(palette.raised(0.14)))
+          .overlay(Capsule().stroke(palette.line(0.22), lineWidth: 0.75))
           .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -756,7 +758,7 @@ struct LocalFlowView: View {
         .foregroundColor(.white)
         .padding(.horizontal, 18)
         .frame(height: 40)
-        .background(Capsule().fill(coral.opacity(0.82)))
+        .background(Capsule().fill(palette.coral.opacity(0.82)))
         .contentShape(Capsule())
       }
       .buttonStyle(.plain)
@@ -803,10 +805,10 @@ struct LocalFlowView: View {
               ? String(localized: "Session review") : String(localized: "Session finished")
           )
           .font(.custom("InstrumentSerif-Regular", size: 28))
-          .foregroundColor(.white)
+          .foregroundColor(palette.ink)
           Text(Self.formatSessionRange(start: record.startedAt, end: record.endedAt))
             .font(.custom("Figtree", size: 13))
-            .foregroundColor(.white.opacity(0.75))
+            .foregroundColor(palette.ink(0.75))
         }
         Spacer()
         if isHistoryDetail, DayflowDesignStore.isGlass {
@@ -817,10 +819,10 @@ struct LocalFlowView: View {
           } label: {
             Text("Back")
               .font(.custom("Figtree", size: 13).weight(.medium))
-              .foregroundColor(.white)
+              .foregroundColor(palette.ink)
               .padding(.horizontal, 14)
               .padding(.vertical, 7)
-              .background(Capsule().fill(Color.white.opacity(0.14)))
+              .background(Capsule().fill(palette.raised(0.14)))
           }
           .buttonStyle(.plain)
           .pointingHandCursor()
@@ -829,71 +831,72 @@ struct LocalFlowView: View {
 
       HStack(spacing: 10) {
         metricPill(
-          title: String(localized: "Focus rate"), value: "\(record.focusPercentage)%", accent: mint)
+          title: String(localized: "Focus rate"), value: "\(record.focusPercentage)%",
+          accent: palette.mintInk)
         metricPill(
           title: String(localized: "Focused"), value: Self.formatDuration(record.focusedSeconds),
-          accent: .white)
+          accent: palette.ink)
         metricPill(
           title: String(localized: "Distractions"),
           value:
             record.distractionCount == 0
             ? "0"
             : "\(record.distractionCount) · \(Self.formatDuration(record.distractedSeconds))",
-          accent: record.distractionCount > 0 ? coral : .white
+          accent: record.distractionCount > 0 ? palette.coralInk : palette.ink
         )
         if record.breakSeconds > 0 {
           metricPill(
             title: String(localized: "Breaks"), value: Self.formatDuration(record.breakSeconds),
-            accent: sky)
+            accent: palette.skyInk)
         }
       }
 
       if let watchProblem = record.watchProblem {
         HStack(spacing: 8) {
           Image(systemName: "exclamationmark.triangle.fill")
-            .foregroundColor(peach)
+            .foregroundColor(palette.peachInk)
           Text(watchProblem)
             .font(.custom("Figtree", size: 12.5))
-            .foregroundColor(.white.opacity(0.9))
+            .foregroundColor(palette.ink(0.9))
             .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(peach.opacity(0.18)))
+        .background(RoundedRectangle(cornerRadius: 10).fill(palette.peach.opacity(0.18)))
       }
 
       if !record.completedGoals.isEmpty {
         VStack(alignment: .leading, spacing: 8) {
           Text("Completed goals")
             .font(.custom("Figtree", size: 13).weight(.semibold))
-            .foregroundColor(.white.opacity(0.9))
+            .foregroundColor(palette.ink(0.9))
           VStack(spacing: 6) {
             ForEach(record.completedGoals, id: \.self) { title in
               HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
-                  .foregroundColor(mint)
+                  .foregroundColor(palette.mintInk)
                 Text(title)
                   .font(.custom("Figtree", size: 13))
-                  .foregroundColor(.white)
+                  .foregroundColor(palette.ink)
                   .frame(maxWidth: .infinity, alignment: .leading)
               }
               .padding(.horizontal, 11)
               .padding(.vertical, 7)
-              .background(RoundedRectangle(cornerRadius: 9).fill(mint.opacity(0.12)))
+              .background(RoundedRectangle(cornerRadius: 9).fill(palette.mintInk.opacity(0.12)))
             }
           }
         }
       }
 
       if !record.entries.isEmpty {
-        Divider().overlay(Color.white.opacity(0.14))
+        Divider().overlay(palette.line(0.14))
         timelineSection(entries: record.entries, title: String(localized: "Session timeline"))
       } else {
         Text(
           "This session has no timeline entries yet. Sessions under about a minute don't get one."
         )
         .font(.custom("Figtree", size: 12.5))
-        .foregroundColor(.white.opacity(0.65))
+        .foregroundColor(palette.ink(0.65))
       }
 
       if !isHistoryDetail, DayflowDesignStore.isGlass {
@@ -912,7 +915,7 @@ struct LocalFlowView: View {
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 42)
-            .background(Capsule().fill(peach))
+            .background(Capsule().fill(palette.peach))
             .overlay(Capsule().stroke(Color(hex: "F4C8B1"), lineWidth: 0.75))
             .contentShape(Capsule())
         }
@@ -930,7 +933,7 @@ struct LocalFlowView: View {
     VStack(alignment: .leading, spacing: 10) {
       Text(title)
         .font(.custom("Figtree", size: 13).weight(.semibold))
-        .foregroundColor(.white.opacity(0.9))
+        .foregroundColor(palette.ink(0.9))
 
       VStack(spacing: 8) {
         ForEach(entries) { entry in
@@ -941,23 +944,23 @@ struct LocalFlowView: View {
               HStack(spacing: 6) {
                 Text(entry.title)
                   .font(.custom("Figtree", size: 13).weight(.medium))
-                  .foregroundColor(.white)
+                  .foregroundColor(palette.ink)
                   .lineLimit(1)
 
                 if let category = entry.category {
                   Text(category)
                     .font(.custom("Figtree", size: 10.5).weight(.medium))
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundColor(palette.ink(0.8))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.white.opacity(0.12)))
+                    .background(Capsule().fill(palette.raised(0.12)))
                 }
               }
 
               if let done = entry.completedTasks, !done.isEmpty {
                 Text("Done: \(done.joined(separator: ", "))")
                   .font(.custom("Figtree", size: 11))
-                  .foregroundColor(mint)
+                  .foregroundColor(palette.mintInk)
               }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -967,17 +970,17 @@ struct LocalFlowView: View {
                 "\(FlowSessionTimeline.clock(entry.startedAt))–\(FlowSessionTimeline.clock(entry.endedAt))"
               )
               .font(.system(size: 11, design: .monospaced))
-              .foregroundColor(.white.opacity(0.75))
+              .foregroundColor(palette.ink(0.75))
               Text(
                 Self.formatDuration(max(1, Int(entry.endedAt.timeIntervalSince(entry.startedAt))))
               )
               .font(.custom("Figtree", size: 11))
-              .foregroundColor(.white.opacity(0.55))
+              .foregroundColor(palette.ink(0.55))
             }
           }
           .padding(.horizontal, 12)
           .padding(.vertical, 9)
-          .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.2)))
+          .background(RoundedRectangle(cornerRadius: 10).fill(palette.well(0.2)))
         }
       }
     }
@@ -994,9 +997,9 @@ struct LocalFlowView: View {
     } else {
       let color: Color = {
         switch entry.kind {
-        case .focused: return mint
-        case .distracted: return coral
-        case .break: return sky
+        case .focused: return palette.mintInk
+        case .distracted: return palette.coralInk
+        case .break: return palette.skyInk
         }
       }()
       Circle()
@@ -1010,7 +1013,7 @@ struct LocalFlowView: View {
     VStack(alignment: .leading, spacing: 12) {
       Text("Recent sessions")
         .font(.custom("Figtree", size: 13).weight(.semibold))
-        .foregroundColor(.white.opacity(0.88))
+        .foregroundColor(palette.ink(0.88))
 
       VStack(spacing: 8) {
         ForEach(store.history.prefix(6)) { record in
@@ -1021,33 +1024,33 @@ struct LocalFlowView: View {
               VStack(alignment: .leading, spacing: 2) {
                 Text(Self.formatSessionRange(start: record.startedAt, end: record.endedAt))
                   .font(.custom("Figtree", size: 13).weight(.medium))
-                  .foregroundColor(.white)
+                  .foregroundColor(palette.ink)
                 Text(
                   record.goals.isEmpty
                     ? String(localized: "Open-ended focus session")
                     : record.goals.prefix(2).joined(separator: " · ")
                 )
                 .font(.custom("Figtree", size: 11.5))
-                .foregroundColor(.white.opacity(0.65))
+                .foregroundColor(palette.ink(0.65))
                 .lineLimit(1)
               }
               .frame(maxWidth: .infinity, alignment: .leading)
 
               Text("\(record.focusPercentage)% focus")
                 .font(.custom("Figtree", size: 12).weight(.semibold))
-                .foregroundColor(record.focusPercentage >= 80 ? mint : peach)
+                .foregroundColor(record.focusPercentage >= 80 ? palette.mintInk : palette.peachInk)
 
               Text(Self.formatDuration(record.focusedSeconds))
                 .font(.custom("Figtree", size: 12))
-                .foregroundColor(.white.opacity(0.75))
+                .foregroundColor(palette.ink(0.75))
 
               Image(systemName: "chevron.right")
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white.opacity(0.45))
+                .foregroundColor(palette.ink(0.45))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 11).fill(Color.black.opacity(0.2)))
+            .background(RoundedRectangle(cornerRadius: 11).fill(palette.well(0.2)))
             .contentShape(RoundedRectangle(cornerRadius: 11))
           }
           .buttonStyle(.plain)
@@ -1074,15 +1077,15 @@ struct LocalFlowView: View {
     Button(action: action) {
       Text(title)
         .font(.custom("Figtree", size: 12.5).weight(selected ? .semibold : .medium))
-        .foregroundColor(.white)
+        .foregroundColor(selected ? .white : palette.ink)
         .padding(.horizontal, 13)
         .padding(.vertical, 7)
         .background(
-          Capsule().fill(selected ? peach.opacity(0.9) : Color.white.opacity(0.1))
+          Capsule().fill(selected ? palette.peach.opacity(0.9) : palette.raised(0.1))
         )
         .overlay(
           Capsule().stroke(
-            selected ? Color(hex: "F4C8B1") : Color.white.opacity(0.18), lineWidth: 0.75)
+            selected ? Color(hex: "F4C8B1") : palette.line(0.18), lineWidth: 0.75)
         )
         .contentShape(Capsule())
     }
@@ -1094,7 +1097,7 @@ struct LocalFlowView: View {
     VStack(alignment: .leading, spacing: 3) {
       Text(title)
         .font(.custom("Figtree", size: 11))
-        .foregroundColor(.white.opacity(0.65))
+        .foregroundColor(palette.ink(0.65))
       Text(value)
         .font(.custom("Figtree", size: 16).weight(.semibold))
         .foregroundColor(accent)
@@ -1103,18 +1106,19 @@ struct LocalFlowView: View {
     .padding(.horizontal, 13)
     .padding(.vertical, 10)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(RoundedRectangle(cornerRadius: 11).fill(Color.black.opacity(0.22)))
+    .background(RoundedRectangle(cornerRadius: 11).fill(palette.well(0.22)))
   }
 
   private var glassCardBackground: some View {
     let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
     return
       shape
-      .fill(.ultraThinMaterial)
-      .environment(\.colorScheme, .dark)
+      .fill(palette.cardTint)
+      .background(.ultraThinMaterial, in: shape)
+      .environment(\.colorScheme, palette.isDark ? .dark : .light)
       .overlay(
         shape
-          .stroke(Color.white.opacity(0.2), lineWidth: 1)
+          .stroke(palette.isDark ? Color.white.opacity(0.2) : .white.opacity(0.7), lineWidth: 1)
       )
   }
 

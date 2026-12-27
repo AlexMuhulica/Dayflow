@@ -4,8 +4,8 @@
 //
 //  The Flow tab's front door: a short note about Flow and a button into it.
 //  Signed-out users sign in from here first. Built on the old waitlist card
-//  (Figma: Flow file, node 1006:21673). Colors are fixed because the card
-//  sits on an animated scene.
+//  (Figma: Flow file, node 1006:21673). The card sits on an animated scene, so
+//  its colors come from `FlowPalette`.
 //
 
 import SwiftUI
@@ -21,8 +21,11 @@ struct FlowEnterView: View {
 
   @State private var isSignInSheetPresented = false
 
+  @Environment(\.dayflowTheme) private var theme
+  private var palette: FlowPalette { theme.flow }
+
   private let peach = Color(hex: "FF9F6F")
-  private let errorColor = Color(hex: "FFD0C2")
+  private var errorColor: Color { palette.isDark ? Color(hex: "FFD0C2") : palette.coralInk }
 
   var body: some View {
     ZStack(alignment: .top) {
@@ -55,7 +58,9 @@ struct FlowEnterView: View {
   private var background: some View {
     FlowWaitlistBackgroundView()
       .blur(radius: 8, opaque: true)
-      .overlay(Color(red: 42 / 255, green: 65 / 255, blue: 76 / 255).opacity(0.5))
+      .overlay(
+        palette.isDark
+          ? Color(red: 42 / 255, green: 65 / 255, blue: 76 / 255).opacity(0.5) : palette.veil)
   }
 
   // MARK: - Title and card
@@ -67,9 +72,12 @@ struct FlowEnterView: View {
       .foregroundStyle(
         LinearGradient(
           stops: [
-            .init(color: Color(hex: "FFC49F"), location: 0.21154),
             .init(
-              color: Color(red: 232 / 255, green: 244 / 255, blue: 1).opacity(0.15),
+              color: palette.isDark ? Color(hex: "FFC49F") : palette.peachInk, location: 0.21154),
+            .init(
+              color: palette.isDark
+                ? Color(red: 232 / 255, green: 244 / 255, blue: 1).opacity(0.15)
+                : palette.peachInk.opacity(0.35),
               location: 1),
           ],
           startPoint: .top,
@@ -112,7 +120,7 @@ struct FlowEnterView: View {
         }
       }
     }
-    .foregroundColor(.white)
+    .foregroundColor(palette.ink)
     .padding(.horizontal, 33.5)
     .padding(.top, 24.8)
     .padding(.bottom, 35.5)
