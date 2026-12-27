@@ -2,7 +2,7 @@
 //  GlassFlow.swift
 //  Dayflow
 //
-//  Flow's choices and buttons as system controls, in the glass look. The page is always dark.
+//  Flow's choices and buttons as system controls, in the glass look.
 //
 
 import SwiftUI

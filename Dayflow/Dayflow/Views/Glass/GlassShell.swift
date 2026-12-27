@@ -30,9 +30,6 @@ extension MainView {
       glassPageWithoutInspector.modifier(GlassSteadySidebar())
     }
     .navigationTitle(selectedIcon.displayName)
-    .onChange(of: selectedIcon == .flow, initial: true) { _, isFlow in
-      DayflowDesignStore.shared.showsDarkPage = isFlow
-    }
     .toolbarBackground(selectedIcon == .flow ? .hidden : .automatic, for: .windowToolbar)
   }
 

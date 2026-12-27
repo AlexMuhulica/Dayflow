@@ -11,6 +11,8 @@ struct FlowSuggestionsView: View {
   @ObservedObject private var tasks: SmartTaskStore
   @ObservedObject private var plan: PlanStore
   @ObservedObject var flow: LocalFlowSessionStore
+  @Environment(\.dayflowTheme) private var theme
+  private var palette: FlowPalette { theme.flow }
 
   init(flow: LocalFlowSessionStore, tasks: SmartTaskStore? = nil, plan: PlanStore? = nil) {
     self.flow = flow
@@ -29,14 +31,14 @@ struct FlowSuggestionsView: View {
           HStack {
             Text("Suggested for now")
               .font(.custom("Figtree", size: 13).weight(.semibold))
-              .foregroundColor(.white.opacity(0.9))
+              .foregroundColor(palette.ink(0.9))
             Spacer()
             Button("All tasks") {
               NotificationCenter.default.post(name: .navigateToTasks, object: nil)
             }
             .buttonStyle(.plain)
             .font(.custom("Figtree", size: 12))
-            .foregroundColor(.white.opacity(0.65))
+            .foregroundColor(palette.ink(0.65))
             .pointingHandCursor()
           }
           VStack(spacing: 6) {
@@ -73,7 +75,8 @@ private struct FlowSuggestionRow: View {
   let onStart: () -> Void
   @State private var isHovering = false
 
-  private let peach = Color(hex: "FF9F6F")
+  @Environment(\.dayflowTheme) private var theme
+  private var palette: FlowPalette { theme.flow }
 
   private var isNow: Bool {
     if case .running = suggestion.reason { return true }
@@ -86,17 +89,17 @@ private struct FlowSuggestionRow: View {
         HStack(spacing: 10) {
           Image(systemName: isHovering ? "plus" : suggestion.icon)
             .font(.system(size: 12, weight: .medium))
-            .foregroundColor(isNow || isHovering ? peach : .white.opacity(0.6))
+            .foregroundColor(isNow || isHovering ? palette.peachInk : palette.ink(0.6))
             .frame(width: 16)
           VStack(alignment: .leading, spacing: 2) {
             Text(suggestion.title)
               .font(.custom("Figtree", size: 13.5))
-              .foregroundColor(.white)
+              .foregroundColor(palette.ink)
               .lineLimit(2)
               .multilineTextAlignment(.leading)
             Text(suggestion.reasonText)
               .font(.custom("Figtree", size: 11.5))
-              .foregroundColor(isNow ? peach : .white.opacity(0.62))
+              .foregroundColor(isNow ? palette.peachInk : palette.ink(0.62))
           }
           .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -120,11 +123,11 @@ private struct FlowSuggestionRow: View {
             Text(TaskFormat.minutes(suggestion.minutes))
               .font(.custom("Figtree", size: 12).weight(.medium))
           }
-          .foregroundColor(.white)
+          .foregroundColor(isNow ? .white : palette.ink)
           .padding(.horizontal, 11)
           .frame(height: 28)
-          .background(Capsule().fill(isNow ? peach : Color.white.opacity(0.14)))
-          .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.75))
+          .background(Capsule().fill(isNow ? palette.peach : palette.raised(0.14)))
+          .overlay(Capsule().stroke(palette.line(0.22), lineWidth: 0.75))
           .contentShape(Capsule())
         }
         .buttonStyle(DayflowPressScaleButtonStyle())
@@ -138,11 +141,11 @@ private struct FlowSuggestionRow: View {
     .padding(.vertical, 7)
     .background(
       RoundedRectangle(cornerRadius: 9)
-        .fill(isNow ? peach.opacity(0.14) : Color.black.opacity(isHovering ? 0.26 : 0.18))
+        .fill(isNow ? palette.peach.opacity(0.14) : palette.well(isHovering ? 0.26 : 0.18))
     )
     .overlay(
       RoundedRectangle(cornerRadius: 9)
-        .stroke(isNow ? peach.opacity(0.5) : Color.white.opacity(0.12), lineWidth: 0.75)
+        .stroke(isNow ? palette.peach.opacity(0.5) : palette.line(0.12), lineWidth: 0.75)
     )
     .onHover { isHovering = $0 }
   }

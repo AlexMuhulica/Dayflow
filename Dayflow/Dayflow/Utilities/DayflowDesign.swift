@@ -54,9 +54,6 @@ final class DayflowDesignStore: ObservableObject {
   /// The accent color for views that draw it themselves.
   static var accent: Color { shared.tint ?? .accentColor }
 
-  /// Flow's page is a dark picture, so the glass window is dark around it, too.
-  @Published var showsDarkPage = false
-
   private let defaults: UserDefaults
   private var observer: NSObjectProtocol?
 

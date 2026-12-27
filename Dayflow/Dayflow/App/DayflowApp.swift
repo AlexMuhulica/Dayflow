@@ -482,10 +482,7 @@ struct DayflowApp: App {
       }
       // Use an explicit scheme even for System; clearing an override can lag until focus changes.
       .preferredColorScheme(
-        !didOnboard
-          ? .light
-          : design.isGlass && design.showsDarkPage
-            ? .dark : appearance.colorScheme(system: systemAppearance.colorScheme)
+        didOnboard ? appearance.colorScheme(system: systemAppearance.colorScheme) : .light
       )
       .tint(design.tint)
       .resolveDayflowTheme()
