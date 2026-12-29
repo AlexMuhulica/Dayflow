@@ -69,6 +69,8 @@ struct WeekTimelineGridView: View {
   var previewPositionedActivities: [WeekPositionedActivity]? = nil
 
   @State private var positionedActivities: [WeekPositionedActivity] = []
+  /// The part of the day whose cards exist while the view appears; nil once all of them do.
+  @State private var mountedRange: ClosedRange<CGFloat>?
   @State private var recordingProjection: TimelineRecordingProjectionWindow?
   @State private var scrollGeometry = TimelineScrollGeometry()
   @State private var refreshTimer: Timer?
@@ -151,6 +153,11 @@ struct WeekTimelineGridView: View {
           }
           .background(Color.clear)
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+          .onGeometryChange(for: CGFloat.self) {
+            $0.size.height
+          } action: {
+            scrollGeometry.viewportHeight = $0
+          }
           // Hidden until the first auto-scroll lands. The ScrollView is still
           // laid out and scrollable under the hood — opacity 0 just keeps
           // the pre-positioned default frame off-screen so the user never
@@ -281,6 +288,7 @@ struct WeekTimelineGridView: View {
         }
 
       weekGridLines(dayWidth: dayWidth, gridWidth: gridWidth)
+        .allowsHitTesting(false)
 
       HStack(spacing: 0) {
         timeColumn
@@ -374,11 +382,36 @@ struct WeekTimelineGridView: View {
     .frame(width: WeekTimelineConfig.timeColumnWidth)
   }
 
+  private var mountedActivities: [WeekPositionedActivity] {
+    guard let mountedRange else { return positionedActivities }
+    return positionedActivities.filter {
+      $0.yPosition <= mountedRange.upperBound && $0.yPosition + $0.height >= mountedRange.lowerBound
+    }
+  }
+
+  /// A week has more than a hundred cards. Making them all at once would hold up the switch from
+  /// the day to the week, so the ones out of sight follow bit by bit when it is over.
+  private func mountCardsInSteps() {
+    let top = CGFloat(targetHourIndex()) * WeekTimelineConfig.hourHeight
+    let visible = scrollGeometry.viewportHeight > 0 ? scrollGeometry.viewportHeight : 900
+    mountedRange = top...(top + visible)
+    Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(400))
+      while let range = mountedRange {
+        let lower = range.lowerBound - WeekTimelineConfig.hourHeight
+        let upper = range.upperBound + WeekTimelineConfig.hourHeight
+        let isComplete = lower <= 0 && upper >= WeekTimelineConfig.totalHeight
+        mountedRange = isComplete ? nil : lower...upper
+        try? await Task.sleep(for: .milliseconds(30))
+      }
+    }
+  }
+
   private func cardsLayer(dayWidth: CGFloat) -> some View {
     let cardWidth = weekCardWidth(for: dayWidth)
 
     return ZStack(alignment: .topLeading) {
-      ForEach(positionedActivities) { item in
+      ForEach(mountedActivities) { item in
         let cardXPosition = weekCardXPosition(for: item.columnIndex, dayWidth: dayWidth)
         let isHov = hoveredCardID == item.id
         let cardEffectiveHeight = effectiveHeight(for: item)
@@ -409,14 +442,19 @@ struct WeekTimelineGridView: View {
           if selectedActivity?.id == item.id {
             onClearSelection()
           } else {
-            onSelectActivity(item.activity)
+            // The card may have been built with an older version of its activity.
+            let current = positionedActivities.first { $0.id == item.id }
+            onSelectActivity((current ?? item).activity)
           }
         }
+        // Otherwise every change of the grid, like the hovered card, builds all cards again.
+        .equatable()
         .frame(width: cardWidth)
         .opacity(mutedCategoryKeys.contains(categoryFilterKey(item.categoryName)) ? 0.25 : 1)
         .animation(.easeOut(duration: 0.15), value: mutedCategoryKeys)
         .position(x: cardXPosition, y: item.yPosition + cardEffectiveHeight / 2)
         .animation(isHov ? hoverAnimation : collapseAnimation, value: hoveredCardID)
+        .zIndex(isHov ? 10 : (selectedActivity?.id == item.id ? 2 : 0))
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -434,7 +472,7 @@ struct WeekTimelineGridView: View {
       hoveredCardID = nil
     }
     .onPreferenceChange(CardExpandedHeightPreferenceKey.self) { values in
-      measuredExpandedHeights = values
+      measuredExpandedHeights.merge(values) { _, new in new }
     }
   }
 
@@ -602,8 +640,10 @@ struct WeekTimelineGridView: View {
 
       await MainActor.run {
         let commitStart = CFAbsoluteTimeGetCurrent()
+        let isFirstLoad = autoScrollWeekKey == nil
         positionedActivities = positioned
         recordingProjection = projection
+        if isFirstLoad { mountCardsInSteps() }
         hasAnyActivities = !positioned.isEmpty
         if let selectedActivity,
           !positioned.contains(where: { $0.activity.id == selectedActivity.id })

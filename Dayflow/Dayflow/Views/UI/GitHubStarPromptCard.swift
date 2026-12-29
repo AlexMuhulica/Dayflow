@@ -136,57 +136,73 @@ struct GitHubStarPromptCard: View {
       }
 
       VStack(spacing: 11) {
-        Button {
-          guard !isStarring, !didStar else { return }
-          isStarring = true
-          Task {
-            didStar = await onStar()
-            isStarring = false
-          }
-        } label: {
-          HStack(spacing: 4) {
-            if isStarring {
-              ProgressView()
-                .controlSize(.small)
-                .tint(theme.primaryButtonText)
-            } else {
-              Image(systemName: didStar ? "star.fill" : "star")
-                .font(.system(size: 14, weight: .medium))
-            }
-            Text(buttonTitle)
-              .font(.custom("Figtree", size: 14).weight(.medium))
-          }
-          .foregroundStyle(theme.primaryButtonText)
-          .frame(maxWidth: .infinity)
-          .frame(height: 40)
-          .background(Capsule().fill(theme.primaryButtonFill))
-          .overlay(InnerGlow(shape: Capsule(), color: theme.primaryButtonInnerGlow, radius: 3))
-          .overlay(
-            Capsule().strokeBorder(theme.primaryButtonBorder, lineWidth: theme.isDark ? 0.5 : 0.75))
+        if theme.isGlass {
+          GlassWideButton(
+            title: buttonTitle, systemImage: didStar ? "star.fill" : "star", isPrimary: true,
+            isBusy: isStarring, action: star
+          )
+          .allowsHitTesting(!isStarring && !didStar)
+          GlassWideButton(title: String(localized: "Later"), action: onDismiss)
+        } else {
+          classicButtons
         }
-        .buttonStyle(.plain)
-        .pointingHandCursor()
-        .allowsHitTesting(!isStarring && !didStar)
-
-        Button(action: onDismiss) {
-          Text("Later")
-            .font(.custom("Figtree", size: 14).weight(theme.isDark ? .medium : .regular))
-            .foregroundStyle(theme.secondaryButtonText)
-            .frame(maxWidth: .infinity)
-            .frame(height: 40)
-            .background(RoundedRectangle(cornerRadius: 20).fill(theme.secondaryButtonFill))
-            .overlay(
-              RoundedRectangle(cornerRadius: 20)
-                .strokeBorder(theme.secondaryButtonBorder, lineWidth: theme.isDark ? 1 : 0.75)
-            )
-        }
-        .buttonStyle(.plain)
-        .pointingHandCursor()
       }
     }
     .promptCardStyle(width: 339)
     .accessibilityElement(children: .contain)
     .accessibilityLabel("Star Dayflow on GitHub")
+  }
+
+  private func star() {
+    guard !isStarring, !didStar else { return }
+    isStarring = true
+    Task {
+      didStar = await onStar()
+      isStarring = false
+    }
+  }
+
+  @ViewBuilder
+  private var classicButtons: some View {
+    Button(action: star) {
+      HStack(spacing: 4) {
+        if isStarring {
+          ProgressView()
+            .controlSize(.small)
+            .tint(theme.primaryButtonText)
+        } else {
+          Image(systemName: didStar ? "star.fill" : "star")
+            .font(.system(size: 14, weight: .medium))
+        }
+        Text(buttonTitle)
+          .font(.custom("Figtree", size: 14).weight(.medium))
+      }
+      .foregroundStyle(theme.primaryButtonText)
+      .frame(maxWidth: .infinity)
+      .frame(height: 40)
+      .background(Capsule().fill(theme.primaryButtonFill))
+      .overlay(InnerGlow(shape: Capsule(), color: theme.primaryButtonInnerGlow, radius: 3))
+      .overlay(
+        Capsule().strokeBorder(theme.primaryButtonBorder, lineWidth: theme.isDark ? 0.5 : 0.75))
+    }
+    .buttonStyle(.plain)
+    .pointingHandCursor()
+    .allowsHitTesting(!isStarring && !didStar)
+
+    Button(action: onDismiss) {
+      Text("Later")
+        .font(.custom("Figtree", size: 14).weight(theme.isDark ? .medium : .regular))
+        .foregroundStyle(theme.secondaryButtonText)
+        .frame(maxWidth: .infinity)
+        .frame(height: 40)
+        .background(RoundedRectangle(cornerRadius: 20).fill(theme.secondaryButtonFill))
+        .overlay(
+          RoundedRectangle(cornerRadius: 20)
+            .strokeBorder(theme.secondaryButtonBorder, lineWidth: theme.isDark ? 1 : 0.75)
+        )
+    }
+    .buttonStyle(.plain)
+    .pointingHandCursor()
   }
 }
 
@@ -196,6 +212,19 @@ struct PromptCardStyle: ViewModifier {
   let width: CGFloat
 
   func body(content: Content) -> some View {
+    if theme.isGlass {
+      let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+      content
+        .padding(20)
+        .frame(width: width)
+        .background(DayflowGlass(shape: shape))
+        .contentShape(shape)
+    } else {
+      classic(content)
+    }
+  }
+
+  private func classic(_ content: Content) -> some View {
     content
       .padding(20)
       .frame(width: width)

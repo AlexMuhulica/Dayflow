@@ -48,11 +48,16 @@ private struct DayflowPopupSurface: ViewModifier {
 
   func body(content: Content) -> some View {
     let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-    content
-      .background(shape.fill(theme.popoverFill))
-      .background(shape.fill(theme.panelSolid))
-      .clipShape(shape)
-      .overlay(shape.strokeBorder(theme.popoverBorder, lineWidth: 1))
+    if theme.isGlass {
+      // The system's popover is the surface.
+      content
+    } else {
+      content
+        .background(shape.fill(theme.popoverFill))
+        .background(shape.fill(theme.panelSolid))
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(theme.popoverBorder, lineWidth: 1))
+    }
   }
 }
 
@@ -65,6 +70,19 @@ private struct DayflowPopupModifier<Popup: View>: ViewModifier {
   @ViewBuilder let popup: () -> Popup
 
   func body(content: Content) -> some View {
+    if theme.isGlass {
+      content.popover(isPresented: $isPresented, arrowEdge: edge == .bottom ? .bottom : .trailing) {
+        popup()
+          .environment(\.dayflowTheme, theme)
+          .environment(\.dismissDayflowPopup) { isPresented = false }
+          .tint(theme.accent)
+      }
+    } else {
+      classic(content)
+    }
+  }
+
+  private func classic(_ content: Content) -> some View {
     content.background {
       if isPresented {
         DayflowPopupAnchor(

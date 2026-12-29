@@ -69,6 +69,7 @@ final class TimelineScrollGeometry {
   var contentFrame: CGRect = .zero
   /// Height of one hour label. Measured once; labels and cards are otherwise
   /// placed at known offsets inside the content, so their frames are computed.
+  var viewportHeight: CGFloat = 0
   var timeLabelHeight: CGFloat = 0
 }
 

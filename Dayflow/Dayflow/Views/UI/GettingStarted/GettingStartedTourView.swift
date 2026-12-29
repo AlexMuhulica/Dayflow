@@ -133,13 +133,7 @@ struct GettingStartedTourView: View {
     }
     .padding(22)
     .frame(width: Design.cardWidth, height: Design.cardHeight)
-    .background(theme.panelSolid)
-    .clipShape(RoundedRectangle(cornerRadius: Design.cornerRadius, style: .continuous))
-    .overlay(
-      RoundedRectangle(cornerRadius: Design.cornerRadius, style: .continuous)
-        .strokeBorder(theme.sheetCardBorder, lineWidth: 1)
-    )
-    .shadow(color: Color.black.opacity(0.18), radius: 30, x: 0, y: 14)
+    .modifier(TourCard(radius: Design.cornerRadius))
     .onAppear {
       AnalyticsService.shared.capture("getting_started_tour_shown", ["replay": isReplay])
       trackPageViewed(page)
@@ -687,5 +681,26 @@ private struct TourNotificationIllustration: View {
         .strokeBorder(theme.popoverBorder, lineWidth: 1)
     )
     .shadow(color: Color.black.opacity(0.14), radius: 16, x: 0, y: 8)
+  }
+}
+
+/// The card of the tour. In the glass look the sheet around it is one.
+private struct TourCard: ViewModifier {
+  @Environment(\.dayflowTheme) private var theme
+  let radius: CGFloat
+
+  func body(content: Content) -> some View {
+    if theme.isGlass {
+      content
+    } else {
+      content
+        .background(theme.panelSolid)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .overlay(
+          RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .strokeBorder(theme.sheetCardBorder, lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.18), radius: 30, x: 0, y: 14)
+    }
   }
 }

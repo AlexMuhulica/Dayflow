@@ -42,6 +42,10 @@ struct WeekTimelineActivityCard: View {
   let onHoverChanged: (Bool) -> Void
   let onTap: () -> Void
 
+  /// The expanded height is only measured for the card under the pointer. The grid waits a
+  /// moment before it expands a card, so the height is known by then.
+  @State private var isPointerInside = false
+
   private var isCompact: Bool {
     durationMinutes < 24 || height < 40
   }
@@ -117,12 +121,17 @@ struct WeekTimelineActivityCard: View {
     .hoverScaleEffect(scale: 1.01)
     .zIndex(isHovered ? 10 : (isSelected ? 2 : 0))
     .onHover { hovering in
+      isPointerInside = hovering
       onHoverChanged(hovering)
     }
     // Hidden natural-height measurement published to parent via preference.
     .background(alignment: .topLeading) {
-      expandedHeightMeasurement
+      if isPointerInside || isHovered { expandedHeightMeasurement }
     }
+  }
+
+  private var cardShape: SwiftUI.RoundedRectangle {
+    SwiftUI.RoundedRectangle(cornerRadius: theme.isGlass ? 6 : 2, style: .continuous)
   }
 
   // Shared visual canvas — identical layout whether compact or hovered, so no
@@ -169,9 +178,9 @@ struct WeekTimelineActivityCard: View {
     // special-cased.
     .background(isFailedCard ? theme.cardFailedFill : palette.fill)
     .background(theme.panelSolid)
-    .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+    .clipShape(cardShape)
     .overlay(
-      RoundedRectangle(cornerRadius: 2, style: .continuous)
+      cardShape
         .stroke(
           isFailedCard
             ? Color(red: 1, green: 0.16, blue: 0.11)
@@ -182,7 +191,12 @@ struct WeekTimelineActivityCard: View {
         )
     )
     .overlay(alignment: .leading) {
-      if !isFailedCard {
+      if !isFailedCard, theme.isGlass {
+        Capsule().fill(palette.accent)
+          .frame(width: 3)
+          .padding(.vertical, 3)
+          .padding(.leading, 3)
+      } else if !isFailedCard {
         UnevenRoundedRectangle(
           topLeadingRadius: 2,
           bottomLeadingRadius: 2,
@@ -195,7 +209,7 @@ struct WeekTimelineActivityCard: View {
       }
     }
     .overlay(
-      RoundedRectangle(cornerRadius: 2, style: .continuous)
+      cardShape
         .stroke(theme.textPrimary.opacity(isHovered ? 0.10 : 0), lineWidth: 1)
     )
     // Shadow deepens when hovered — the "card lifts toward you" cue. Opacity
@@ -272,5 +286,24 @@ struct WeekTimelineActivityCard: View {
         .lineLimit(renderingExpanded ? nil : 1)
         .truncationMode(.tail)
     }
+  }
+}
+
+extension WeekTimelineCardPalette: Equatable {}
+
+extension WeekTimelineActivityCard: Equatable {
+  /// Everything that is shown. The closures look up the card with this id, so they stay valid.
+  nonisolated static func == (a: Self, b: Self) -> Bool {
+    a.cardId == b.cardId && a.title == b.title && a.hoverTimeLabel == b.hoverTimeLabel
+      && a.height == b.height && a.effectiveHeight == b.effectiveHeight
+      && a.durationMinutes == b.durationMinutes && a.palette == b.palette
+      && a.isSelected == b.isSelected && a.isHovered == b.isHovered
+      && a.showTimelineAppIcons == b.showTimelineAppIcons
+      && a.faviconPrimaryRaw == b.faviconPrimaryRaw
+      && a.faviconSecondaryRaw == b.faviconSecondaryRaw
+      && a.faviconPrimaryHost == b.faviconPrimaryHost
+      && a.faviconSecondaryHost == b.faviconSecondaryHost && a.statusLine == b.statusLine
+      && a.failureCount == b.failureCount && a.waitingTitle == b.waitingTitle
+      && a.isRetryActive == b.isRetryActive
   }
 }

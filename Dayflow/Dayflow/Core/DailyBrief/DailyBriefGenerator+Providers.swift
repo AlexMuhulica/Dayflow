@@ -104,7 +104,7 @@ extension DailyBriefGenerator {
     let key = KeychainManager.shared.retrieve(for: "gemini")?
       .trimmingCharacters(in: .whitespacesAndNewlines)
     guard let key, !key.isEmpty else {
-      return "Add your Gemini API key in Settings to run the Daily brief."
+      return String(localized: "Add your Gemini API key in Settings to run the Daily brief.")
     }
     return nil
   }
@@ -498,7 +498,8 @@ extension DailyBriefGenerator {
         .components(separatedBy: .whitespacesAndNewlines).joined(),
       !rawKey.isEmpty
     else {
-      throw GenerationError(message: "Add your Gemini API key in Settings to run the Daily brief.")
+      throw GenerationError(
+        message: String(localized: "Add your Gemini API key in Settings to run the Daily brief."))
     }
 
     guard
@@ -593,7 +594,8 @@ extension DailyBriefGenerator {
         let json = try? JSONSerialization.jsonObject(with: responseData) as? [String: Any]
       else {
         throw GenerationError(
-          message: "Gemini's answer came back in an unexpected shape. Try again.")
+          message: String(localized: "Gemini's answer came back in an unexpected shape. Try again.")
+        )
       }
 
       let rawText = extractGeminiAnswerText(from: json)
@@ -606,7 +608,8 @@ extension DailyBriefGenerator {
       guard let answerData = jsonObjectData(in: rawText, runner: runner) else {
         print("[DailyBrief] Gemini answer wasn't valid JSON: \(rawText.prefix(500))")
         throw GenerationError(
-          message: "Gemini's answer came back in an unexpected shape. Try again.")
+          message: String(localized: "Gemini's answer came back in an unexpected shape. Try again.")
+        )
       }
 
       let apiSeconds = Date().timeIntervalSince(startedAt)
@@ -614,7 +617,8 @@ extension DailyBriefGenerator {
       return StructuredClaudeResult(json: answerData, stats: stats)
     }
 
-    throw lastError ?? GenerationError(message: "Gemini couldn't finish the brief. Try again.")
+    throw lastError
+      ?? GenerationError(message: String(localized: "Gemini couldn't finish the brief. Try again."))
   }
 
   // MARK: - Running Gemini via Antigravity CLI
@@ -638,7 +642,8 @@ extension DailyBriefGenerator {
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
     let schemaURL = tempDir.appendingPathComponent("schema.json")
-    guard let schemaData = try? JSONSerialization.data(withJSONObject: schema, options: [.sortedKeys])
+    guard
+      let schemaData = try? JSONSerialization.data(withJSONObject: schema, options: [.sortedKeys])
     else {
       throw GenerationError(message: "Dayflow couldn't encode the Daily Brief JSON schema.")
     }
@@ -685,7 +690,9 @@ extension DailyBriefGenerator {
 
     guard result.exitCode == 0 else {
       let detail = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-      print("[DailyBrief] Antigravity CLI run failed. exit=\(result.exitCode) detail=\(detail.prefix(400))")
+      print(
+        "[DailyBrief] Antigravity CLI run failed. exit=\(result.exitCode) detail=\(detail.prefix(400))"
+      )
       throw GenerationError(
         message: detail.isEmpty
           ? "Antigravity CLI couldn't finish the brief. Try again."
@@ -701,7 +708,7 @@ extension DailyBriefGenerator {
     } else {
       print("[DailyBrief] Antigravity answer wasn't valid JSON: \(result.response.prefix(500))")
       throw GenerationError(
-        message: "Gemini's answer came back in an unexpected shape. Try again.")
+        message: String(localized: "Gemini's answer came back in an unexpected shape. Try again."))
     }
 
     var stats = DailyBriefRunStats()
@@ -881,9 +888,9 @@ extension DailyBriefGenerator {
     case 404:
       return "Your Gemini API key can't access Gemini 4 Hydrogen yet. Try again later."
     case 500, 502, 503, 504:
-      return "Dayflow couldn't reach Gemini. Try again in a bit."
+      return String(localized: "Dayflow couldn't reach Gemini. Try again in a bit.")
     default:
-      return "Gemini couldn't finish the brief. Try again."
+      return String(localized: "Gemini couldn't finish the brief. Try again.")
     }
   }
 
@@ -919,7 +926,7 @@ extension DailyBriefGenerator {
         return
           "Gemini web search requires a paid-tier Gemini API key. Enable billing in Google AI Studio, then try again."
       }
-      return "Dayflow couldn't reach Gemini. Try again in a bit."
+      return String(localized: "Dayflow couldn't reach Gemini. Try again in a bit.")
     }
   }
 }

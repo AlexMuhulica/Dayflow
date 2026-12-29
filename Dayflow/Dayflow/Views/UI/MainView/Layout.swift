@@ -12,27 +12,36 @@ extension MainView {
   // extracted to named methods / computed properties below for the same
   // reason.
   var mainLayout: some View {
-    mainLayoutCore
+    glassSheets(mainLayoutCore)
       .environmentObject(retryCoordinator)
   }
 
   /// The goal flow or the Privacy Shield upgrade modal is over the window, so the content behind it blurs.
   private var isMainContentCovered: Bool {
-    goalFlowPresentation != nil || privacyShield.showUpgrade
+    !theme.isGlass && (goalFlowPresentation != nil || privacyShield.showUpgrade)
+  }
+
+  @ViewBuilder
+  private var shell: some View {
+    if theme.isGlass {
+      glassShell
+    } else {
+      contentStack
+        .padding([.top, .trailing, .bottom], 15)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.clear)
+        .ignoresSafeArea()
+        .blur(radius: isMainContentCovered ? 10 : 0)
+    }
   }
 
   // Layer 1: layout + visual overlays.
   private var mainLayoutWithOverlays: some View {
-    contentStack
-      .padding([.top, .trailing, .bottom], 15)
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(Color.clear)
-      .ignoresSafeArea()
-      .blur(radius: isMainContentCovered ? 10 : 0)
+    shell
       .allowsHitTesting(!isMainContentCovered)
       .animation(.easeOut(duration: 0.2), value: privacyShield.showUpgrade)
-      .overlay { PrivacyShieldUpgradeHost() }
+      .overlay { if !theme.isGlass { PrivacyShieldUpgradeHost() } }
       // Hero animation overlay for video expansion (Emil Kowalski: shared element transitions)
       .overlay { overlayContent }
       .overlay(alignment: .bottomTrailing) { timelineFailureToastOverlayContent }
@@ -261,8 +270,9 @@ extension MainView {
       presentDailyBriefIfNeeded(source: "timeline_open")
     } else {
       showTimelineReview = false
-      // The brief lives over the Timeline panel, so leaving the tab closes it.
-      if dailyBrief.isPresented {
+      // The brief lives over the Timeline panel, so leaving the tab closes it. In the glass look
+      // the Daily page opens and closes it.
+      if !theme.isGlass, dailyBrief.isPresented {
         dailyBrief.dismiss()
       }
     }
@@ -452,7 +462,7 @@ extension MainView {
   /// been seen yet. A brief that finishes while the user is already on the
   /// Timeline doesn't pop up; the ready notice announces it instead.
   func presentDailyBriefIfNeeded(source: String) {
-    guard selectedIcon == .timeline,
+    guard !theme.isGlass, selectedIcon == .timeline,
       dailyBrief.shouldAutoPresent,
       !dailyBrief.isPresented,
       goalFlowPresentation == nil
@@ -467,7 +477,7 @@ extension MainView {
   /// 15pt window padding stay visible, matching the "In-tab overlay" design.
   @ViewBuilder
   private var dailyBriefOverlayContent: some View {
-    if dailyBrief.isPresented, goalFlowPresentation == nil {
+    if !theme.isGlass, dailyBrief.isPresented, goalFlowPresentation == nil {
       DailyBriefOverlay()
         // Measured so closing can shrink the brief into the sun button.
         .onGeometryChange(for: CGRect.self) { proxy in
@@ -534,7 +544,7 @@ extension MainView {
         namespace: videoHeroNamespace
       )
 
-      if selectedIcon == .timeline, showTimelineReview {
+      if !theme.isGlass, selectedIcon == .timeline, showTimelineReview {
         TimelineReviewOverlay(
           isPresented: $showTimelineReview,
           selectedDate: selectedDate
@@ -552,7 +562,7 @@ extension MainView {
 
   @ViewBuilder
   private var categoryEditorOverlay: some View {
-    if showCategoryEditor {
+    if showCategoryEditor, !theme.isGlass {
       ColorOrganizerRoot(
         presentationStyle: .sheet,
         onDismiss: { showCategoryEditor = false }, completionButtonTitle: String(localized: "Done"),
@@ -910,7 +920,43 @@ private struct TimelineFailureToastView: View {
     )
   }
 
+  @ViewBuilder
   private func pillButtons(
+    secondaryTitle: String,
+    secondaryAction: @escaping () -> Void,
+    primaryTitle: String,
+    primaryAction: @escaping () -> Void
+  ) -> some View {
+    if theme.isGlass {
+      let secondary = GlassWideButton(title: secondaryTitle, action: secondaryAction)
+      let primary = GlassWideButton(title: primaryTitle, isPrimary: true, action: primaryAction)
+      let wider = (primaryTitle.count > secondaryTitle.count ? primary : secondary)
+        .hidden().accessibilityHidden(true)
+      // Below each other when the words are too long for two equal halves.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          ZStack {
+            wider
+            secondary
+          }
+          ZStack {
+            wider
+            primary
+          }
+        }
+        VStack(spacing: 8) {
+          primary
+          secondary
+        }
+      }
+    } else {
+      classicPillButtons(
+        secondaryTitle: secondaryTitle, secondaryAction: secondaryAction,
+        primaryTitle: primaryTitle, primaryAction: primaryAction)
+    }
+  }
+
+  private func classicPillButtons(
     secondaryTitle: String,
     secondaryAction: @escaping () -> Void,
     primaryTitle: String,
@@ -1043,15 +1089,28 @@ private struct ScreenRecordingPermissionNoticeView: View {
         showOverlayStroke: true
       )
     }
-    .padding(14)
-    .frame(width: 360, alignment: .leading)
-    .background(theme.popoverFill)
-    .cornerRadius(12)
-    .overlay(
-      RoundedRectangle(cornerRadius: 12)
-        .stroke(theme.popoverBorder, lineWidth: 1)
-    )
-    .shadow(color: Color.black.opacity(0.12), radius: 12, x: 0, y: 6)
+    .modifier(ScreenRecordingNoticeCard())
+  }
+}
+
+private struct ScreenRecordingNoticeCard: ViewModifier {
+  @Environment(\.dayflowTheme) private var theme
+
+  func body(content: Content) -> some View {
+    if theme.isGlass {
+      content.promptCardStyle(width: 360)
+    } else {
+      content
+        .padding(14)
+        .frame(width: 360, alignment: .leading)
+        .background(theme.popoverFill)
+        .cornerRadius(12)
+        .overlay(
+          RoundedRectangle(cornerRadius: 12)
+            .stroke(theme.popoverBorder, lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.12), radius: 12, x: 0, y: 6)
+    }
   }
 }
 

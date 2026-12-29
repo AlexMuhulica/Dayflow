@@ -29,36 +29,43 @@ struct SettingsDataTabView: View {
       subtitle: String(localized: "Move your timeline into tools you already use.")
     ) {
       VStack(alignment: .leading, spacing: 14) {
-        HStack(alignment: .center, spacing: 10) {
-          datePill(
-            label: String(localized: "From"),
-            date: viewModel.exportStartDate,
-            isExpanded: activeExportDatePicker == .start,
-            accessibilityLabel: String(localized: "Export start date"),
-            onTap: {
-              withAnimation(.easeOut(duration: 0.2)) {
-                activeExportDatePicker = activeExportDatePicker == .start ? nil : .start
-                isReprocessDatePickerExpanded = false
+        if DayflowDesignStore.isGlass {
+          VStack(spacing: 0) {
+            GlassDateRow(label: String(localized: "From"), date: day($viewModel.exportStartDate))
+            GlassDateRow(label: String(localized: "To"), date: day($viewModel.exportEndDate))
+          }
+        } else {
+          HStack(alignment: .center, spacing: 10) {
+            datePill(
+              label: String(localized: "From"),
+              date: viewModel.exportStartDate,
+              isExpanded: activeExportDatePicker == .start,
+              accessibilityLabel: String(localized: "Export start date"),
+              onTap: {
+                withAnimation(.easeOut(duration: 0.2)) {
+                  activeExportDatePicker = activeExportDatePicker == .start ? nil : .start
+                  isReprocessDatePickerExpanded = false
+                }
               }
-            }
-          )
+            )
 
-          Image(systemName: "arrow.right")
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundColor(SettingsStyle.meta)
+            Image(systemName: "arrow.right")
+              .font(.system(size: 12, weight: .semibold))
+              .foregroundColor(SettingsStyle.meta)
 
-          datePill(
-            label: String(localized: "To"),
-            date: viewModel.exportEndDate,
-            isExpanded: activeExportDatePicker == .end,
-            accessibilityLabel: String(localized: "Export end date"),
-            onTap: {
-              withAnimation(.easeOut(duration: 0.2)) {
-                activeExportDatePicker = activeExportDatePicker == .end ? nil : .end
-                isReprocessDatePickerExpanded = false
+            datePill(
+              label: String(localized: "To"),
+              date: viewModel.exportEndDate,
+              isExpanded: activeExportDatePicker == .end,
+              accessibilityLabel: String(localized: "Export end date"),
+              onTap: {
+                withAnimation(.easeOut(duration: 0.2)) {
+                  activeExportDatePicker = activeExportDatePicker == .end ? nil : .end
+                  isReprocessDatePickerExpanded = false
+                }
               }
-            }
-          )
+            )
+          }
         }
 
         if let activeExportDatePicker {
@@ -123,19 +130,24 @@ struct SettingsDataTabView: View {
       subtitle: String(localized: "Re-run analysis for every batch on one timeline day.")
     ) {
       VStack(alignment: .leading, spacing: 14) {
-        datePill(
-          label: String(localized: "Day"),
-          date: viewModel.reprocessDayDate,
-          isExpanded: isReprocessDatePickerExpanded,
-          accessibilityLabel: String(localized: "Reprocess day"),
-          disabled: viewModel.isReprocessingDay,
-          onTap: {
-            withAnimation(.easeOut(duration: 0.2)) {
-              isReprocessDatePickerExpanded.toggle()
-              activeExportDatePicker = nil
+        if DayflowDesignStore.isGlass {
+          GlassDateRow(label: String(localized: "Day"), date: day($viewModel.reprocessDayDate))
+            .disabled(viewModel.isReprocessingDay)
+        } else {
+          datePill(
+            label: String(localized: "Day"),
+            date: viewModel.reprocessDayDate,
+            isExpanded: isReprocessDatePickerExpanded,
+            accessibilityLabel: String(localized: "Reprocess day"),
+            disabled: viewModel.isReprocessingDay,
+            onTap: {
+              withAnimation(.easeOut(duration: 0.2)) {
+                isReprocessDatePickerExpanded.toggle()
+                activeExportDatePicker = nil
+              }
             }
-          }
-        )
+          )
+        }
 
         if isReprocessDatePickerExpanded {
           inlineCalendar(
@@ -150,9 +162,11 @@ struct SettingsDataTabView: View {
           .transition(.move(edge: .top).combined(with: .opacity))
         }
 
-        Text(dayString)
-          .font(.custom("Figtree", size: 12))
-          .foregroundColor(SettingsStyle.meta)
+        if !DayflowDesignStore.isGlass {
+          Text(dayString)
+            .font(.custom("Figtree", size: 12))
+            .foregroundColor(SettingsStyle.meta)
+        }
 
         VStack(alignment: .leading, spacing: 4) {
           Text(
@@ -271,6 +285,15 @@ struct SettingsDataTabView: View {
 
   private func formattedTimelineDate(_ date: Date) -> String {
     Self.dateLabelFormatter.string(from: timelineDisplayDate(from: date))
+  }
+
+  /// The system's date picker must show the timeline day, which starts at 4 AM.
+  private func day(_ date: Binding<Date>) -> Binding<Date> {
+    Binding(
+      get: { timelineDisplayDate(from: date.wrappedValue) },
+      set: {
+        date.wrappedValue = Calendar.current.startOfDay(for: $0).addingTimeInterval(12 * 3600)
+      })
   }
 
   private func exportDateBinding(for picker: ExportDatePicker) -> Binding<Date> {

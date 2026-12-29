@@ -22,12 +22,16 @@ enum AgentThreadOpener {
 
   @MainActor
   static func open(_ thread: AgentThread) {
-    guard !thread.sessionPath.isEmpty else { return }
-    switch thread.source {
+    open(source: thread.source, sessionPath: thread.sessionPath)
+  }
+
+  @MainActor
+  static func open(source: AgentThreadSource, sessionPath: String) {
+    guard !sessionPath.isEmpty else { return }
+    switch source {
     case .codex:
-      openCodexThread(sessionPath: thread.sessionPath)
+      openCodexThread(sessionPath: sessionPath)
     case .claude:
-      let sessionPath = thread.sessionPath
       Task.detached(priority: .userInitiated) {
         openClaudeThread(sessionPath: sessionPath)
       }

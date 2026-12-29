@@ -169,13 +169,30 @@ enum DailyRecapProvider: String, Codable, CaseIterable, Sendable {
 }
 
 enum DailyStandupPlaceholder {
-  static let notGeneratedMessage =
-    "Daily data has not been generated yet. If this is unexpected, please report a bug."
-  static let todayNotGeneratedMessage = "Today's daily recap will be generated tomorrow morning."
-  static let insufficientHistoryMessage =
-    "Not enough captured activity in the previous 3 days to generate a standup."
-  static let noProviderSelectedMessage =
-    "No Daily provider is selected. Click the gear button above, then choose a provider to turn recap generation back on."
+  static let notGeneratedMessage = String(
+    localized: "Daily data has not been generated yet. If this is unexpected, please report a bug.")
+  static let todayNotGeneratedMessage = String(
+    localized: "Today's daily recap will be generated tomorrow morning.")
+  static let insufficientHistoryMessage = String(
+    localized: "Not enough captured activity in the previous 3 days to generate a standup.")
+  static let noProviderSelectedMessage = String(
+    localized:
+      "No Daily provider is selected. Click the gear button above, then choose a provider to turn recap generation back on."
+  )
+
+  /// Drafts saved before the messages were translated hold the English ones.
+  private static let messages = [
+    notGeneratedMessage, todayNotGeneratedMessage, insufficientHistoryMessage,
+    noProviderSelectedMessage,
+    "Daily data has not been generated yet. If this is unexpected, please report a bug.",
+    "Today's daily recap will be generated tomorrow morning.",
+    "Not enough captured activity in the previous 3 days to generate a standup.",
+    "No Daily provider is selected. Click the gear button above, then choose a provider to turn recap generation back on.",
+  ]
+
+  static func contains(_ text: String) -> Bool {
+    messages.contains { text.caseInsensitiveCompare($0) == .orderedSame }
+  }
 }
 
 struct DailyStandupGenerationMetadata: Codable, Equatable, Sendable {

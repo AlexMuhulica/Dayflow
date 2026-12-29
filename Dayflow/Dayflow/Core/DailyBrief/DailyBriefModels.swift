@@ -2,7 +2,7 @@
 //  DailyBriefModels.swift
 //  Dayflow
 //
-//  Data for the Daily brief: the morning page that pops up over the Timeline.
+//  Data for the Daily brief: the morning page, over the Timeline or on the Daily page.
 //  One background Claude run fills a DailyBriefContent; the app stores it as a
 //  DailyBrief together with what the user did with it (DailyBriefUserState).
 //
@@ -24,13 +24,13 @@ enum DailyBriefSectionKind: String, Codable, CaseIterable, Sendable {
 
   var title: String {
     switch self {
-    case .docket: return "Your docket today"
-    case .keepTracking: return "Keep tracking"
-    case .completedYesterday: return "What you completed yesterday"
-    case .teamDecisions: return "Key team decisions"
-    case .relatedReading: return "Related to your interests"
-    case .industryNews: return "Latest in your industry"
-    case .siteSeeing: return "Recent site-seeing"
+    case .docket: return String(localized: "Your docket today")
+    case .keepTracking: return String(localized: "Keep tracking")
+    case .completedYesterday: return String(localized: "What you completed yesterday")
+    case .teamDecisions: return String(localized: "Key team decisions")
+    case .relatedReading: return String(localized: "Related to your interests")
+    case .industryNews: return String(localized: "Latest in your industry")
+    case .siteSeeing: return String(localized: "Recent site-seeing")
     }
   }
 }
@@ -426,10 +426,10 @@ enum DailyBriefSummaryRange: String, Codable, CaseIterable, Identifiable, Sendab
 
   var label: String {
     switch self {
-    case .last7Days: return "Last 7 days"
-    case .last30Days: return "Last 30 days"
-    case .quarterToDate: return "Quarter to date"
-    case .yearToDate: return "Year to date"
+    case .last7Days: return String(localized: "Last 7 days")
+    case .last30Days: return String(localized: "Last 30 days")
+    case .quarterToDate: return String(localized: "Quarter to date")
+    case .yearToDate: return String(localized: "Year to date")
     }
   }
 

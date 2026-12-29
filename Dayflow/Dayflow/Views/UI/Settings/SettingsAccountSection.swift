@@ -107,7 +107,7 @@ struct SettingsAccountSection: View {
           .multilineTextAlignment(.center)
       }
       .frame(maxWidth: 555)
-      .padding(.top, 72)
+      .padding(.top, DayflowDesignStore.isGlass ? 40 : 72)
 
       AccountIntervalPicker(selection: $selectedBillingInterval)
 
@@ -876,17 +876,26 @@ private struct ReferralProgramCard: View {
 
 /// Fixed colors from the design. The plan cards stay light in dark mode, like printed cards.
 private enum AccountColors {
-  static let orange = Color(hex: "FF882D")
+  /// The classic cards are bright in both appearances; those of the glass look follow it.
+  private static func pick(_ classic: Color, _ glass: Color) -> Color {
+    DayflowDesignStore.isGlass ? glass : classic
+  }
+
+  static var ink: Color { pick(.black, .primary) }
+  static var dateLabel: Color { pick(Color(hex: "C0906B"), .secondary) }
+  static var date: Color { pick(Color(hex: "58524D"), .primary) }
+  static var dateFill: Color { pick(Color(hex: "FFE5D7"), SettingsStyle.subtleFill) }
+  static var orange: Color { pick(Color(hex: "FF882D"), .accentColor) }
   static let darkButton = Color(hex: "3A2410")
   static let signOutFill = Color(hex: "DFD9D6")
   static let signOutText = Color(hex: "231C17")
-  static let cardText = Color(hex: "3C3531")
+  static var cardText: Color { pick(Color(hex: "3C3531"), .primary) }
   static let cardBorder = Color(hex: "EEE7E2")
   static let cardFill = Color(red: 242 / 255, green: 238 / 255, blue: 237 / 255).opacity(0.7)
-  static let priceNote = Color(hex: "767676")
-  static let billedNote = Color(hex: "626262")
-  static let badgeFill = Color(hex: "FFE3D4")
-  static let badgeText = Color(hex: "F5720D")
+  static var priceNote: Color { pick(Color(hex: "767676"), .secondary) }
+  static var billedNote: Color { pick(Color(hex: "626262"), .secondary) }
+  static var badgeFill: Color { pick(Color(hex: "FFE3D4"), .accentColor.opacity(0.15)) }
+  static var badgeText: Color { pick(Color(hex: "F5720D"), SettingsStyle.ink) }
 }
 
 /// One line of a plan's feature list: a green check, or a red cross for something it doesn't include.
@@ -977,6 +986,19 @@ private struct AccountIntervalPicker: View {
   @Binding var selection: DayflowBillingInterval
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    DayflowSegments(
+      selection: $selection,
+      options: [
+        DayflowOption(value: .yearly, title: String(localized: "Yearly")),
+        DayflowOption(value: .monthly, title: String(localized: "Monthly")),
+      ])
+  }
+
+  private var classic: some View {
     HStack(spacing: 0) {
       segment(String(localized: "Yearly"), .yearly)
       segment(String(localized: "Monthly"), .monthly)
@@ -1025,6 +1047,14 @@ private struct AccountDarkButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    SettingsSecondaryButton(title: title, action: action)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 7) {
         Image(icon)
@@ -1055,6 +1085,15 @@ private struct AccountSignOutButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    SettingsSecondaryButton(
+      title: String(localized: "Sign out"), isDisabled: isBusy, action: action)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 7) {
         Image("AccountLogOut")
@@ -1089,6 +1128,22 @@ private struct AccountOrangeButton: View {
   let action: () -> Void
 
   var body: some View {
+    if DayflowDesignStore.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    Button(action: action) {
+      Group {
+        if isBusy { ProgressView().controlSize(.small) } else { Text(title).lineLimit(1) }
+      }
+      .frame(width: width)
+      .frame(maxWidth: width == nil ? .infinity : nil)
+    }
+    .buttonStyle(GlassContentButtonStyle(isPrimary: true))
+    .disabled(isBusy)
+  }
+
+  private var classic: some View {
     Button(action: action) {
       ZStack {
         if isBusy {
@@ -1138,6 +1193,14 @@ private struct AccountCardBackground: ViewModifier {
   let wash: (top: Double, bottom: Double)
 
   func body(content: Content) -> some View {
+    if DayflowDesignStore.isGlass {
+      content.modifier(TaskCardBackground())
+    } else {
+      classic(content)
+    }
+  }
+
+  private func classic(_ content: Content) -> some View {
     content
       .background {
         ZStack {
@@ -1175,7 +1238,7 @@ private struct AccountCurrentPlanCard: View {
       HStack(alignment: .center) {
         Text(title)
           .font(.custom("InstrumentSerif-Regular", size: 24))
-          .foregroundColor(.black)
+          .foregroundColor(AccountColors.ink)
         Spacer(minLength: 16)
         if let date {
           HStack(spacing: 8) {
@@ -1183,15 +1246,15 @@ private struct AccountCurrentPlanCard: View {
               .font(.custom("Figtree", size: 12))
               .fontWeight(.semibold)
               .kerning(0.6)
-              .foregroundColor(Color(hex: "C0906B"))
+              .foregroundColor(AccountColors.dateLabel)
             Text(date)
               .font(.custom("Figtree", size: 14))
               .fontWeight(.semibold)
-              .foregroundColor(Color(hex: "58524D"))
+              .foregroundColor(AccountColors.date)
           }
           .padding(8)
           .background(
-            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(hex: "FFE5D7")))
+            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(AccountColors.dateFill))
         }
       }
       AccountFeatureList(features: features)
@@ -1221,7 +1284,7 @@ private struct AccountWidePlanCard: View {
       VStack(alignment: .leading, spacing: 20) {
         Text(title)
           .font(.custom("InstrumentSerif-Regular", size: 24))
-          .foregroundColor(.black)
+          .foregroundColor(AccountColors.ink)
         AccountFeatureList(features: features)
           .frame(maxWidth: 441, alignment: .leading)
       }
@@ -1233,7 +1296,7 @@ private struct AccountWidePlanCard: View {
             HStack(alignment: .lastTextBaseline, spacing: 8) {
               Text(price)
                 .font(.custom("InstrumentSerif-Regular", size: 32))
-                .foregroundColor(.black)
+                .foregroundColor(AccountColors.ink)
               Text("/ month")
                 .font(.custom("Figtree", size: 14))
                 .foregroundColor(AccountColors.priceNote)
@@ -1278,7 +1341,7 @@ private struct AccountTallPlanCard: View {
       HStack(alignment: .top) {
         Text(title)
           .font(.custom("InstrumentSerif-Regular", size: 24))
-          .foregroundColor(.black)
+          .foregroundColor(AccountColors.ink)
         Spacer(minLength: 8)
         if interval == .yearly, let freeMonths {
           AccountFreeMonthsBadge(months: freeMonths)
@@ -1293,7 +1356,7 @@ private struct AccountTallPlanCard: View {
       HStack(alignment: .lastTextBaseline, spacing: 8) {
         Text(price)
           .font(.custom("InstrumentSerif-Regular", size: 40))
-          .foregroundColor(.black)
+          .foregroundColor(AccountColors.ink)
         Text(interval == .yearly ? "/ month, billed annually" : "/ month")
           .font(.custom("Figtree", size: 14))
           .foregroundColor(AccountColors.priceNote)
@@ -1307,7 +1370,7 @@ private struct AccountTallPlanCard: View {
       .padding(.top, 20)
 
       Rectangle()
-        .fill(Color.black.opacity(0.08))
+        .fill(DayflowDesignStore.isGlass ? SettingsStyle.divider : Color.black.opacity(0.08))
         .frame(height: 1)
         .padding(.vertical, 16)
 
@@ -1315,7 +1378,7 @@ private struct AccountTallPlanCard: View {
         Text(featuresTitle)
           .font(.custom("Figtree", size: 14))
           .fontWeight(.medium)
-          .foregroundColor(.black)
+          .foregroundColor(AccountColors.ink)
         AccountFeatureList(features: features, spacing: 4, iconSpacing: 5)
       }
 

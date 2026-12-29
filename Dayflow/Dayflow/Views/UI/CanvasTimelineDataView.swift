@@ -238,6 +238,8 @@ struct CanvasTimelineDataView: View {
       // Hour lines layer
       hourLines
         .padding(.leading, CanvasConfig.timeColumnWidth)
+        // Otherwise AppKit goes through every dash to find out where the window can be dragged.
+        .allowsHitTesting(false)
 
       // Main content with time labels and cards
       mainTimelineRow

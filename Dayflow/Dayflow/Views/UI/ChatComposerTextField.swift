@@ -12,8 +12,10 @@ struct AppKitComposerTextField: NSViewRepresentable {
 
   private static let minHeight: CGFloat = 50
   private static let maxHeight: CGFloat = 120
-  private static let font =
-    NSFont(name: "Figtree-Medium", size: 16) ?? NSFont.systemFont(ofSize: 16, weight: .medium)
+  private static var font: NSFont {
+    DayflowDesignStore.isGlass
+      ? .systemFont(ofSize: 14) : .dayflow("Figtree-Medium", size: 16, weight: .medium)
+  }
 
   func makeCoordinator() -> Coordinator {
     Coordinator(parent: self)
@@ -23,6 +25,7 @@ struct AppKitComposerTextField: NSViewRepresentable {
     let textView = ComposerTextView()
     textView.delegate = context.coordinator
     textView.font = Self.font
+    textView.insertionPointColor = NSColor(DayflowDesignStore.accent)
     textView.textColor = .labelColor
     textView.drawsBackground = false
     textView.isRichText = false

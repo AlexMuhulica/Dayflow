@@ -9,9 +9,10 @@ extension DailyView {
       let maxLayoutWidth: CGFloat = 1320
       let availableWidth = max(320, geometry.size.width)
       let layoutWidth = min(availableWidth, maxLayoutWidth)
-      let scale: CGFloat = 1.1
-      let horizontalInset = CGFloat(StandupStyle.horizontalMargin)
-      let topInset: CGFloat = stylePreviewAfter ? 40 : max(22, 20 * scale)
+      let scale: CGFloat = theme.isGlass ? 1 : 1.1
+      let horizontalInset = theme.isGlass ? 24 : CGFloat(StandupStyle.horizontalMargin)
+      let topInset: CGFloat =
+        theme.isGlass ? 0 : stylePreviewAfter ? 40 : max(22, 20 * scale)
       let bottomInset = CGFloat(StandupStyle.bottomSpace)
       let sectionSpacing = 20 * scale
       let contentWidth = max(320, layoutWidth - (horizontalInset * 2))
@@ -20,12 +21,13 @@ extension DailyView {
 
       ScrollView(.vertical, showsIndicators: false) {
         VStack(alignment: .leading, spacing: sectionSpacing) {
-          topControls(scale: scale)
+          if !theme.isGlass { topControls(scale: scale) }
+          if theme.isGlass, isViewingToday { glassBrief(.tasks).padding(.bottom, 12) }
           workflowSection(scale: scale, isViewingToday: isViewingToday)
             .padding(.horizontal, CGFloat(StandupStyle.todayPadding))
             // "After": gap between the date row and this section is 32pt
             // total (VStack spacing + this padding).
-            .padding(.top, stylePreviewAfter ? 32 - sectionSpacing : 0)
+            .padding(.top, stylePreviewAfter && !theme.isGlass ? 32 - sectionSpacing : 0)
           if !stylePreviewAfter {
             actionRow(scale: scale)
           }
@@ -38,7 +40,12 @@ extension DailyView {
           )
           // Gap between the workflow grid and the standup section: the
           // "Section gap" tweak is the total (VStack spacing + this padding).
-          .padding(.top, max(0, CGFloat(StandupStyle.sectionGap) - sectionSpacing))
+          .padding(
+            .top, max(0, (theme.isGlass ? 32 : CGFloat(StandupStyle.sectionGap)) - sectionSpacing))
+          if theme.isGlass {
+            if !isViewingToday { glassBrief(.tasks).padding(.top, 12) }
+            glassBrief(.reading).padding(.top, 12)
+          }
         }
         .frame(width: contentWidth, alignment: .leading)
         .padding(.horizontal, horizontalInset)
@@ -47,6 +54,8 @@ extension DailyView {
         .frame(maxWidth: .infinity, alignment: .center)
       }
     }
+    .modifier(GlassPageTitle(title: dailyDateTitle(for: selectedDate)))
+    .glassToolbar { glassDailyToolbar }
     .onAppear {
       dailyRecapProvider = DailyRecapGenerator.shared.selectedProvider()
       refreshProviderAvailability()
@@ -81,6 +90,9 @@ extension DailyView {
         refreshWorkflowData()
       }
     }
+  }
+  func glassBrief(_ part: GlassBrief.Part) -> some View {
+    GlassBrief(part: part, day: workflowDayString(for: selectedDate))
   }
   func topControls(scale: CGFloat) -> some View {
     let canMoveToNextDay = canNavigateForward(from: selectedDate)
@@ -167,13 +179,13 @@ extension DailyView {
           .background(theme.dailyTotalsFill)
       }
       .background(
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
+        RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous)
           .fill(theme.dailyGridFill)
       )
-      .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+      .clipShape(RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous))
       .overlay(
         InnerGlow(
-          shape: RoundedRectangle(cornerRadius: 4, style: .continuous),
+          shape: RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous),
           color: theme.summaryCardInnerGlow,
           radius: 4,
           spread: stylePreviewAfter ? 3 : 4,
@@ -181,7 +193,7 @@ extension DailyView {
         )
       )
       .overlay(
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
+        RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous)
           .stroke(theme.dailyGridBorder, lineWidth: 0.75)
           .allowsHitTesting(false)
       )

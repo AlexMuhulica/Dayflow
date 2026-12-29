@@ -181,74 +181,28 @@ struct ActivityCard: View {
           titleView(for: activity)
 
           HStack(alignment: .center, spacing: 6) {
-            Text(
-              "\(timeFormatter.string(from: activity.startTime)) - \(timeFormatter.string(from: activity.endTime))"
-            )
-            .font(
-              Font.custom("Figtree", size: 12)
-            )
-            .foregroundColor(
-              usesDarkChrome ? theme.textSecondary : Color(red: 0.2, green: 0.2, blue: 0.2)
-            )
-            .lineLimit(1)
-            .padding(.horizontal, usesDarkChrome ? 6 : 8)
-            .padding(.vertical, 4)
-            .background(
-              usesDarkChrome
-                ? Color(hex: "494B5B")
-                : Color.white.opacity(0.76)
-            )
-            .cornerRadius(6)
-            .overlay(
-              RoundedRectangle(cornerRadius: 6)
-                .inset(by: usesDarkChrome ? 0.38 : 0.25)
-                .stroke(
-                  usesDarkChrome ? Color(hex: "888888") : Color(red: 0.88, green: 0.88, blue: 0.88),
-                  lineWidth: usesDarkChrome ? 0.75 : 0.5
-                )
-            )
+            if theme.isGlass {
+              Text(
+                "\(timeFormatter.string(from: activity.startTime)) – \(timeFormatter.string(from: activity.endTime))"
+              )
+              .font(.callout)
+              .monospacedDigit()
+              .foregroundStyle(.secondary)
+            } else {
+              classicTime(of: activity)
+            }
 
             Spacer(minLength: 6)
 
-            HStack(spacing: 6) {
-              if let badge = categoryBadge(for: activity.category) {
-                HStack(spacing: 6) {
-                  Circle()
-                    .fill(badge.indicator)
-                    .frame(width: 8, height: 8)
-
-                  Text(badge.name)
-                    .font(Font.custom("Figtree", size: 12))
-                    .foregroundColor(
-                      usesDarkChrome ? theme.chipText : Color(red: 0.2, green: 0.2, blue: 0.2)
-                    )
-                    .lineLimit(1)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(usesDarkChrome ? theme.chipFill : Color.white.opacity(0.76))
-                .cornerRadius(6)
-                .overlay(
-                  RoundedRectangle(cornerRadius: 6)
-                    .inset(by: 0.25)
-                    .stroke(
-                      usesDarkChrome ? theme.chipBorder : Color(red: 0.88, green: 0.88, blue: 0.88),
-                      lineWidth: 0.5
-                    )
-                )
-              }
-
-              if !isFailedCard(activity) {
-                CategoryEditCircleButton(
-                  action: {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                      showCategoryPicker.toggle()
-                    }
-                  },
-                  diameter: 24,
-                  accessibilityLabel: String(localized: "Change category")
-                )
-              }
+            if theme.isGlass, !isFailedCard(activity) {
+              let badge = categoryBadge(for: activity.category)
+              GlassCategoryMenu(
+                current: badge?.name ?? activity.category, color: badge?.indicator ?? .gray,
+                categories: categoryStore.categories,
+                select: { commitCategorySelection($0, for: activity) },
+                edit: { onNavigateToCategoryEditor?() })
+            } else {
+              classicCategory(of: activity)
             }
           }
         }
@@ -307,6 +261,78 @@ struct ActivityCard: View {
         } else {
           summaryContent(for: activity)
         }
+      }
+    }
+  }
+
+  private func classicTime(of activity: TimelineActivity) -> some View {
+    Text(
+      "\(timeFormatter.string(from: activity.startTime)) - \(timeFormatter.string(from: activity.endTime))"
+    )
+    .font(
+      Font.custom("Figtree", size: 12)
+    )
+    .foregroundColor(
+      usesDarkChrome ? theme.textSecondary : Color(red: 0.2, green: 0.2, blue: 0.2)
+    )
+    .lineLimit(1)
+    .padding(.horizontal, usesDarkChrome ? 6 : 8)
+    .padding(.vertical, 4)
+    .background(
+      usesDarkChrome
+        ? Color(hex: "494B5B")
+        : Color.white.opacity(0.76)
+    )
+    .cornerRadius(6)
+    .overlay(
+      RoundedRectangle(cornerRadius: 6)
+        .inset(by: usesDarkChrome ? 0.38 : 0.25)
+        .stroke(
+          usesDarkChrome ? Color(hex: "888888") : Color(red: 0.88, green: 0.88, blue: 0.88),
+          lineWidth: usesDarkChrome ? 0.75 : 0.5
+        )
+    )
+  }
+
+  private func classicCategory(of activity: TimelineActivity) -> some View {
+    HStack(spacing: 6) {
+      if let badge = categoryBadge(for: activity.category) {
+        HStack(spacing: 6) {
+          Circle()
+            .fill(badge.indicator)
+            .frame(width: 8, height: 8)
+
+          Text(badge.name)
+            .font(Font.custom("Figtree", size: 12))
+            .foregroundColor(
+              usesDarkChrome ? theme.chipText : Color(red: 0.2, green: 0.2, blue: 0.2)
+            )
+            .lineLimit(1)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(usesDarkChrome ? theme.chipFill : Color.white.opacity(0.76))
+        .cornerRadius(6)
+        .overlay(
+          RoundedRectangle(cornerRadius: 6)
+            .inset(by: 0.25)
+            .stroke(
+              usesDarkChrome ? theme.chipBorder : Color(red: 0.88, green: 0.88, blue: 0.88),
+              lineWidth: 0.5
+            )
+        )
+      }
+
+      if !isFailedCard(activity) {
+        CategoryEditCircleButton(
+          action: {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+              showCategoryPicker.toggle()
+            }
+          },
+          diameter: 24,
+          accessibilityLabel: String(localized: "Change category")
+        )
       }
     }
   }
@@ -375,7 +401,7 @@ struct ActivityCard: View {
   private func summaryContent(for activity: TimelineActivity) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       VStack(alignment: .leading, spacing: 3) {
-        Text("SUMMARY")
+        Text(theme.isGlass ? "Summary" : "SUMMARY")
           .font(
             Font.custom("Figtree", size: 12)
               .weight(.semibold)
@@ -396,7 +422,7 @@ struct ActivityCard: View {
         && activity.detailedSummary != activity.summary
       {
         VStack(alignment: .leading, spacing: 3) {
-          Text("DETAILED SUMMARY")
+          Text(theme.isGlass ? "In detail" : "DETAILED SUMMARY")
             .font(
               Font.custom("Figtree", size: 12)
                 .weight(.semibold)
@@ -503,20 +529,31 @@ struct ActivityCard: View {
       signInButton(for: provider)
     } else if isProcessing {
       // Processing state - beige pill with spinner
-      HStack(alignment: .center, spacing: 4) {
-        ProgressView()
-          .scaleEffect(0.7)
-          .frame(width: 16, height: 16)
+      if theme.isGlass {
+        HStack(spacing: 6) {
+          ProgressView().controlSize(.small)
+          Text("Processing").foregroundStyle(.secondary)
+        }
+      } else {
+        HStack(alignment: .center, spacing: 4) {
+          ProgressView()
+            .scaleEffect(0.7)
+            .frame(width: 16, height: 16)
 
-        Text("Processing")
-          .font(.custom("Figtree", size: 13))
-          .foregroundColor(Color(red: 0.4, green: 0.4, blue: 0.4))
-          .lineLimit(1)
+          Text("Processing")
+            .font(.custom("Figtree", size: 13))
+            .foregroundColor(Color(red: 0.4, green: 0.4, blue: 0.4))
+            .lineLimit(1)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color(red: 0.91, green: 0.85, blue: 0.8))
+        .cornerRadius(200)
       }
-      .padding(.horizontal, 12)
-      .padding(.vertical, 8)
-      .background(Color(red: 0.91, green: 0.85, blue: 0.8))
-      .cornerRadius(200)
+    } else if theme.isGlass {
+      Button("Retry", systemImage: "arrow.clockwise") { handleRetry(for: activity) }
+        .buttonStyle(GlassContentButtonStyle(isPrimary: true))
+        .disabled(isDisabled)
     } else {
       // Retry button - orange pill matching the primary "Resume" button
       Button(action: { handleRetry(for: activity) }) {
@@ -638,16 +675,25 @@ struct ActivityCard: View {
               }
             }
           } else {
-            ZStack {
-              Circle()
-                .strokeBorder(Color.white.opacity(0.9), lineWidth: 2)
-                .frame(width: 64, height: 64)
-                .background(Circle().fill(Color.black.opacity(0.35)))
+            if theme.isGlass {
               Image(systemName: "play.fill")
-                .foregroundColor(.white)
-                .font(.system(size: 24, weight: .bold))
+                .font(.system(size: 20))
+                .foregroundStyle(.white)
+                .frame(width: 52, height: 52)
+                .background(DayflowGlass(shape: Circle()))
+                .environment(\.colorScheme, .dark)
+            } else {
+              ZStack {
+                Circle()
+                  .strokeBorder(Color.white.opacity(0.9), lineWidth: 2)
+                  .frame(width: 64, height: 64)
+                  .background(Circle().fill(Color.black.opacity(0.35)))
+                Image(systemName: "play.fill")
+                  .foregroundColor(.white)
+                  .font(.system(size: 24, weight: .bold))
+              }
+              .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 2)
             }
-            .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 2)
           }
         }
         .contentShape(Rectangle())

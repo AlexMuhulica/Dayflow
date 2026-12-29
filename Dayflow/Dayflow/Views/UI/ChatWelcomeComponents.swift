@@ -17,6 +17,31 @@ struct WelcomeSuggestionRow: View {
   @Environment(\.accessibilityReduceMotion) var reduceMotion
 
   var body: some View {
+    if theme.isGlass { glass } else { classic }
+  }
+
+  private var glass: some View {
+    Button(action: action) {
+      HStack(spacing: 10) {
+        Image(systemName: prompt.icon)
+          .foregroundStyle(theme.accent)
+          .frame(width: 20)
+        Text(prompt.text)
+          .foregroundStyle(theme.textPrimary)
+          .multilineTextAlignment(.leading)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .padding(.horizontal, 12)
+      .padding(.vertical, 10)
+      .background(Color.primary.opacity(isHovered ? 0.04 : 0))
+      .modifier(TaskCardBackground())
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .onHover { isHovered = $0 }
+  }
+
+  private var classic: some View {
     Button(action: action) {
       HStack(spacing: 10) {
         Image(systemName: prompt.icon)

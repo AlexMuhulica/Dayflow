@@ -39,6 +39,7 @@ struct TaskBoardView: View {
           width: max(page.size.width, count * (Self.columnWidth + Self.spacing) - Self.spacing),
           height: page.size.height)
       }
+      .scrollClipDisabled(DayflowDesignStore.isGlass)
     }
   }
 

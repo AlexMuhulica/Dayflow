@@ -423,6 +423,8 @@ final class DailyBriefStore: ObservableObject {
   /// Called when the app becomes active and on a timer. Runs the brief in the
   /// background the first time it is eligible each day.
   func runIfNeeded(trigger: String) {
+    // The app also starts to host unit tests, and those must not spend the user's AI quota.
+    guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
     guard isFeatureEnabled, !isRunning else { return }
     loadToday()
 
@@ -636,7 +638,9 @@ final class DailyBriefStore: ObservableObject {
     isFeatureEnabled
   }
 
-  func present(source: String) {
+  /// `inPage` is the glass look, where the brief is a part of the Daily page. The intro would
+  /// cover that page, so it only belongs to the overlay.
+  func present(source: String, inPage: Bool = false) {
     guard isFeatureEnabled else { return }
     loadToday()
     // Before the page draws, so it draws in its test layout from the first frame.
@@ -644,7 +648,7 @@ final class DailyBriefStore: ObservableObject {
     route = nil
     isPresented = true
     showsReadyNotice = false
-    if !UserDefaults.standard.bool(forKey: Self.introSeenKey) {
+    if !inPage, !UserDefaults.standard.bool(forKey: Self.introSeenKey) {
       introStep = 0
       showsIntro = true
       AnalyticsService.shared.capture("daily_brief_intro_shown", ["source": source])
@@ -1046,7 +1050,7 @@ final class DailyBriefStore: ObservableObject {
 
   /// The latest hand-off or dismissal for a task, if any.
   func handoff(for title: String) -> DailyBriefHandoff? {
-    brief?.userState.handoffs.last { $0.title == title }
+    brief?.handoff(for: title)
   }
 
   /// True once a task has been handed off or dismissed, so it leaves the card stack.
@@ -1055,18 +1059,12 @@ final class DailyBriefStore: ObservableObject {
   }
 
   func docketStatus(for title: String) -> DocketStatus {
-    guard let entry = handoff(for: title) else { return .new }
-    if entry.dismissed { return .dismissed }
-    let agent = DailyBriefAgent(rawValue: entry.agent ?? "") ?? .claude
-    if entry.reviewed { return .reviewed(agent: agent) }
-    if entry.failed { return .failed(agent: agent) }
-    if entry.method == .run && entry.finishedAt != nil { return .ready(agent: agent) }
-    return .inProgress(agent: agent)
+    brief?.docketStatus(for: title) ?? .new
   }
 
   /// The prompt as the user last left it.
   func docketPrompt(for item: DailyBriefDocketItem) -> String {
-    brief?.userState.promptEdits[item.title] ?? item.prompt ?? ""
+    brief?.docketPrompt(for: item) ?? item.prompt ?? ""
   }
 
   func setDocketPrompt(_ text: String, for item: DailyBriefDocketItem) {
@@ -1391,6 +1389,29 @@ final class DailyBriefStore: ObservableObject {
       summaryState = .failed(message)
       AnalyticsService.shared.capture("daily_brief_summary_failed", ["range": range.rawValue])
     }
+  }
+}
+
+/// What happened to the tasks of a brief, today's or an older one.
+extension DailyBrief {
+  /// The latest hand-off or dismissal for a task, if any.
+  func handoff(for title: String) -> DailyBriefHandoff? {
+    userState.handoffs.last { $0.title == title }
+  }
+
+  func docketStatus(for title: String) -> DailyBriefStore.DocketStatus {
+    guard let entry = handoff(for: title) else { return .new }
+    if entry.dismissed { return .dismissed }
+    let agent = DailyBriefAgent(rawValue: entry.agent ?? "") ?? .claude
+    if entry.reviewed { return .reviewed(agent: agent) }
+    if entry.failed { return .failed(agent: agent) }
+    if entry.method == .run && entry.finishedAt != nil { return .ready(agent: agent) }
+    return .inProgress(agent: agent)
+  }
+
+  /// The prompt as the user last left it.
+  func docketPrompt(for item: DailyBriefDocketItem) -> String {
+    userState.promptEdits[item.title] ?? item.prompt ?? ""
   }
 }
 

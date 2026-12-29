@@ -247,6 +247,12 @@ extension MainView {
     )
   }
 
+  /// Glass changes between the day and the week at once, like Apple's Calendar. Building the new
+  /// view takes several frames, and an animation running at the same time stutters.
+  var timelineModeLayoutAnimation: Animation? {
+    theme.isGlass ? nil : timelineModeContentAnimation
+  }
+
   func setTimelineMode(_ mode: TimelineMode) {
     guard timelineMode != mode else { return }
 
@@ -264,7 +270,7 @@ extension MainView {
       timelinePerfLog("timelineModeSwitch.prehideWeekCards from=week to=day")
 
       DispatchQueue.main.async {
-        withAnimation(timelineModeContentAnimation) {
+        withAnimation(timelineModeLayoutAnimation) {
           timelineMode = mode
           weekInspectorContentVisible = false
           selectedActivity = nil
@@ -272,7 +278,7 @@ extension MainView {
       }
     } else {
       hideWeekCardsDuringModeSwitch = false
-      withAnimation(timelineModeContentAnimation) {
+      withAnimation(timelineModeLayoutAnimation) {
         timelineMode = mode
         weekInspectorContentVisible = false
         selectedActivity = nil

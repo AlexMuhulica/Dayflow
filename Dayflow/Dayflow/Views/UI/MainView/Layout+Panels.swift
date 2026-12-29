@@ -170,7 +170,7 @@ extension MainView {
     }
   }
 
-  private var timelineContent: some View {
+  var timelineContent: some View {
     VStack(alignment: .leading, spacing: 12) {
       TabFilterBar(
         categories: categoryStore.editableCategories,
@@ -243,12 +243,12 @@ extension MainView {
       .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .environmentObject(categoryStore)
       .opacity(contentOpacity)
-      .animation(timelineModeContentAnimation, value: timelineMode)
+      .animation(timelineModeLayoutAnimation, value: timelineMode)
     }
     .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 
-  private var cardsToReviewPromptCount: Int {
+  var cardsToReviewPromptCount: Int {
     guard cardsToReviewCount > 0 else { return 0 }
     if hasRecentTimelineReviewRating || hasAnyTimelineReviewRating == false {
       return cardsToReviewCount
@@ -326,7 +326,7 @@ extension MainView {
   }
 
   @ViewBuilder
-  private func dayTimelineInspectorContent(geo: GeometryProxy) -> some View {
+  func dayTimelineInspectorContent(geo: GeometryProxy) -> some View {
     let reviewPromptCount = cardsToReviewPromptCount
 
     if let activity = selectedActivity {
@@ -377,7 +377,7 @@ extension MainView {
   }
 
   @ViewBuilder
-  private func weekTimelineInspectorContent(geo: GeometryProxy) -> some View {
+  func weekTimelineInspectorContent(geo: GeometryProxy) -> some View {
     if let activity = selectedActivity, isWeekTimelineInspectorVisible {
       timelineActivityInspector(activity: activity, geo: geo)
         .id(activity.id)
@@ -415,7 +415,7 @@ extension MainView {
       )
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .allowsHitTesting(!feedbackModalVisible)
-      .padding(.bottom, rateSummaryFooterHeight)
+      .padding(.bottom, theme.isGlass ? 42 : rateSummaryFooterHeight)
 
       if !feedbackModalVisible {
         TimelineRateSummaryView(

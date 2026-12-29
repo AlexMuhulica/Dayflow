@@ -35,7 +35,8 @@ struct TabFilterBar: View {
       ZStack(alignment: .topLeading) {
         HStack(spacing: chipButtonSpacing) {
           visibleChipRow(width: chipRowFrameWidth)
-          editButton
+          // In the glass look it is in the toolbar's menu.
+          if !theme.isGlass { editButton }
         }
         .frame(width: availableWidth, height: editButtonSize, alignment: .leading)
         .overlay(alignment: .trailing) {
@@ -74,6 +75,11 @@ struct TabFilterBar: View {
       .animation(.easeOut(duration: 0.15), value: isMuted)
     }
 
+    /// Round ends in glass; the radius only has to be more than half the height.
+    private var chipShape: SwiftUI.RoundedRectangle {
+      SwiftUI.RoundedRectangle(cornerRadius: theme.isGlass ? 40 : 6, style: .continuous)
+    }
+
     private var chipLabel: some View {
       HStack(spacing: 10) {
         Circle()
@@ -90,9 +96,9 @@ struct TabFilterBar: View {
       .padding(.vertical, 5)
       .frame(height: 26)
       .background(theme.chipFill)
-      .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+      .clipShape(chipShape)
       .overlay(
-        RoundedRectangle(cornerRadius: 6, style: .continuous)
+        chipShape
           .strokeBorder(theme.chipBorder, lineWidth: 0.5)
       )
     }

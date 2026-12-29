@@ -6,7 +6,7 @@ struct WeeklyInteractionGraphPrototypeSection: View {
 
   enum Design {
     static let sectionSize = CGSize(width: 660, height: 631)
-    static let cornerRadius: CGFloat = 6
+    static var cornerRadius: CGFloat { DayflowCorner.card(6) }
     static let borderColor = Color(hex: "E7DDD5")
     static let background = Color(hex: "FBF6F0")
     static let titleColor = Color(hex: "B46531")

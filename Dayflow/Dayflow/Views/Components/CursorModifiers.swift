@@ -39,7 +39,7 @@ import SwiftUI
         .scaleEffect(isHovering ? scale : 1)
         .animation(animation, value: isHovering)
         .onHover { hovering in
-          isHovering = enabled ? hovering : false
+          isHovering = enabled && !DayflowDesignStore.isGlass ? hovering : false
         }
         .onChange(of: enabled) { _, isEnabled in
           if !isEnabled {
@@ -63,7 +63,8 @@ import SwiftUI
     @ViewBuilder
     func pointingHandCursor(enabled: Bool = true) -> some View {
       if #available(macOS 15.0, *) {
-        self.pointerStyle(enabled ? .link : nil)
+        // Mac controls keep the arrow, so glass does too.
+        self.pointerStyle(enabled && !DayflowDesignStore.isGlass ? .link : nil)
       } else {
         self
       }

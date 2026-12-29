@@ -16,8 +16,10 @@ final class AppState: ObservableObject, AppStateManaging {  // <-- Add AppStateM
   private var shouldPersist = false
   private var skipNextPersistence = false
   private var pendingRecordingAnalyticsReason: String?
-  @Published private(set) var currentTabName: String?
-  @Published private(set) var currentTimelineMode: String?
+  // Not published: only read when something is reported, and every view that knows the app state
+  // would be drawn again with each switch.
+  private(set) var currentTabName: String?
+  private(set) var currentTimelineMode: String?
 
   @Published var isRecording: Bool {
     didSet {

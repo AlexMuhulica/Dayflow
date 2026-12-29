@@ -75,6 +75,7 @@ struct DailyBriefCompletedView: View {
         DailyBriefRoutePill(title: "View", systemImage: "doc.text", isProminent: false)
       }
       .menuStyle(.button)
+      .tint(nil)
       .buttonStyle(.plain)
       .menuIndicator(.hidden)
       .fixedSize()
@@ -94,6 +95,7 @@ struct DailyBriefCompletedView: View {
       )
     }
     .menuStyle(.button)
+    .tint(nil)
     .buttonStyle(.plain)
     .menuIndicator(.hidden)
     .fixedSize()

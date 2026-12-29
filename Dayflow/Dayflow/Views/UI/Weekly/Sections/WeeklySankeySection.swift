@@ -43,9 +43,9 @@ struct WeeklySankeySection: View {
     }
     .frame(width: width, alignment: .topLeading)
     .background(WeeklyPalette.cardFill)
-    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+    .clipShape(RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous))
     .overlay(
-      RoundedRectangle(cornerRadius: 4, style: .continuous)
+      RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous)
         .stroke(WeeklyPalette.cardBorder, lineWidth: 1)
     )
   }

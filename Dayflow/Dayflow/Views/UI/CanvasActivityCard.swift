@@ -92,6 +92,10 @@ struct CanvasActivityCard: View {
     return style.accent
   }
 
+  private var cardShape: SwiftUI.RoundedRectangle {
+    SwiftUI.RoundedRectangle(cornerRadius: theme.isGlass ? 9 : 2, style: .continuous)
+  }
+
   var body: some View {
     Button(action: {
       withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
@@ -178,20 +182,21 @@ struct CanvasActivityCard: View {
         maxHeight: height,
         alignment: isCompactCard ? .leading : .topLeading
       )
+      .background(theme.isGlass && !isFailedCard ? style.accent.opacity(0.14) : .clear)
       .background(isFailedCard ? theme.cardFailedFill : theme.cardFill)
       .background(theme.panelSolid)
-      .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+      .clipShape(cardShape)
       .overlay {
         if !isFailedCard {
           InnerGlow(
-            shape: RoundedRectangle(cornerRadius: 2, style: .continuous),
+            shape: cardShape,
             color: theme.cardInnerGlow,
             radius: 3
           )
         }
       }
       .overlay(
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
+        cardShape
           .inset(by: 0.25)
           .stroke(
             isFailedCard ? Color(red: 1, green: 0.16, blue: 0.11) : theme.cardBorder,
@@ -200,7 +205,12 @@ struct CanvasActivityCard: View {
           )
       )
       .overlay(alignment: .leading) {
-        if !isFailedCard {
+        if !isFailedCard, theme.isGlass {
+          Capsule().fill(style.accent)
+            .frame(width: 4)
+            .padding(.vertical, min(5, height / 5))
+            .padding(.leading, 5)
+        } else if !isFailedCard {
           UnevenRoundedRectangle(
             topLeadingRadius: 2,
             bottomLeadingRadius: 2,
@@ -214,12 +224,12 @@ struct CanvasActivityCard: View {
       }
       // Selection halo for the active activity
       .overlay(
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
+        cardShape
           .stroke(selectionStroke, lineWidth: 1.5)
           .opacity(isSelected ? 1 : 0)
       )
       .overlay(
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
+        cardShape
           .stroke(Color.black.opacity(isHovering ? 0.08 : 0), lineWidth: 1)
       )
       .shadow(

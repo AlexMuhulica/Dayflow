@@ -140,12 +140,26 @@ struct TaskAssistProviderMenu: View {
   @State private var provider = TaskAssistPreferences.provider
 
   var body: some View {
-    DayflowMenu(sections: sections) {
-      DayflowCapsuleLabel(text: name(provider), icon: "sparkles", showsChevron: true)
+    menu
+      .help(String(localized: "Which AI writes emails, researches, and prepares tasks"))
+      .onChange(of: provider) { _, new in TaskAssistPreferences.provider = new }
+  }
+
+  @ViewBuilder
+  private var menu: some View {
+    // In the glass look it is in the toolbar.
+    if DayflowDesignStore.isGlass {
+      Menu {
+        GlassMenuItems(sections: sections())
+      } label: {
+        Label(name(provider), systemImage: "sparkles")
+      }
+    } else {
+      DayflowMenu(sections: sections) {
+        DayflowCapsuleLabel(text: name(provider), icon: "sparkles", showsChevron: true)
+      }
+      .fixedSize()
     }
-    .fixedSize()
-    .help(String(localized: "Which AI writes emails, researches, and prepares tasks"))
-    .onChange(of: provider) { _, new in TaskAssistPreferences.provider = new }
   }
 
   private func sections() -> [DayflowMenuSection] {

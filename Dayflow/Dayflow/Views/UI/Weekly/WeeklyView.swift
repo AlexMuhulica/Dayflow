@@ -17,6 +17,19 @@ enum WeeklyPalette {
     Color.dayflowAdaptive(light: light, dark: dark)
   }
 
+  /// With other values for the glass look. The sections keep these colors, so the design is
+  /// read when a color is drawn.
+  private static func adaptive(
+    _ light: NSColor, _ dark: NSColor, glass: NSColor, _ glassDark: NSColor? = nil
+  ) -> Color {
+    Color(
+      nsColor: NSColor(name: nil) { appearance in
+        let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        if DayflowDesignStore.isGlass { return isDark ? glassDark ?? glass : glass }
+        return isDark ? dark : light
+      })
+  }
+
   // "After" is clear in both modes so the weekly page shows the shared
   // main-panel background (FBFBFB @ 55% with FAFAFA stroke, inner glow,
   // drop shadow); "Before" keeps the shipped cream canvas in light mode.
@@ -30,26 +43,45 @@ enum WeeklyPalette {
   private static let lightCardFill = NSColor.white.withAlphaComponent(0.46)
   // Footer strips inside cards ("Week total", the insight row) match the
   // daily view's totals strip (the theme's dailyTotalsFill, FAF7F5).
-  static let footerSectionFill = adaptive(hex("FAF7F5"), hex("7F7A94", alpha: 0.1))
-  static let cardFill = adaptive(lightCardFill, hex("7F7A94", alpha: 0.1))
-  static let cardFillStrong = adaptive(lightCardFill, NSColor.white.withAlphaComponent(0.14))
+  static let footerSectionFill = adaptive(
+    hex("FAF7F5"), hex("7F7A94", alpha: 0.1), glass: NSColor.black.withAlphaComponent(0.03),
+    NSColor.white.withAlphaComponent(0.05))
+  static let cardFill = adaptive(
+    lightCardFill, hex("7F7A94", alpha: 0.1), glass: NSColor.white.withAlphaComponent(0.75),
+    NSColor.white.withAlphaComponent(0.07))
+  static let cardFillStrong = adaptive(
+    lightCardFill, NSColor.white.withAlphaComponent(0.14),
+    glass: NSColor.white.withAlphaComponent(0.75), NSColor.white.withAlphaComponent(0.07))
   // Context charts, workflow, and focus heatmap cards: cardFillStrong in
   // light, but matches cardFill in dark so they read the same as the other
   // weekly cards.
-  static let contextCardFill = adaptive(lightCardFill, hex("7F7A94", alpha: 0.1))
-  static let cardBorder = adaptive(hex("EBE6E3"), hex("4E4E4E"))
-  static let cardInnerStroke = adaptive(.white, NSColor.white.withAlphaComponent(0.12))
-  static let solid = adaptive(.white, hex("272A3C"))
-  static let footer = adaptive(hex("FAF7F5"), hex("ABA8B9", alpha: 0.2))
-  static let title = adaptive(hex("FF9A64"), hex("FF9A64"))
+  static let contextCardFill = adaptive(
+    lightCardFill, hex("7F7A94", alpha: 0.1), glass: NSColor.white.withAlphaComponent(0.75),
+    NSColor.white.withAlphaComponent(0.07))
+  static let cardBorder = adaptive(
+    hex("EBE6E3"), hex("4E4E4E"), glass: NSColor.black.withAlphaComponent(0.08),
+    NSColor.white.withAlphaComponent(0.1))
+  static let cardInnerStroke = adaptive(
+    .white, NSColor.white.withAlphaComponent(0.12), glass: .clear)
+  static let solid = adaptive(.white, hex("272A3C"), glass: hex("F6F6F7"), hex("1E1E20"))
+  static let footer = adaptive(
+    hex("FAF7F5"), hex("ABA8B9", alpha: 0.2), glass: NSColor.black.withAlphaComponent(0.03),
+    NSColor.white.withAlphaComponent(0.05))
+  static let title = adaptive(hex("FF9A64"), hex("FF9A64"), glass: .labelColor)
   static let accent = adaptive(hex("DF8351"), hex("F77952"))
-  static let text = adaptive(hex("333333"), .white)
-  static let secondaryText = adaptive(hex("777777"), hex("DDDDDD"))
-  static let mutedText = adaptive(hex("A5A5A5"), hex("B4B4B4"))
-  static let rowFill = adaptive(hex("F2F2F2"), NSColor.white.withAlphaComponent(0.08))
-  static let rowBorder = adaptive(hex("E5E4E3"), hex("4E4E4E"))
-  static let divider = adaptive(hex("E5DFD9"), hex("4E4E4E"))
-  static let axis = adaptive(hex("5A534C", alpha: 0.9), hex("DDDDDD"))
+  static let text = adaptive(hex("333333"), .white, glass: .labelColor)
+  static let secondaryText = adaptive(hex("777777"), hex("DDDDDD"), glass: .secondaryLabelColor)
+  static let mutedText = adaptive(hex("A5A5A5"), hex("B4B4B4"), glass: .tertiaryLabelColor)
+  static let rowFill = adaptive(
+    hex("F2F2F2"), NSColor.white.withAlphaComponent(0.08),
+    glass: NSColor.black.withAlphaComponent(0.055), NSColor.white.withAlphaComponent(0.08))
+  static let rowBorder = adaptive(
+    hex("E5E4E3"), hex("4E4E4E"), glass: NSColor.black.withAlphaComponent(0.08),
+    NSColor.white.withAlphaComponent(0.1))
+  static let divider = adaptive(
+    hex("E5DFD9"), hex("4E4E4E"), glass: NSColor.black.withAlphaComponent(0.08),
+    NSColor.white.withAlphaComponent(0.1))
+  static let axis = adaptive(hex("5A534C", alpha: 0.9), hex("DDDDDD"), glass: .secondaryLabelColor)
   static let axisSoft = adaptive(hex("C9C2BC"), NSColor.white.withAlphaComponent(0.25))
   static let emptyCell = adaptive(hex("989898", alpha: 0.1), NSColor.white.withAlphaComponent(0.08))
   static let swatchNeutral = adaptive(hex("CFC7C1"), hex("6E6E6E"))
@@ -59,10 +91,11 @@ enum WeeklyPalette {
   static let tooltipFill = adaptive(
     NSColor.white.withAlphaComponent(0.96), hex("272A3C", alpha: 0.96))
   static let shadow = adaptive(
-    NSColor.black.withAlphaComponent(0.05), NSColor.black.withAlphaComponent(0.25))
+    NSColor.black.withAlphaComponent(0.05), NSColor.black.withAlphaComponent(0.25), glass: .clear)
 }
 
 struct WeeklyView: View {
+  @Environment(\.dayflowTheme) private var theme
   @EnvironmentObject private var categoryStore: CategoryStore
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.stylePreviewAfter) private var stylePreviewAfter
@@ -148,13 +181,15 @@ struct WeeklyView: View {
 
       ScrollView(.vertical, showsIndicators: false) {
         VStack(spacing: 0) {
-          WeeklyHeader(
-            title: weekRange.title,
-            canNavigateForward: weekRange.canNavigateForward,
-            onPrevious: showPreviousWeek,
-            onNext: showNextWeek
-          )
-          .padding(.bottom, layout.headerBottomPadding)
+          if !theme.isGlass {
+            WeeklyHeader(
+              title: weekRange.title,
+              canNavigateForward: weekRange.canNavigateForward,
+              onPrevious: showPreviousWeek,
+              onNext: showNextWeek
+            )
+            .padding(.bottom, layout.headerBottomPadding)
+          }
 
           VStack(spacing: layout.sectionSpacing) {
             if shouldShowWeeklyDataGate {
@@ -241,13 +276,18 @@ struct WeeklyView: View {
           }
           .frame(width: layout.contentWidth, alignment: .top)
         }
-        .padding(.top, layout.topPadding)
+        .padding(.top, theme.isGlass ? 12 : layout.topPadding)
         .padding(.bottom, layout.bottomPadding)
         .padding(.horizontal, layout.horizontalPadding)
         .frame(maxWidth: .infinity, alignment: .top)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .modifier(GlassPageTitle(title: weekRange.shortTitle))
+    .glassToolbar {
+      GlassPeriodToolbar(
+        canGoForward: weekRange.canNavigateForward, previous: showPreviousWeek, next: showNextWeek)
+    }
   }
 
   @ViewBuilder

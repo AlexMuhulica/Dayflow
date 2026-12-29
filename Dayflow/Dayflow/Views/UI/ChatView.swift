@@ -60,23 +60,20 @@ struct ChatView: View {
   var body: some View {
     ZStack {
       if isUnlocked {
-        HStack(spacing: 0) {
-          chatContent
-          if showHistoryPanel {
-            ChatHistoryPanel(
-              conversations: chatService.conversations,
-              currentConversationID: chatService.currentConversationID,
-              isProcessing: chatService.isProcessing,
-              onSelect: { openConversation($0) },
-              onDelete: { chatService.deleteConversation(id: $0.id) },
-              onNewChat: { resetConversation() }
-            )
-          }
-          if showMemoryPanel {
-            memoryPanel
-          }
-          if chatService.showDebugPanel {
-            debugPanel
+        Group {
+          if theme.isGlass {
+            chatContent
+              .modifier(GlassSteadySidebar())
+              .inspector(isPresented: glassChatPanel) {
+                glassChatInspector.inspectorColumnWidth(min: 260, ideal: 300, max: 420)
+              }
+          } else {
+            HStack(spacing: 0) {
+              chatContent
+              if showHistoryPanel { historyPanel }
+              if showMemoryPanel { memoryPanel }
+              if chatService.showDebugPanel { debugPanel }
+            }
           }
         }
         .allowsHitTesting(chatFeedbackTarget == nil)
@@ -103,6 +100,7 @@ struct ChatView: View {
           .transition(.opacity.combined(with: .move(edge: .bottom)))
       }
     }
+    .glassToolbar { glassChatToolbar }
     .task {
       guard !didCheckCLI else { return }
       didCheckCLI = true

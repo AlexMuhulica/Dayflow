@@ -46,6 +46,9 @@ struct TodayView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .glassToolbar {
+      ToolbarItem(placement: .primaryAction) { TaskAssistProviderMenu(store: tasks) }
+    }
     .taskResultSheet()
   }
 
@@ -56,7 +59,7 @@ struct TodayView: View {
           .font(.custom("InstrumentSerif-Regular", size: 40))
           .foregroundColor(theme.textPrimary)
         Spacer()
-        TaskAssistProviderMenu(store: tasks)
+        if !theme.isGlass { TaskAssistProviderMenu(store: tasks) }
       }
       Text(
         overview.sentences.isEmpty

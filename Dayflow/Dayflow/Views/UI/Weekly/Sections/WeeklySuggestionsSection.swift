@@ -40,10 +40,10 @@ struct WeeklySuggestionsSection: View {
     .frame(maxWidth: .infinity, alignment: .topLeading)
     .background(WeeklyPalette.cardFillStrong)
     .overlay(
-      RoundedRectangle(cornerRadius: 4, style: .continuous)
+      RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous)
         .stroke(WeeklyPalette.cardBorder, lineWidth: 1)
     )
-    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+    .clipShape(RoundedRectangle(cornerRadius: DayflowCorner.card(4), style: .continuous))
   }
 
   private func suggestionColumn(title: String, items: [WeeklySuggestionEntry]) -> some View {
