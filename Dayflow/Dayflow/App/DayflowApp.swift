@@ -471,7 +471,8 @@ struct DayflowApp: App {
       // Inline background behind the main app UI only
       .background {
         MainWindowRegistrationView()
-        GlassWindowChrome(isGlass: didOnboard && design.isGlass)
+        GlassWindowChrome(
+          isGlass: didOnboard && design.isGlass, hidesToolbar: contentOpacity == 0)
 
         if didOnboard {
           DayflowWindowBackground()
