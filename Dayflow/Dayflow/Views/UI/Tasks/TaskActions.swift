@@ -23,7 +23,7 @@ enum TaskLayout: String, CaseIterable, Identifiable {
     case .inbox: return String(localized: "Inbox")
     case .board: return String(localized: "Board")
     case .matrix: return String(localized: "Matrix")
-    case .week: return String(localized: "Week")
+    case .week: return String(localized: "Calendar")
     case .list: return String(localized: "List")
     }
   }
@@ -86,7 +86,8 @@ struct TaskActions {
         notify(TaskNotice(text: problem.message))
       } else if before.currentStage() == .inbox || before.status == .suggested {
         // Sorting goes fast, so a slip has to be easy to take back.
-        tell("“\(before.title)” → \(stage.displayName)", restoring: before)
+        tell(
+          String(localized: "“\(before.title)” → \(stage.displayName)"), restoring: before)
       }
     }
   }

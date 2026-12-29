@@ -2,8 +2,8 @@
 //  WeekLayout.swift
 //  Dayflow
 //
-//  Where things sit in the week view: hours to points and back, and events side by side when
-//  they overlap.
+//  Where things sit in the calendar: hours to points and back, and events side by side when they
+//  overlap. A day always runs from midnight to midnight.
 //
 
 import Foundation
@@ -11,42 +11,15 @@ import Foundation
 struct WeekLayout: Equatable {
   static let snapMinutes = 15
 
-  /// Full hours, e.g. 8 and 19.
-  var firstHour: Int
-  var lastHour: Int
   var hourHeight: Double
   var calendar = Calendar.current
 
-  /// The working hours, stretched to show everything that is outside of them.
-  init(
-    settings: PlanSettings, times: [DateInterval], hourHeight: Double,
-    calendar: Calendar = .current
-  ) {
-    self.hourHeight = hourHeight
-    self.calendar = calendar
-    var first = settings.dayStart / 60
-    var last = (settings.dayEnd + 59) / 60
-    for time in times {
-      let start = calendar.component(.hour, from: time.start)
-      first = min(first, start)
-      if calendar.isDate(time.start, inSameDayAs: time.end) {
-        let end = calendar.dateComponents([.hour, .minute], from: time.end)
-        last = max(last, (end.hour ?? 0) + ((end.minute ?? 0) > 0 ? 1 : 0))
-      } else {
-        last = 24
-      }
-    }
-    firstHour = min(max(first, 0), 23)
-    lastHour = min(max(last, firstHour + 1), 24)
-  }
-
-  var height: Double { Double(lastHour - firstHour) * hourHeight }
+  var height: Double { 24 * hourHeight }
 
   /// By wall clock, like the hour lines.
   func position(of date: Date) -> Double {
     let parts = calendar.dateComponents([.hour, .minute], from: date)
-    let minutes = Double((parts.hour ?? 0) * 60 + (parts.minute ?? 0) - firstHour * 60)
-    return min(max(minutes / 60 * hourHeight, 0), height)
+    return Double((parts.hour ?? 0) * 60 + (parts.minute ?? 0)) / 60 * hourHeight
   }
 
   /// Nil when the time isn't on that day.
@@ -60,13 +33,13 @@ struct WeekLayout: Equatable {
     return (top, max(bottom - top, hourHeight / 4))
   }
 
-  /// The time under the pointer, on a quarter hour.
+  /// The time at this height, on the nearest quarter hour.
   func date(at position: Double, on day: Date) -> Date? {
-    let raw = Double(firstHour * 60) + position / hourHeight * 60
     let step = Double(Self.snapMinutes)
-    let latest = lastHour * 60 - Self.snapMinutes
-    let minutes = min(max(Int((raw / step).rounded(.down) * step), firstHour * 60), latest)
-    return calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day)
+    let minutes = Int((position / hourHeight * 60 / step).rounded() * step)
+    let latest = 24 * 60 - Self.snapMinutes
+    let inside = min(max(minutes, 0), latest)
+    return calendar.date(bySettingHour: inside / 60, minute: inside % 60, second: 0, of: day)
   }
 
   /// For each time its lane and how many lanes its group needs.
@@ -96,5 +69,65 @@ struct WeekLayout: Equatable {
     }
     close()
     return result
+  }
+}
+
+/// The days the calendar shows.
+struct CalendarRange: Equatable {
+  /// 1 or 7.
+  var dayCount: Int
+  /// A week starts with this day, too, so today never sits at the end of a week that is over.
+  var first: Date
+  var calendar = Calendar.current
+
+  init(dayCount: Int, containing date: Date = Date(), calendar: Calendar = .current) {
+    self.dayCount = dayCount
+    self.calendar = calendar
+    first = calendar.startOfDay(for: date)
+  }
+
+  var days: [Date] {
+    (0..<dayCount).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+  }
+
+  var end: Date { calendar.date(byAdding: .day, value: dayCount, to: first) ?? first }
+
+  func moved(by steps: Int) -> CalendarRange {
+    var new = self
+    new.first = calendar.date(byAdding: .day, value: steps * dayCount, to: first) ?? first
+    return new
+  }
+
+  func contains(_ date: Date) -> Bool { date >= first && date < end }
+
+  var title: String {
+    guard dayCount > 1, let last = days.last else {
+      return first.formatted(Date.FormatStyle().weekday(.wide).day().month(.wide))
+    }
+    return (first..<last).formatted(Date.IntervalFormatStyle().day().month(.abbreviated).year())
+  }
+}
+
+/// What the timeline recorded, to hold against the plan.
+struct CalendarActual: Identifiable, Equatable, Sendable {
+  var id: String
+  var title: String
+  var start: Date
+  var end: Date
+  /// Name of the timeline category.
+  var category: String
+
+  static func load(from start: Date, to end: Date) async -> [CalendarActual] {
+    await Task.detached(priority: .userInitiated) {
+      StorageManager.shared.fetchTimelineCardsByTimeRange(from: start, to: end).compactMap { card in
+        guard let first = card.startTs, let last = card.endTs, last > first,
+          !["idle", "system"].contains(card.category.lowercased())
+        else { return nil }
+        return CalendarActual(
+          id: card.recordId.map(String.init) ?? card.id.uuidString, title: card.title,
+          start: Date(timeIntervalSince1970: TimeInterval(first)),
+          end: Date(timeIntervalSince1970: TimeInterval(last)), category: card.category)
+      }
+    }.value
   }
 }

@@ -21,9 +21,13 @@ struct DayPlanner {
   }
 
   static let horizonDays = 7
+  /// Longer work is split into blocks of this length. Shorter work stays in one piece.
   private static let longestBlock = 90
   /// One block may be this long when the rest would be too short to be worth a block.
-  private static let stretchedBlock = 110
+  private static let stretchedBlock = 120
+  /// The shortest part of a longer task, as long as nothing presses.
+  private static let comfortableBlock = 45
+  /// The shortest part when the work wouldn't fit before it is due otherwise.
   private static let shortestBlock = 30
   /// Nothing shorter is ever planned. A small task gets this much, and a rest below it waits.
   static let smallestBlock = 15
@@ -130,37 +134,30 @@ struct DayPlanner {
       let step = Self.smallestBlock
       var rest = max(0, task.remainingMinutes + step - 1) / step * step - planned
       if planned > 0, rest < step { rest = 0 }
-      let earliest = roundedUp(now.addingTimeInterval(5 * 60))
-
-      days: for offset in 0..<Self.horizonDays {
-        guard rest > 0, let day = calendar.date(byAdding: .day, value: offset, to: now) else {
-          break
-        }
-        if task.skippedDays.contains(dayString(day)) { continue }
-        while rest > 0 {
-          let used = blocks.filter { calendar.isDate($0.start, inSameDayAs: day) }
-            .reduce(0) { $0 + $1.minutes }
-          let budget = settings.maxFocusMinutes - used
-          let wanted = rest <= Self.stretchedBlock ? rest : Self.longestBlock
-          let needed = min(rest, Self.shortestBlock)
-          guard budget >= needed else { continue days }
-          let gaps = freeTimes(on: day, busy: busy, blocks: blocks, earliest: earliest)
-          guard let gap = gaps.first(where: { minutes(from: $0.start, to: $0.end) >= needed })
-          else { continue days }
-          var length = min(wanted, budget, minutes(from: gap.start, to: gap.end))
-          // Don't leave a scrap that is too short for a block of its own.
-          if rest > length, rest - length < Self.shortestBlock {
-            length = max(needed, rest - Self.shortestBlock)
+      let due = task.dueDay.map { max($0, dayString(now)) }
+      // First whole sessions, then, so that nothing is forgotten, whatever still fits.
+      for shortest in [Self.comfortableBlock, Self.shortestBlock] {
+        let isPressing = shortest == Self.shortestBlock
+        for offset in 0..<Self.horizonDays where rest > 0 {
+          guard let day = calendar.date(byAdding: .day, value: offset, to: now),
+            isPressing || due.map({ dayString(day) <= $0 }) ?? true
+          else { break }
+          if task.skippedDays.contains(dayString(day)) { continue }
+          while rest > 0 {
+            let inOnePiece = !isPressing && rest <= Self.longestBlock
+            guard
+              let time = place(
+                rest, atLeast: inOnePiece ? rest : min(rest, shortest), on: day, busy: busy,
+                blocks: blocks, now: now)
+            else { break }
+            blocks.append(
+              PlanBlock(taskId: task.id, title: task.title, start: time.start, end: time.end))
+            rest -= minutes(from: time.start, to: time.end)
           }
-          blocks.append(
-            PlanBlock(
-              taskId: task.id, title: task.title, start: gap.start,
-              end: gap.start.addingTimeInterval(Double(length) * 60)))
-          rest -= length
         }
       }
       // Only a missed deadline counts. Work without one simply waits for the next free day.
-      guard let due = task.dueDay.map({ max($0, dayString(now)) }) else { continue }
+      guard let due else { continue }
       let lastEnd = blocks.filter { $0.taskId == task.id }.map(\.end).max()
       let horizonEnd = calendar.date(byAdding: .day, value: Self.horizonDays - 1, to: now) ?? now
       if rest > 0 ? due <= dayString(horizonEnd) : lastEnd.map({ dayString($0) > due }) ?? false {
@@ -168,6 +165,29 @@ struct DayPlanner {
       }
     }
     return (blocks.sorted { $0.start < $1.start }, late)
+  }
+
+  /// The first time on this day for as much of the work as makes a good block.
+  private func place(
+    _ rest: Int, atLeast needed: Int, on day: Date, busy: [PlanBusyTime], blocks: [PlanBlock],
+    now: Date
+  ) -> DateInterval? {
+    let step = Self.smallestBlock
+    let used = blocks.filter { calendar.isDate($0.start, inSameDayAs: day) }
+      .reduce(0) { $0 + $1.minutes }
+    let budget = (settings.maxFocusMinutes - used) / step * step
+    let earliest = now.addingTimeInterval(5 * 60)
+    guard budget >= needed,
+      let gap = freeTimes(on: day, busy: busy, blocks: blocks, earliest: earliest)
+        .first(where: { minutes(from: $0.start, to: $0.end) >= needed })
+    else { return nil }
+    let wanted = rest <= Self.stretchedBlock ? rest : Self.longestBlock
+    var length = min(wanted, budget, minutes(from: gap.start, to: gap.end) / step * step)
+    // Don't leave a scrap that is too short for a block of its own.
+    if rest > length, rest - length < Self.shortestBlock {
+      length = max(needed, rest - Self.shortestBlock)
+    }
+    return DateInterval(start: gap.start, duration: Double(length) * 60)
   }
 
   private func freeTimes(
@@ -191,7 +211,7 @@ struct DayPlanner {
   }
 
   /// The day's working hours without breaks and days off, before looking at events.
-  private func openTimes(on day: Date) -> [DateInterval] {
+  func openTimes(on day: Date) -> [DateInterval] {
     guard settings.workdays.contains(calendar.component(.weekday, from: day)),
       !settings.daysOff.contains(dayString(day)), settings.dayStart < settings.dayEnd,
       let start = time(settings.dayStart, on: day), let end = time(settings.dayEnd, on: day),
@@ -266,7 +286,7 @@ struct DayPlanner {
   }
 
   private func roundedUp(_ date: Date) -> Date {
-    let step = 5.0 * 60
+    let step = Double(Self.smallestBlock) * 60
     return Date(
       timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / step).rounded(.up)
         * step)

@@ -139,6 +139,18 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(access.events.values.map(\.start), [at(0, 20)])
   }
 
+  func testResizingTheOnlyBlockChangesTheDurationInsteadOfAddingAnother() async throws {
+    let (store, tasks) = try makeStore([("a", 60)])
+    await store.turnOn(now: at(0, 8))
+    let block = store.state.blocks[0]
+    store.move(block.id, to: block.start, minutes: 30, now: at(0, 8))
+    XCTAssertEqual(store.state.blocks.map(\.minutes), [30])
+    XCTAssertEqual(tasks.tasks[0].estimateMinutes, 30)
+    store.move(block.id, to: at(1, 15), now: at(0, 8))
+    XCTAssertEqual(store.state.blocks.map(\.start), [at(1, 15)])
+    XCTAssertEqual(tasks.tasks[0].estimateMinutes, 30)
+  }
+
   func testADeletedEventDoesNotComeBackThatDay() async throws {
     let (store, _) = try makeStore([("a", 60)])
     await store.turnOn(now: at(0, 8))
