@@ -14,6 +14,7 @@ struct DayOverview: Equatable {
   var due: [String] = []
   /// Results that wait for the user.
   var waiting = 0
+  /// Tasks for today that Dayflow could take part of the work off.
   var offers: [SmartTask] = []
   /// New suggestions from the timeline.
   var suggestions = 0
@@ -23,33 +24,57 @@ struct DayOverview: Equatable {
   var chosen = 0
   var isDayOff = false
 
-  static let offerLimit = 3
-
   @MainActor
   static func current(
     tasks: SmartTaskStore, plan: PlanStore, assist: TaskAssistStore, now: Date = Date()
   ) -> DayOverview {
     let today = TaskFormat.day(from: now)
-    let open = tasks.openTasks
+    let blocks = blocks(of: plan, now: now)
+    let todaysTasks = todaysTasks(in: tasks, blocks: blocks, now: now)
     return DayOverview(
-      blocks: plan.isOn
-        ? plan.upcoming(now: now).filter { Calendar.current.isDate($0.start, inSameDayAs: now) }
-        : [],
-      due: open.filter { $0.dueDay.map { $0 <= today } ?? false }.map(\.title),
+      blocks: blocks,
+      due: todaysTasks.filter { $0.dueDay.map { $0 <= today } ?? false }.map(\.title),
       waiting: assist.waiting.filter { result in
         tasks.tasks.contains { $0.id == result.taskId && $0.status == .open }
       }.count,
-      offers: Array(offers(tasks: tasks, results: assist.results).prefix(offerLimit)),
+      offers: offers(among: todaysTasks, results: assist.results),
       suggestions: tasks.suggestions.count, unsorted: tasks.unsorted(now: now).count,
-      chosen: tasks.open(in: .today, now: now).count,
+      chosen: todaysTasks.count,
       isDayOff: plan.isOn && plan.settings.daysOff.contains(today))
   }
 
-  /// Tasks Dayflow could take part of the work off. Only where somebody judged that help fits;
-  /// guessing by the kind of work would offer something for everything.
   @MainActor
-  static func offers(tasks: SmartTaskStore, results: [String: TaskResult]) -> [SmartTask] {
-    (tasks.openTasks + tasks.suggestions).filter { task in
+  static func blocks(of plan: PlanStore, now: Date) -> [PlanBlock] {
+    guard plan.isOn else { return [] }
+    return plan.upcoming(now: now).filter { Calendar.current.isDate($0.start, inSameDayAs: now) }
+  }
+
+  /// What really is up today: chosen for today, planned for today, or due. In the order of the
+  /// plan, then by how much it matters.
+  @MainActor
+  static func todaysTasks(in tasks: SmartTaskStore, blocks: [PlanBlock], now: Date = Date())
+    -> [SmartTask]
+  {
+    var starts: [String: Date] = [:]
+    for block in blocks {
+      starts[block.taskId] = min(starts[block.taskId] ?? block.start, block.start)
+    }
+    let today = tasks.openTasks.filter {
+      starts[$0.id] != nil || $0.currentStage(now: now) == .today
+        || ($0.daysLeft(now: now).map { $0 <= 0 } ?? false)
+    }
+    // Sorting keeps the order of `openTasks` for equal times.
+    return today.enumerated().sorted { a, b in
+      let (first, second) = (starts[a.element.id], starts[b.element.id])
+      if first != second { return first ?? .distantFuture < second ?? .distantFuture }
+      return a.offset < b.offset
+    }.map(\.element)
+  }
+
+  /// Only where somebody judged that help fits; guessing by the kind of work would offer
+  /// something for everything.
+  static func offers(among tasks: [SmartTask], results: [String: TaskResult]) -> [SmartTask] {
+    tasks.filter { task in
       guard let assist = task.assist, assist != .none else { return false }
       return results[task.id] == nil
     }

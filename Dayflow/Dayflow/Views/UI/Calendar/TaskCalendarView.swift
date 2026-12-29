@@ -19,10 +19,6 @@ struct TaskCalendarView: View {
   @AppStorage("calendarShowsTasks") private var showsTasks = true
   @AppStorage("calendarShowsActual") private var showsActual = true
   @State private var range = CalendarRange(dayCount: 7)
-  @State private var events: [PlanShownEvent] = []
-  @State private var past: [PlanEvent] = []
-  @State private var actuals: [CalendarActual] = []
-  @State private var drag = CalendarDrag()
 
   static let hourHeight = 52.0
   private static let sideWidth: CGFloat = 200
@@ -48,27 +44,16 @@ struct TaskCalendarView: View {
               .transition(.move(edge: .leading).combined(with: .opacity))
           }
           CalendarPage(
-            range: range, events: events, past: past, actuals: showsActual ? actuals : [],
-            drag: drag, actions: actions, onShowDay: show)
+            range: range, showsActual: showsActual, actions: actions, onShowDay: show)
         }
       }
       .onAppear {
         if range.dayCount != dayCount { range = CalendarRange(dayCount: dayCount) }
-        loadEvents()
       }
       .onChange(of: dayCount) { _, new in
         let today = Date()
         range = CalendarRange(
           dayCount: new, containing: range.contains(today) ? today : range.first)
-      }
-      .onChange(of: range) { loadEvents() }
-      .onChange(of: plan.state) { loadEvents() }
-      .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in
-        loadEvents()
-      }
-      .task(id: range) { await loadActuals() }
-      .onReceive(NotificationCenter.default.publisher(for: .timelineDataUpdated)) { _ in
-        Task { await loadActuals() }
       }
     } else {
       ScrollView {
@@ -82,20 +67,6 @@ struct TaskCalendarView: View {
   private func show(_ day: Date) {
     dayCount = 1
     range = CalendarRange(dayCount: 1, containing: day)
-  }
-
-  private func loadEvents() {
-    let newEvents = plan.shownEvents(from: range.first, to: range.end)
-    let newPast = plan.pastBlocks(from: range.first, to: range.end)
-    if newEvents != events { events = newEvents }
-    if newPast != past { past = newPast }
-  }
-
-  private func loadActuals() async {
-    let shown = range
-    let new =
-      shown.first < Date() ? await CalendarActual.load(from: shown.first, to: shown.end) : []
-    if shown == range, new != actuals { actuals = new }
   }
 }
 
@@ -195,17 +166,46 @@ private struct CalendarTaskList: View {
 
 struct CalendarPage: View {
   let range: CalendarRange
-  let events: [PlanShownEvent]
-  let past: [PlanEvent]
-  let actuals: [CalendarActual]
-  let drag: CalendarDrag
+  let showsActual: Bool
   let actions: TaskActions
   let onShowDay: (Date) -> Void
+
+  @ObservedObject private var plan: PlanStore
+  @State private var events: [PlanShownEvent] = []
+  @State private var past: [PlanEvent] = []
+  @State private var actuals: [CalendarActual] = []
+  @State private var drag = CalendarDrag()
 
   private static let hourWidth = 48.0
   private static let shortestDay = 92.0
 
+  init(
+    range: CalendarRange, showsActual: Bool = true, actions: TaskActions,
+    onShowDay: @escaping (Date) -> Void
+  ) {
+    self.range = range
+    self.showsActual = showsActual
+    self.actions = actions
+    self.onShowDay = onShowDay
+    plan = actions.plan
+  }
+
   var body: some View {
+    page
+      .onAppear { loadEvents() }
+      .onChange(of: range) { loadEvents() }
+      .onChange(of: plan.state) { loadEvents() }
+      .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in
+        loadEvents()
+      }
+      .task(id: range) { await loadActuals() }
+      .onReceive(NotificationCenter.default.publisher(for: .timelineDataUpdated)) { _ in
+        Task { await loadActuals() }
+      }
+  }
+
+  @ViewBuilder
+  private var page: some View {
     let days = range.days
     let blocks = actions.plan.upcoming()
     let layout = WeekLayout(hourHeight: TaskCalendarView.hourHeight)
@@ -235,7 +235,7 @@ struct CalendarPage: View {
               HStack(alignment: .top, spacing: 0) {
                 CalendarHours(layout: layout).frame(width: Self.hourWidth)
                 CalendarGrid(
-                  geometry: geometry, entries: entries, actuals: actuals,
+                  geometry: geometry, entries: entries, actuals: showsActual ? actuals : [],
                   openTimes: days.map { actions.plan.planner.openTimes(on: $0) }, drag: drag,
                   actions: actions)
               }
@@ -249,6 +249,20 @@ struct CalendarPage: View {
         .frame(height: page.size.height)
       }
     }
+  }
+
+  private func loadEvents() {
+    let newEvents = plan.shownEvents(from: range.first, to: range.end)
+    let newPast = plan.pastBlocks(from: range.first, to: range.end)
+    if newEvents != events { events = newEvents }
+    if newPast != past { past = newPast }
+  }
+
+  private func loadActuals() async {
+    let shown = range
+    let new =
+      shown.first < Date() ? await CalendarActual.load(from: shown.first, to: shown.end) : []
+    if shown == range, new != actuals { actuals = new }
   }
 
   /// Where the day begins to matter: an hour before now, or the start of work.

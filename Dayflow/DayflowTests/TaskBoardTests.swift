@@ -225,7 +225,7 @@ final class TaskBoardTests: XCTestCase {
       try SmartTaskSchema.create(in: db)
       for column in [
         "stage", "stageDay", "markedUrgent", "project", "flowSeconds", "seenMinutes",
-        "doneQuestion",
+        "doneQuestion", "finishedBy", "news", "brief",
       ] {
         try db.execute(sql: "ALTER TABLE smart_tasks DROP COLUMN \(column)")
       }

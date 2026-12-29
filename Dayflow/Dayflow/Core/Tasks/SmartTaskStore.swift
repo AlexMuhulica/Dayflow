@@ -16,7 +16,6 @@ final class SmartTaskStore: ObservableObject {
   enum Activity: Equatable {
     case idle
     case organizing
-    case detecting
   }
 
   @Published private(set) var tasks: [SmartTask] = []
@@ -37,24 +36,16 @@ final class SmartTaskStore: ObservableObject {
   static let defaultMinutes = 45
 
   private static let draftKey = "smartTasksDraft"
-  private static let detectedDayKey = "smartTasksDetectedDay"
-  private static let attemptedDayKey = "smartTasksDetectionAttemptedDay"
-  private static let matchedDayKey = "smartTasksMatchedDay"
-  private static let tracksTimeKey = "smartTasksTracksTime"
 
   private let persistence: SmartTaskPersisting
   private let intelligence: TaskIntelligence
-  private let defaults: UserDefaults
-  private let recentActivity: @Sendable (_ isBrief: Bool) async -> TaskActivity
+  let defaults: UserDefaults
 
   init(
     persistence: SmartTaskPersisting = StorageManager.shared,
     intelligence: TaskIntelligence = TaskIntelligence(),
-    defaults: UserDefaults = .standard,
-    recentActivity: @escaping @Sendable (_ isBrief: Bool) async -> TaskActivity =
-      TaskActivity.recent
+    defaults: UserDefaults = .standard
   ) {
-    self.recentActivity = recentActivity
     self.persistence = persistence
     self.intelligence = intelligence
     self.defaults = defaults
@@ -144,6 +135,7 @@ final class SmartTaskStore: ObservableObject {
         found.map { task in
           var task = task
           task.dumpId = dump.id
+          if !does(.sorts) { task.stage = .inbox }
           return task
         })
       guard !added.isEmpty else {
@@ -200,94 +192,9 @@ final class SmartTaskStore: ObservableObject {
 
   // MARK: - Suggestions from the timeline
 
-  /// Looks through yesterday and today now, because the user asked.
-  func detectFromTimeline() async {
-    guard activity == .idle else { return }
-    begin(.detecting)
-    defer { activity = .idle }
-
-    let recent = await recentActivity(false)
-    guard !recent.text.isEmpty else {
-      resultMessage = String(localized: "There is no activity from yesterday or today yet.")
-      return
-    }
-    do {
-      let found = try await intelligence.detect(
-        activity: recent.text, existingTitles: knownTitles,
-        openTasks: tracksTime ? trackableTasks : [], projects: projects)
-      let added = insertNew(found.suggestions)
-      let matched = record(found.work, cards: recent.cards)
-      defaults.set(Self.today, forKey: Self.detectedDayKey)
-      defaults.set(Self.today, forKey: Self.matchedDayKey)
-      resultMessage = Self.detectionSummary(suggestions: added.count, matched: matched)
-    } catch {
-      errorMessage = error.localizedDescription
-    }
-  }
-
-  static func detectionSummary(suggestions: Int, matched: Int) -> String {
-    let new =
-      suggestions == 0
-      ? String(localized: "No new open tasks found.")
-      : (suggestions == 1
-        ? String(localized: "1 new suggestion")
-        : String(localized: "\(suggestions) new suggestions"))
-    guard matched > 0 else { return new }
-    return new + " · "
-      + (matched == 1
-        ? String(localized: "Time recorded for 1 task")
-        : String(localized: "Time recorded for \(matched) tasks"))
-  }
-
-  /// Whether work on tasks is recognized on the timeline.
-  var tracksTime: Bool {
-    get { defaults.object(forKey: Self.tracksTimeKey) as? Bool ?? true }
-    set {
-      objectWillChange.send()
-      defaults.set(newValue, forKey: Self.tracksTimeKey)
-    }
-  }
-
-  private func matchFromTimeline() async {
-    guard activity == .idle else { return }
-    begin(.detecting)
-    defer { activity = .idle }
-    let recent = await recentActivity(true)
-    guard !recent.text.isEmpty,
-      let work = try? await intelligence.match(activity: recent.text, openTasks: trackableTasks)
-    else { return }
-    record(work, cards: recent.cards)
-    defaults.set(Self.today, forKey: Self.matchedDayKey)
-  }
-
-  /// Once a day in the background, for when the Daily brief didn't already bring tasks. The
-  /// brief covers Claude, Codex, and Gemini; this covers every other provider and the days the
-  /// brief is off or its task part failed. When the brief did bring them, what is left is
-  /// matching yesterday's work to the open tasks.
-  func detectDailyIfNeeded(briefStillPending: Bool) {
-    let today = Self.today
-    guard !briefStillPending, activity == .idle,
-      defaults.string(forKey: Self.attemptedDayKey) != today
-    else { return }
-    let hasSuggestions = defaults.string(forKey: Self.detectedDayKey) == today
-    if hasSuggestions {
-      guard tracksTime, !trackableTasks.isEmpty,
-        defaults.string(forKey: Self.matchedDayKey) != today
-      else { return }
-    }
-    defaults.set(today, forKey: Self.attemptedDayKey)
-    Task {
-      if hasSuggestions { await matchFromTimeline() } else { await detectFromTimeline() }
-      // Nobody asked for this run, so it shouldn't leave a message behind.
-      errorMessage = nil
-      resultMessage = nil
-    }
-  }
-
   /// The tasks the Daily brief found this morning.
   func importDocket(_ items: [DailyBriefDocketItem]) {
     insertNew(items.map(Self.suggestion(from:)))
-    defaults.set(Self.today, forKey: Self.detectedDayKey)
   }
 
   static func suggestion(from item: DailyBriefDocketItem) -> SmartTask {
@@ -299,6 +206,7 @@ final class SmartTaskStore: ObservableObject {
     task.area = item.area.flatMap(SmartTaskArea.init(rawValue:)) ?? .other
     task.assist = item.assist.flatMap(TaskAssistKind.init(rawValue:))
     task.estimateMinutes = item.estimateMinutes.flatMap { $0 > 0 ? $0 : nil }
+    task.brief = item.prompt
     return task
   }
 
@@ -331,13 +239,15 @@ final class SmartTaskStore: ObservableObject {
     relearn()
   }
 
-  func complete(_ id: String, now: Date = Date()) {
+  func complete(_ id: String, by finisher: TaskFinisher? = nil, now: Date = Date()) {
     guard let task = tasks.first(where: { $0.id == id }), task.status != .done else { return }
     let planned = plannedMinutes(for: task)
     change(id) {
       $0.status = .done
       $0.completedAt = now
       $0.plannedMinutes = planned
+      $0.finishedBy = finisher
+      $0.news = nil
     }
     relearn()
   }
@@ -348,6 +258,8 @@ final class SmartTaskStore: ObservableObject {
       $0.completedAt = nil
       $0.plannedMinutes = nil
       $0.reportedMinutes = nil
+      $0.finishedBy = nil
+      $0.news = nil
     }
     relearn()
   }
@@ -411,7 +323,7 @@ final class SmartTaskStore: ObservableObject {
 
   /// Adds what isn't known yet. Finished tasks may come back; open and rejected ones may not.
   @discardableResult
-  private func insertNew(_ found: [SmartTask]) -> [SmartTask] {
+  func insertNew(_ found: [SmartTask]) -> [SmartTask] {
     var known = Set(tasks.filter { $0.status != .done }.map { SmartTask.fingerprint($0.title) })
     let new = found.filter { known.insert(SmartTask.fingerprint($0.title)).inserted }
     tasks.append(contentsOf: new)
@@ -420,11 +332,24 @@ final class SmartTaskStore: ObservableObject {
   }
 
   /// For the prompt: newest first, including what was finished lately.
-  private var knownTitles: [String] {
+  var knownTitles: [String] {
     let recently = Date().addingTimeInterval(-14 * 86_400)
     return
       tasks
       .filter { $0.status != .done || ($0.completedAt ?? .distantPast) > recently }
+      .sorted { $0.createdAt > $1.createdAt }
+      .map(\.title)
+  }
+
+  /// Finished lately or turned down.
+  var closedTitles: [String] {
+    let recently = Date().addingTimeInterval(-14 * 86_400)
+    return
+      tasks
+      .filter {
+        $0.status == .suggested || $0.status == .dismissed
+          || ($0.status == .done && ($0.completedAt ?? .distantPast) > recently)
+      }
       .sorted { $0.createdAt > $1.createdAt }
       .map(\.title)
   }

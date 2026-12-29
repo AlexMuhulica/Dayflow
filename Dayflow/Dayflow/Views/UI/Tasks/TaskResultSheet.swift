@@ -302,11 +302,12 @@ struct TaskResultSheet: View {
       Spacer()
       switch result.kind {
       case .email:
-        Button("Open in Mail") { Task { await assist.openDraftInMail(result) } }
         Button("Send") { Task { await assist.send(result) } }
-          .buttonStyle(DayflowPillButtonStyle(isPrimary: true))
           .disabled(result.sendProblem != nil)
           .help(result.sendProblem ?? String(localized: "Sends the email as you see it here"))
+        Button("Open in Mail") { Task { await assist.openDraftInMail(result) } }
+          .buttonStyle(DayflowPillButtonStyle(isPrimary: true))
+          .help(String(localized: "Opens it as a draft. You send it in Mail."))
       case .code:
         Button("Copy") { copy(result.body) }
         Button("Start agent") {

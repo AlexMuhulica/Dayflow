@@ -89399,6 +89399,486 @@
           }
         }
       }
+    },
+    "Ticked off: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgehakt: %@."
+          }
+        }
+      }
+    },
+    "New: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu: %@."
+          }
+        }
+      }
+    },
+    "I updated your tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe deine Aufgaben aktualisiert"
+          }
+        }
+      }
+    },
+    "There is no suitable model on this Mac. Install Gemma 4 12B in Ollama, or let the same AI as Dayflow do it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Mac gibt es kein passendes Modell. Installiere Gemma 4 12B in Ollama oder nimm dieselbe KI wie Dayflow."
+          }
+        }
+      }
+    },
+    "The model on this Mac did not answer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell auf diesem Mac hat nicht geantwortet."
+          }
+        }
+      }
+    },
+    "On this Mac if possible" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn möglich auf diesem Mac"
+          }
+        }
+      }
+    },
+    "Only on this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur auf diesem Mac"
+          }
+        }
+      }
+    },
+    "Find tasks on the timeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben in der Zeitleiste finden"
+          }
+        }
+      }
+    },
+    "Plan clear tasks right away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klare Aufgaben gleich einplanen"
+          }
+        }
+      }
+    },
+    "Tick off finished tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigte Aufgaben abhaken"
+          }
+        }
+      }
+    },
+    "The draft is open in Mail. Did you send it?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Entwurf ist in Mail geöffnet. Hast du ihn abgeschickt?"
+          }
+        }
+      }
+    },
+    "Nothing was finished in this week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In dieser Woche wurde nichts fertig."
+          }
+        }
+      }
+    },
+    "You finished %lld more than came in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast %lld mehr erledigt, als dazugekommen sind."
+          }
+        }
+      }
+    },
+    "You finished as many as came in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast so viele erledigt, wie dazugekommen sind."
+          }
+        }
+      }
+    },
+    "%lld more came in than you finished." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es kamen %lld mehr dazu, als du erledigt hast."
+          }
+        }
+      }
+    },
+    "Nothing new since %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit %@ nichts Neues."
+          }
+        }
+      }
+    },
+    "1 new task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 neue Aufgabe"
+          }
+        }
+      }
+    },
+    "%lld new tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld neue Aufgaben"
+          }
+        }
+      }
+    },
+    "1 ticked off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 abgehakt"
+          }
+        }
+      }
+    },
+    "%lld ticked off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld abgehakt"
+          }
+        }
+      }
+    },
+    "Let Dayflow do it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow übergeben"
+          }
+        }
+      }
+    },
+    "Who finds and sorts tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer Aufgaben findet und einschätzt"
+          }
+        }
+      }
+    },
+    "What Dayflow does by itself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was Dayflow von allein macht"
+          }
+        }
+      }
+    },
+    "Open finished emails in Mail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertige E-Mails in Mail öffnen"
+          }
+        }
+      }
+    },
+    "Looks through everything on your timeline since the last time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieht alles durch, was seit dem letzten Mal in deiner Zeitleiste steht"
+          }
+        }
+      }
+    },
+    "Dayflow kept your list up to date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayflow hat deine Liste aktualisiert"
+          }
+        }
+      }
+    },
+    "Ticked off: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgehakt: %@"
+          }
+        }
+      }
+    },
+    "New: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu: %@"
+          }
+        }
+      }
+    },
+    "Not done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht fertig"
+          }
+        }
+      }
+    },
+    "Not a task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufgabe"
+          }
+        }
+      }
+    },
+    "Opens it as a draft. You send it in Mail." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet sie als Entwurf. Abschicken tust du sie in Mail."
+          }
+        }
+      }
+    },
+    "Open tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben öffnen"
+          }
+        }
+      }
+    },
+    "Still open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch offen"
+          }
+        }
+      }
+    },
+    "Done by Dayflow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Dayflow erledigt"
+          }
+        }
+      }
+    },
+    "With Dayflow's help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Dayflows Hilfe"
+          }
+        }
+      }
+    },
+    "Nothing has to happen today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute muss nichts passieren."
+          }
+        }
+      }
+    },
+    "Nothing has to happen today. If you like, this comes next:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute muss nichts passieren. Wenn du magst, kommt das als Nächstes:"
+          }
+        }
+      }
+    },
+    "Do it today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute machen"
+          }
+        }
+      }
+    },
+    "Done today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute erledigt"
+          }
+        }
+      }
+    },
+    "Tasks this week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben der Woche"
+          }
+        }
+      }
+    },
+    "finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "erledigt"
+          }
+        }
+      }
+    },
+    "%lld important" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld davon wichtig"
+          }
+        }
+      }
+    },
+    "came in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dazugekommen"
+          }
+        }
+      }
+    },
+    "with Dayflow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mit Dayflow"
+          }
+        }
+      }
+    },
+    "still open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch offen"
+          }
+        }
+      }
+    },
+    "on tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "an Aufgaben"
+          }
+        }
+      }
+    },
+    "%@: %lld new, %lld finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld neu, %3$lld erledigt"
+          }
+        }
+      }
+    },
+    "No longer fits into today: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt heute nicht mehr ganz: %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

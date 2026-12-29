@@ -6,6 +6,7 @@
 //  click: a run, sending an email, and handing a brief to an agent.
 //
 
+import AppKit
 import Combine
 import Foundation
 
@@ -58,6 +59,7 @@ final class TaskAssistStore: ObservableObject {
   private let generator: TaskAssistGenerating
   private let mail: MailSending
   private let recentCards: @Sendable () -> [TimelineCard]
+  private let isInFront: () -> Bool
   private var taskWatcher: AnyCancellable?
   private var runs: [String: (id: UUID, work: Task<Void, Never>)] = [:]
 
@@ -69,13 +71,15 @@ final class TaskAssistStore: ObservableObject {
     persistence: TaskResultPersisting = StorageManager.shared,
     generator: TaskAssistGenerating = SelectedProviderTaskGenerator(),
     mail: MailSending = AppleMailSender(),
-    recentCards: @escaping @Sendable () -> [TimelineCard] = TaskAssistStore.cardsOfLastDays
+    recentCards: @escaping @Sendable () -> [TimelineCard] = TaskAssistStore.cardsOfLastDays,
+    isInFront: @escaping () -> Bool = { NSApp.isActive }
   ) {
     self.tasks = tasks ?? .shared
     self.persistence = persistence
     self.generator = generator
     self.mail = mail
     self.recentCards = recentCards
+    self.isInFront = isInFront
     for var result in persistence.loadTaskResults() {
       // Whatever was going on when Dayflow last quit didn't finish, or nobody knows if it did.
       switch result.status {
@@ -123,6 +127,14 @@ final class TaskAssistStore: ObservableObject {
     let instruction = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
     let previous = instruction.isEmpty || old?.kind != kind ? nil : old
     var result = previous ?? TaskResult(taskId: taskId, kind: kind)
+    if kind == .code, previous == nil, let brief = task.brief, !brief.isEmpty {
+      // The brief came with the task, so nobody has to write it again.
+      result.body = brief
+      result.status = .ready
+      set(result)
+      presentedTaskID = taskId
+      return
+    }
     result.status = .working
     result.errorMessage = nil
     set(result)
@@ -179,7 +191,24 @@ final class TaskAssistStore: ObservableObject {
       result.errorMessage = error.localizedDescription
     }
     set(result)
+    if result.status == .ready, previous == nil, isInFront() {
+      // Somebody is waiting for it: an email opens as a draft in Mail, everything else here.
+      if result.kind == .email, Self.opensDrafts {
+        let draft = result
+        Task { await openDraftInMail(draft) }
+      } else if presentedTaskID == nil {
+        presentedTaskID = taskId
+      }
+    }
     onFinished?(result, task.title)
+  }
+
+  private static let opensDraftsKey = "taskAssistOpensDrafts"
+
+  /// Whether a finished email opens in Mail right away. It is never sent from there by itself.
+  static var opensDrafts: Bool {
+    get { UserDefaults.standard.object(forKey: opensDraftsKey) as? Bool ?? true }
+    set { UserDefaults.standard.set(newValue, forKey: opensDraftsKey) }
   }
 
   func cancel(_ taskId: String) {
@@ -241,7 +270,7 @@ final class TaskAssistStore: ObservableObject {
       result.status = .sent
       UserDefaults.standard.set(result.sender, forKey: Self.lastSenderKey)
       set(result)
-      tasks.complete(taskId)
+      tasks.complete(taskId, by: .dayflow)
     } catch {
       result.status = .ready
       result.errorMessage = error.localizedDescription
@@ -252,7 +281,15 @@ final class TaskAssistStore: ObservableObject {
   func openDraftInMail(_ result: TaskResult) async {
     let taskId = result.taskId
     guard result.kind == .email else { return }
-    do { try await mail.openDraft(Self.message(from: result)) } catch {
+    do {
+      try await mail.openDraft(Self.message(from: result))
+      // Mail doesn't say whether it was sent, so that is asked.
+      tasks.change(taskId) {
+        $0.doneQuestion = TaskDoneQuestion(
+          evidence: String(localized: "The draft is open in Mail. Did you send it?"),
+          day: TaskFormat.day(from: Date()))
+      }
+    } catch {
       guard var current = results[taskId] else { return }
       current.errorMessage = error.localizedDescription
       set(current)

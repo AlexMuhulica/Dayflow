@@ -64,13 +64,40 @@ struct TaskAssistButton: View {
   }
 }
 
+/// The same offer for context menus.
+struct TaskHelpMenu: View {
+  @ObservedObject private var assist = TaskAssistStore.shared
+  let task: SmartTask
+
+  var body: some View {
+    if assist.results[task.id] != nil {
+      Button("Show result") { assist.presentedTaskID = task.id }
+    } else {
+      Menu("Let Dayflow do it") {
+        ForEach(TaskAssistKind.offered, id: \.self) { kind in
+          Button {
+            assist.start(kind, for: task.id)
+          } label: {
+            Label(kind.actionTitle, systemImage: kind.icon)
+          }
+        }
+      }
+    }
+  }
+}
+
 struct TaskAssistStatusLine: View {
   @Environment(\.dayflowTheme) private var theme
   @ObservedObject private var assist: TaskAssistStore
   let taskId: String
   let indent: CGFloat
+  /// For narrow cards: a click on the line opens the result.
+  let isCompact: Bool
 
-  init(taskId: String, assist: TaskAssistStore? = nil, indent: CGFloat = 34) {
+  init(
+    taskId: String, assist: TaskAssistStore? = nil, indent: CGFloat = 34, isCompact: Bool = false
+  ) {
+    self.isCompact = isCompact
     self.taskId = taskId
     self.assist = assist ?? .shared
     self.indent = indent
@@ -78,40 +105,54 @@ struct TaskAssistStatusLine: View {
 
   var body: some View {
     if let result = assist.results[taskId] {
-      HStack(spacing: 8) {
-        switch result.status {
-        case .working, .sending: ProgressView().controlSize(.mini)
-        case .failed:
-          Image(systemName: "exclamationmark.triangle").foregroundColor(.red)
-        case .ready: Image(systemName: result.kind.icon).foregroundColor(theme.accent)
-        case .sent, .handedOver:
-          Image(systemName: "checkmark").foregroundColor(theme.textMuted)
+      if isCompact, ![.working, .sending].contains(result.status) {
+        Button {
+          assist.presentedTaskID = taskId
+        } label: {
+          line(result).contentShape(Rectangle())
         }
-        Text(text(for: result))
-          .foregroundColor(theme.textSecondary)
-          .lineLimit(2)
-          .frame(maxWidth: .infinity, alignment: .leading)
-        if result.status == .working {
-          Button("Cancel") { assist.cancel(taskId) }
-            .buttonStyle(.plain)
-            .foregroundColor(theme.textSecondary)
-            .pointingHandCursor()
-        } else if result.status != .sending {
-          Button {
-            assist.presentedTaskID = taskId
-          } label: {
-            TaskPillLabel(
-              text: result.status == .ready
-                ? String(localized: "Review") : String(localized: "Show"),
-              isPrimary: result.status == .ready)
-          }
-          .buttonStyle(.plain)
-          .pointingHandCursor()
-        }
+        .buttonStyle(.plain)
+        .pointingHandCursor()
+      } else {
+        line(result)
       }
-      .font(.custom("Figtree", size: 12.5))
-      .padding(.leading, indent)
     }
+  }
+
+  private func line(_ result: TaskResult) -> some View {
+    HStack(spacing: 8) {
+      switch result.status {
+      case .working, .sending: ProgressView().controlSize(.mini)
+      case .failed:
+        Image(systemName: "exclamationmark.triangle").foregroundColor(.red)
+      case .ready: Image(systemName: result.kind.icon).foregroundColor(theme.accent)
+      case .sent, .handedOver:
+        Image(systemName: "checkmark").foregroundColor(theme.textMuted)
+      }
+      Text(text(for: result))
+        .foregroundColor(theme.textSecondary)
+        .lineLimit(2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      if result.status == .working {
+        Button("Cancel") { assist.cancel(taskId) }
+          .buttonStyle(.plain)
+          .foregroundColor(theme.textSecondary)
+          .pointingHandCursor()
+      } else if result.status != .sending, !isCompact {
+        Button {
+          assist.presentedTaskID = taskId
+        } label: {
+          TaskPillLabel(
+            text: result.status == .ready
+              ? String(localized: "Review") : String(localized: "Show"),
+            isPrimary: result.status == .ready)
+        }
+        .buttonStyle(.plain)
+        .pointingHandCursor()
+      }
+    }
+    .font(.custom("Figtree", size: 12.5))
+    .padding(.leading, indent)
   }
 
   private func text(for result: TaskResult) -> String {
@@ -138,11 +179,15 @@ struct TaskAssistStatusLine: View {
 struct TaskAssistProviderMenu: View {
   @ObservedObject var store: SmartTaskStore
   @State private var provider = TaskAssistPreferences.provider
+  @State private var finder = TaskFinder.current
+  @State private var opensDrafts = TaskAssistStore.opensDrafts
 
   var body: some View {
     menu
       .help(String(localized: "Which AI writes emails, researches, and prepares tasks"))
       .onChange(of: provider) { _, new in TaskAssistPreferences.provider = new }
+      .onChange(of: finder) { _, new in TaskFinder.current = new }
+      .onChange(of: opensDrafts) { _, new in TaskAssistStore.opensDrafts = new }
   }
 
   @ViewBuilder
@@ -172,11 +217,22 @@ struct TaskAssistProviderMenu: View {
             provider = choice
           }
         }),
-      DayflowMenuSection(items: [
-        DayflowMenuItem(
-          title: String(localized: "Record time from the timeline"), isSelected: store.tracksTime
-        ) { store.tracksTime.toggle() }
-      ]),
+      DayflowMenuSection(
+        title: String(localized: "Who finds and sorts tasks"),
+        items: TaskFinder.allCases.map { choice in
+          DayflowMenuItem(title: choice.title, isSelected: choice == finder) { finder = choice }
+        }),
+      DayflowMenuSection(
+        title: String(localized: "What Dayflow does by itself"),
+        items: TaskAutomation.allCases.map { automation in
+          DayflowMenuItem(title: automation.title, isSelected: store.does(automation)) {
+            store.set(automation, !store.does(automation))
+          }
+        } + [
+          DayflowMenuItem(
+            title: String(localized: "Open finished emails in Mail"), isSelected: opensDrafts
+          ) { opensDrafts.toggle() }
+        ]),
     ]
   }
 

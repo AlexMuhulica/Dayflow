@@ -2,8 +2,9 @@
 //  TodayView.swift
 //  Dayflow
 //
-//  The Today tab: what the day looks like, a line to say what should be different, what waits
-//  for an OK, the plan, and what Dayflow could take over. It offers; it starts nothing itself.
+//  The Today tab: what is really up today and nothing else. The tasks are the same ones as in the
+//  Tasks tab, with the same buttons, next to the day as a calendar. What Dayflow did by itself is
+//  at the top, with a way back.
 //
 
 import SwiftUI
@@ -15,6 +16,16 @@ struct TodayView: View {
   @ObservedObject private var assist: TaskAssistStore
   @ObservedObject private var assistant: AssistantStore
 
+  @State private var notice: TaskNotice?
+  @State private var expandedID: String?
+  /// The task that was just finished, while the page asks how long it took.
+  @State private var askDurationID: String?
+
+  private static let calendarWidth: CGFloat = 340
+  /// Narrower pages show the plan as a list below the tasks.
+  private static let widthForCalendar: CGFloat = 900
+  private static let proposalLimit = 3
+
   init(
     tasks: SmartTaskStore? = nil, plan: PlanStore? = nil, assist: TaskAssistStore? = nil,
     assistant: AssistantStore? = nil
@@ -25,31 +36,75 @@ struct TodayView: View {
     self.assistant = assistant ?? .shared
   }
 
+  private var actions: TaskActions {
+    TaskActions(
+      store: tasks, plan: plan,
+      notify: { new in withAnimation(.easeOut(duration: 0.18)) { notice = new } },
+      didComplete: { askDurationID = $0 })
+  }
+
   var body: some View {
-    // Times and "today" go stale in a window that stays open.
-    TimelineView(.everyMinute) { context in
-      let overview = DayOverview.current(
-        tasks: tasks, plan: plan, assist: assist, now: context.date)
-      ScrollView {
-        VStack(alignment: .leading, spacing: 28) {
-          header(overview, now: context.date)
-          AssistantBox(assistant: assistant)
-          if !results.isEmpty { resultsSection }
-          PlanSection(plan: plan, tasks: tasks)
-          if !overview.offers.isEmpty { offersSection(overview.offers) }
-          if overview.unsorted > 0 { inboxLink(overview.unsorted) }
+    GeometryReader { page in
+      let showsCalendar = plan.isOn && page.size.width >= Self.widthForCalendar
+      // Times and "today" go stale in a window that stays open.
+      TimelineView(.everyMinute) { context in
+        // The calendar lies over the page, so the page keeps the whole width under the toolbar.
+        ScrollView(showsIndicators: false) {
+          content(now: context.date, showsCalendar: showsCalendar)
+            .padding(.horizontal, 32)
+            .padding(.vertical, 30)
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
+            .padding(.trailing, showsCalendar ? Self.calendarWidth + 20 : 0)
         }
-        .padding(.horizontal, 32)
-        .padding(.vertical, 30)
-        .frame(maxWidth: 760)
-        .frame(maxWidth: .infinity)
+        .glassScrollEdge()
+        .overlay(alignment: .topTrailing) {
+          if showsCalendar {
+            CalendarPage(
+              range: CalendarRange(dayCount: 1, containing: context.date), showsActual: false,
+              actions: actions, onShowDay: { _ in TaskLayout.show(.week) }
+            )
+            .frame(width: Self.calendarWidth)
+            .padding(.top, 20)
+            .padding(.trailing, 20)
+          }
+        }
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .taskNotice($notice)
     .glassToolbar {
       ToolbarItem(placement: .primaryAction) { TaskAssistProviderMenu(store: tasks) }
     }
     .taskResultSheet()
+  }
+
+  private func content(now: Date, showsCalendar: Bool) -> some View {
+    let overview = DayOverview.current(tasks: tasks, plan: plan, assist: assist, now: now)
+    let today = DayOverview.todaysTasks(in: tasks, blocks: overview.blocks, now: now)
+    let shown = Set(today.map(\.id))
+    return VStack(alignment: .leading, spacing: 28) {
+      header(overview, now: now)
+      AssistantBox(assistant: assistant)
+      if let task = tasks.doneTasks.first(where: { $0.id == askDurationID }) {
+        TaskDurationQuestion(task: task) { minutes in
+          if let minutes { tasks.reportDuration(minutes, for: task.id) }
+          withAnimation(.easeOut(duration: 0.18)) { askDurationID = nil }
+        }
+      }
+      let waiting = results.filter { !shown.contains($0.id) }
+      if !waiting.isEmpty { resultsSection(waiting) }
+      todaySection(today)
+      if !tasks.doneQuestions.isEmpty { questions }
+      TaskNewsCard(store: tasks)
+      if plan.isOn, !showsCalendar {
+        PlanSection(plan: plan, tasks: tasks)
+      } else if PlanSection.hasNews(plan) {
+        PlanSection(plan: plan, tasks: tasks, showsBlocks: false)
+      }
+      if overview.unsorted > 0 { inboxLink(overview.unsorted) }
+      doneSection(now: now)
+    }
   }
 
   private func header(_ overview: DayOverview, now: Date) -> some View {
@@ -72,33 +127,39 @@ struct TodayView: View {
     }
   }
 
-  private func title(_ text: String) -> some View {
-    Text(text)
-      .font(.custom("Figtree", size: 14).weight(.semibold))
-      .foregroundColor(theme.textPrimary)
+  // MARK: - Answers
+
+  private var questions: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      TaskSectionTitle(
+        title: String(localized: "Done already?"), count: tasks.doneQuestions.count)
+      ForEach(tasks.doneQuestions) { task in
+        if let question = task.openDoneQuestion {
+          TaskDoneQuestionCard(task: task, question: question, actions: actions)
+        }
+      }
+    }
   }
 
-  // MARK: - Results
-
-  /// Work in progress and everything that still needs a look, newest first.
-  private var results: [(task: SmartTask, result: TaskResult)] {
+  /// Tasks Dayflow works on or has something ready for, newest first.
+  private var results: [SmartTask] {
     assist.results.values
       .filter { [.working, .ready, .sending, .failed].contains($0.status) }
       .sorted { $0.updatedAt > $1.updatedAt }
       .compactMap { result in
-        tasks.tasks.first { $0.id == result.taskId && $0.status == .open }.map { ($0, result) }
+        tasks.tasks.first { $0.id == result.taskId && $0.status == .open }
       }
   }
 
-  private var resultsSection: some View {
+  private func resultsSection(_ waiting: [SmartTask]) -> some View {
     VStack(alignment: .leading, spacing: 10) {
-      title(String(localized: "Waiting for your OK"))
-      ForEach(results, id: \.task.id) { entry in
+      TaskSectionTitle(title: String(localized: "Waiting for your OK"), count: waiting.count)
+      ForEach(waiting) { task in
         VStack(alignment: .leading, spacing: 8) {
-          Text(entry.task.title)
+          Text(task.title)
             .font(.custom("Figtree", size: 14).weight(.medium))
             .foregroundColor(theme.textPrimary)
-          TaskAssistStatusLine(taskId: entry.task.id, assist: assist, indent: 0)
+          TaskAssistStatusLine(taskId: task.id, assist: assist, indent: 0)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -107,45 +168,69 @@ struct TodayView: View {
     }
   }
 
-  // MARK: - Offers
+  // MARK: - Today
 
-  private func offersSection(_ offers: [SmartTask]) -> some View {
+  private func todaySection(_ today: [SmartTask]) -> some View {
     VStack(alignment: .leading, spacing: 10) {
-      title(String(localized: "I can take this off your hands"))
-      ForEach(offers) { task in
-        HStack(alignment: .center, spacing: 14) {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(task.title)
-              .font(.custom("Figtree", size: 14).weight(.medium))
-              .foregroundColor(theme.textPrimary)
-            Text(offerText(task))
-              .font(.custom("Figtree", size: 12.5))
-              .foregroundColor(theme.textSecondary)
-          }
-          .fixedSize(horizontal: false, vertical: true)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          TaskAssistButton(task: task, assist: assist)
-          TaskIconButton(icon: "xmark", label: String(localized: "I'll do this myself")) {
+      TaskSectionTitle(title: String(localized: "Today"), count: today.count)
+      if today.isEmpty { proposals }
+      ForEach(today) { task in
+        TaskRow(
+          task: task, isExpanded: expandedID == task.id, actions: actions,
+          onToggleExpanded: {
             withAnimation(.easeOut(duration: 0.18)) {
-              tasks.change(task.id) { $0.assist = TaskAssistKind.none }
+              expandedID = expandedID == task.id ? nil : task.id
             }
-          }
-        }
-        .padding(14)
-        .modifier(TaskCardBackground())
+          })
       }
     }
   }
 
-  private func offerText(_ task: SmartTask) -> String {
-    let offer: String
-    switch task.assist {
-    case .email: offer = String(localized: "I write the email, you check and send it.")
-    case .research: offer = String(localized: "I collect what you need to know, with sources.")
-    case .code: offer = String(localized: "I write the brief, you pick the agent that does it.")
-    default: offer = String(localized: "I make a start that you can continue from.")
+  /// A free day isn't filled by itself, but it's easy to pull something in.
+  @ViewBuilder
+  private var proposals: some View {
+    let next = tasks.open(in: .week).prefix(Self.proposalLimit)
+    Text(
+      next.isEmpty
+        ? String(localized: "Nothing has to happen today.")
+        : String(localized: "Nothing has to happen today. If you like, this comes next:")
+    )
+    .font(.custom("Figtree", size: 13.5))
+    .foregroundColor(theme.textMuted)
+    ForEach(next) { task in
+      HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(task.title)
+            .font(.custom("Figtree", size: 14).weight(.medium))
+            .foregroundColor(theme.textPrimary)
+          TaskFacts(task: task, store: tasks)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        Button {
+          actions.decide(task.id, .today)
+        } label: {
+          TaskPillLabel(text: String(localized: "Do it today"), icon: "sun.max")
+        }
+        .buttonStyle(.plain)
+        .pointingHandCursor()
+        .fixedSize()
+      }
+      .padding(14)
+      .modifier(TaskCardBackground())
     }
-    return task.evidence.isEmpty ? offer : "\(task.evidence) \(offer)"
+  }
+
+  @ViewBuilder
+  private func doneSection(now: Date) -> some View {
+    let done = tasks.doneTasks.filter {
+      $0.completedAt.map { Calendar.current.isDate($0, inSameDayAs: now) } ?? false
+    }
+    if !done.isEmpty {
+      VStack(alignment: .leading, spacing: 10) {
+        TaskSectionTitle(title: String(localized: "Done today"), count: done.count)
+        ForEach(done) { DoneTaskRow(task: $0, store: tasks) }
+      }
+    }
   }
 
   private func inboxLink(_ count: Int) -> some View {

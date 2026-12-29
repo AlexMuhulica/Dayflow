@@ -26,6 +26,24 @@ extension NotificationService {
       identifier: "assistant.plan", title: PlanText.title(batch), body: PlanText.summary(batch))
   }
 
+  /// Tasks Dayflow planned or ticked off by itself. Suggestions alone wait in the inbox.
+  func notifyTaskChanges(_ changes: SmartTaskStore.AutomaticChanges) {
+    guard !isDayflowInFront, !(changes.planned.isEmpty && changes.finished.isEmpty) else { return }
+    var sentences: [String] = []
+    func list(_ titles: [String]) -> String {
+      titles.map { "“\($0)”" }.formatted(.list(type: .and))
+    }
+    if !changes.finished.isEmpty {
+      sentences.append(String(localized: "Ticked off: \(list(changes.finished))."))
+    }
+    if !changes.planned.isEmpty {
+      sentences.append(String(localized: "New: \(list(changes.planned))."))
+    }
+    notifyAssistant(
+      identifier: "assistant.tasks", title: String(localized: "I updated your tasks"),
+      body: sentences.joined(separator: " "))
+  }
+
   func notifyMorning(_ overview: DayOverview, now: Date = Date()) {
     let sentences = overview.sentences
     guard !sentences.isEmpty, !isDayflowInFront else { return }

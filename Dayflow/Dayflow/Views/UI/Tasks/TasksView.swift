@@ -19,8 +19,6 @@ struct TasksView: View {
   /// The task that was just finished, while the page asks how long it took.
   @State private var askDurationID: String?
 
-  private static let noticeSeconds = 6.0
-
   init(store: SmartTaskStore? = nil, plan: PlanStore? = nil, defaults: UserDefaults = .standard) {
     self.store = store ?? .shared
     self.plan = plan ?? .shared
@@ -51,8 +49,8 @@ struct TasksView: View {
       .padding(.horizontal, 28)
       .padding(.top, theme.isGlass ? 12 : 26)
     }
-    .overlay(alignment: .bottom) { noticeBar }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .taskNotice($notice)
     .modifier(GlassTasksToolbar(store: store, layout: $layout, filter: $filter, waiting: waiting))
     .taskResultSheet()
   }
@@ -136,38 +134,6 @@ struct TasksView: View {
     .frame(minWidth: 90, maxWidth: 170)
     .background(Capsule().fill(theme.inputFill))
     .overlay(Capsule().strokeBorder(theme.inputBorder, lineWidth: 1))
-  }
-
-  // MARK: - Notice
-
-  @ViewBuilder
-  private var noticeBar: some View {
-    if let notice {
-      HStack(spacing: 12) {
-        Text(notice.text)
-          .foregroundColor(theme.textPrimary)
-          .lineLimit(2)
-        if let undo = notice.undo {
-          Button("Undo") {
-            undo()
-            withAnimation(.easeOut(duration: 0.18)) { self.notice = nil }
-          }
-          .buttonStyle(.plain)
-          .foregroundColor(theme.accent)
-          .pointingHandCursor()
-        }
-      }
-      .font(.custom("Figtree", size: 13).weight(.medium))
-      .padding(.horizontal, 16)
-      .padding(.vertical, 10)
-      .modifier(DayflowFloatingCapsule())
-      .padding(.bottom, 24)
-      .transition(.opacity)
-      .task(id: notice.id) {
-        guard (try? await Task.sleep(for: .seconds(Self.noticeSeconds))) != nil else { return }
-        withAnimation(.easeOut(duration: 0.18)) { self.notice = nil }
-      }
-    }
   }
 }
 
