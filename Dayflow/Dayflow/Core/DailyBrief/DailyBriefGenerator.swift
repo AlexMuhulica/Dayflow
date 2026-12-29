@@ -5,9 +5,9 @@
 //  Builds one day's Daily brief: gathers yesterday's cards and a screenshot per
 //  card, then runs two `claude -p` runs at the same time, each with web search,
 //  the user's own connectors (read-only), recent agent transcripts, and
-//  Dayflow's MCP server. The docket run uses Opus. The extras run (reading,
-//  news, and completed yesterday) uses Haiku and gets a 30-day list of what
-//  past briefs already showed, so it doesn't repeat itself. The two answers
+//  Dayflow's MCP server. ClaudeModelPreferences picks the model of each.
+//  The extras run (reading, news, and completed yesterday) gets a 30-day list of
+//  what past briefs already showed, so it doesn't repeat itself. The two answers
 //  are merged in code into one DailyBriefContent, checked and deduplicated,
 //  and the images it uses are copied into the brief folder. If one run fails,
 //  the brief keeps the other run's sections.
@@ -76,11 +76,11 @@ enum DailyBriefGenerator {
       }
     }
 
-    /// The Claude model alias used for this part.
-    var model: String {
+    /// Which of the user's Claude model choices this part follows.
+    var claudeFeature: ClaudeFeature {
       switch self {
-      case .docket: return DailyBriefGenerator.model
-      case .extras: return DailyBriefGenerator.extrasModel
+      case .docket: return .dailyBrief
+      case .extras: return .dailyBriefNews
       }
     }
   }
@@ -108,10 +108,6 @@ enum DailyBriefGenerator {
     var errorDescription: String? { message }
   }
 
-  /// Docket (and default structured runs) use Opus; extras (reading, news, completed)
-  /// runs on Haiku, which cuts its cost by ~10x.
-  static let model = "opus"
-  static let extrasModel = "haiku"
   static let runTimeoutSeconds: TimeInterval = 20 * 60
   /// More candidates than this are evenly sampled down, to keep the run's reading sane.
   static let maxCandidates = 60
@@ -347,7 +343,7 @@ enum DailyBriefGenerator {
           String(
             localized:
               "Claude took longer than 20 minutes on your brief, so Dayflow stopped it. Try again."),
-        model: part.model
+        choice: ClaudeModelPreferences.choice(for: part.claudeFeature)
       )
 
     case .chatGPT:
@@ -900,11 +896,7 @@ enum DailyBriefGenerator {
       "matcher": "mcp__.*",
       "hooks": [["type": "command", "command": "/bin/sh '\(hookURL.path)'"]],
     ]
-    var settings: [String: Any] = ["hooks": ["PreToolUse": [hook]]]
-    // Spring runs at medium effort: in testing it matched high and max for far less time and cost.
-    if part == .docket {
-      settings["effortLevel"] = "medium"
-    }
+    let settings: [String: Any] = ["hooks": ["PreToolUse": [hook]]]
 
     // ToolSearch lets Claude Code list the user's connector tools by name and load a
     // tool's full definition only when the model needs it. Without it, every
@@ -1151,7 +1143,7 @@ enum DailyBriefGenerator {
     timeoutSeconds: TimeInterval,
     transcriptURL: URL? = nil,
     tooLongMessage: String,
-    model: String = DailyBriefGenerator.model
+    choice: ClaudeModelChoice
   ) throws -> StructuredClaudeResult {
     let runner = ChatCLIProcessRunner()
     let run: ChatCLIRunResult
@@ -1160,7 +1152,8 @@ enum DailyBriefGenerator {
         tool: .claude,
         prompt: prompt,
         workingDirectory: workingDirectory,
-        model: model,
+        model: choice.model.rawValue,
+        reasoningEffort: choice.effort.rawValue,
         claudeProfile: .structuredOutput(options),
         timeoutSeconds: timeoutSeconds
       )
@@ -1364,7 +1357,7 @@ enum DailyBriefGenerator {
     }
     stats.modelCosts = modelCosts.isEmpty ? nil : modelCosts
     let initEvent = events.first(where: { $0["type"] as? String == "system" })
-    stats.model = mainModel?.key ?? (initEvent?["model"] as? String) ?? model
+    stats.model = mainModel?.key ?? (initEvent?["model"] as? String)
 
     if let servers = initEvent?["mcp_servers"] as? [[String: Any]] {
       var connectors: [String: String] = [:]
@@ -1424,7 +1417,10 @@ enum DailyBriefGenerator {
       return String(
         localized: "Claude's account has a billing or API key problem, so the brief couldn't run.")
     case .modelMisconfigured:
-      return String(localized: "Your Claude account can't use the Opus model the brief needs.")
+      return String(
+        localized:
+          "Your Claude account can't use the model chosen for the brief. Pick another in Settings, Providers."
+      )
     case .transient:
       return String(localized: "Dayflow couldn't reach Claude. Try again in a bit.")
     case .modelFlaky:

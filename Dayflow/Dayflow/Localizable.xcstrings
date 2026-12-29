@@ -39378,9 +39378,7 @@
         }
       }
     },
-    "Get early access" : {
-
-    },
+    "Get early access" : {},
     "Get early access to Flow" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -40221,9 +40219,7 @@
         }
       }
     },
-    "gpt-6-luna" : {
-
-    },
+    "gpt-6-luna" : {},
     "Grant" : {
       "localizations" : {
         "de" : {
@@ -44330,9 +44326,7 @@
         }
       }
     },
-    "Introducing Spring" : {
-
-    },
+    "Introducing Spring" : {},
     "Invalid base URL" : {
       "localizations" : {
         "de" : {
@@ -44758,15 +44752,9 @@
         }
       }
     },
-    "It runs on the Claude or ChatGPT account you already use." : {
-
-    },
-    "It runs on your ChatGPT account, the same one Dayflow uses." : {
-
-    },
-    "It runs on your Claude account, the same one Dayflow uses." : {
-
-    },
+    "It runs on the Claude or ChatGPT account you already use." : {},
+    "It runs on your ChatGPT account, the same one Dayflow uses." : {},
+    "It runs on your Claude account, the same one Dayflow uses." : {},
     "It took longer than 30 seconds, so your machine doesn't appear powerful enough to run this model locally." : {
       "localizations" : {
         "de" : {
@@ -50429,9 +50417,7 @@
         }
       }
     },
-    "New from Dayflow" : {
-
-    },
+    "New from Dayflow" : {},
     "New project" : {
       "localizations" : {
         "de" : {
@@ -69779,9 +69765,7 @@
         }
       }
     },
-    "Spring gives you AI teammates in Slack that help with anything you'd ask a colleague. With autodrafts, when someone's waiting on you, a reply in your voice is already in the message box." : {
-
-    },
+    "Spring gives you AI teammates in Slack that help with anything you'd ask a colleague. With autodrafts, when someone's waiting on you, a reply in your voice is already in the message box." : {},
     "Standup for %@" : {
       "localizations" : {
         "de" : {
@@ -87595,16 +87579,6 @@
         }
       }
     },
-    "Your Claude account can't use the Opus model the brief needs." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Claude-Konto kann das Opus-Modell für den Brief nicht nutzen."
-          }
-        }
-      }
-    },
     "Your daily recap for yesterday is ready" : {
       "localizations" : {
         "de" : {
@@ -89232,6 +89206,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„Freitag habe ich frei“ oder „Schieb den Aufsatz auf morgen um 10“"
+          }
+        }
+      }
+    },
+    "Agents recap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agenten-Rückblick"
+          }
+        }
+      }
+    },
+    "Claude models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude-Modelle"
+          }
+        }
+      }
+    },
+    "Daily brief: reading and news" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tägliches Briefing: Lesetipps und News"
+          }
+        }
+      }
+    },
+    "Daily recap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesrückblick"
+          }
+        }
+      }
+    },
+    "Effort" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denkaufwand"
+          }
+        }
+      }
+    },
+    "Finding and planning tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben erkennen und planen"
+          }
+        }
+      }
+    },
+    "Runs all day while Dayflow records." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft den ganzen Tag, solange Dayflow aufnimmt."
+          }
+        }
+      }
+    },
+    "Runs every few moments during a session." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft während einer Session alle paar Augenblicke."
+          }
+        }
+      }
+    },
+    "Used whenever Dayflow runs through the Claude CLI. Bigger models and more effort use up your Claude limit faster." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt immer, wenn Dayflow über die Claude CLI läuft. Größere Modelle und mehr Denkaufwand verbrauchen dein Claude-Limit schneller."
+          }
+        }
+      }
+    },
+    "Working on tasks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben bearbeiten"
+          }
+        }
+      }
+    },
+    "Your Claude account can't use the model chosen for the brief. Pick another in Settings, Providers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Claude-Konto kann das für den Brief gewählte Modell nicht verwenden. Wähle in den Einstellungen unter „Anbieter“ ein anderes."
           }
         }
       }
