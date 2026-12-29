@@ -2,17 +2,14 @@
 //  GlassBrief.swift
 //  Dayflow
 //
-//  The Daily brief as a part of the Daily page in the glass look: the tasks an agent could do at
-//  the top of today, what to read and what got done below the standup. Older days show the brief
-//  they had.
+//  The Daily brief as a part of the Daily page in the glass look: what to read and what got done,
+//  below the standup. The tasks it finds are in the Tasks tab with all the others. Older days show
+//  the brief they had.
 //
 
 import SwiftUI
 
 struct GlassBrief: View {
-  enum Part { case tasks, reading }
-
-  let part: Part
   /// yyyy-MM-dd
   let day: String
   @ObservedObject private var store = DailyBriefStore.shared
@@ -30,11 +27,8 @@ struct GlassBrief: View {
     // Without a brief nothing may be left, an empty stack would still get the page's spacing.
     if store.isFeatureEnabled, isToday || brief != nil || loadedDay != day {
       VStack(alignment: .leading, spacing: 32) {
-        switch part {
-        case .tasks: tasks
-        case .reading:
-          if let brief { GlassBriefReading(brief: brief, isToday: isToday) }
-        }
+        if let brief { GlassBriefReading(brief: brief, isToday: isToday) }
+        if isToday { status }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .task(id: day) { await load() }
@@ -44,34 +38,29 @@ struct GlassBrief: View {
     }
   }
 
+  /// Without a brief it says why, and with one only when writing it again failed.
   @ViewBuilder
-  private var tasks: some View {
-    if let brief {
-      if !(brief.content.docket ?? []).isEmpty {
-        GlassBriefTasks(brief: brief, isToday: isToday)
-      } else if isToday {
-        message(
-          store.includesDocket
-            ? String(localized: "Dayflow didn't find tasks from yesterday that an agent could do.")
-            : String(localized: "Today's brief is below."))
-      }
-      if isToday, case .failed(let problem) = store.runState {
-        message(problem, canRetry: true)
-      }
-    } else if isToday {
-      switch store.runState {
-      case .running:
+  private var status: some View {
+    switch store.runState {
+    case .running:
+      if brief == nil {
         message(
           String(localized: "Dayflow is writing your brief. This usually takes a few minutes."),
           isBusy: true)
-      case .failed(let problem):
-        message(problem, canRetry: true)
-      case .idle:
+      }
+    case .failed(let problem):
+      message(problem, canRetry: true)
+    case .idle:
+      if brief == nil {
         message(
           String(
             localized:
               "Dayflow writes your brief in the morning, once there is enough of the days before."),
           canRetry: true)
+      } else {
+        Button("Write the brief again", systemImage: "arrow.clockwise") { store.retry() }
+          .buttonStyle(.borderless)
+          .foregroundStyle(.secondary)
       }
     }
   }
@@ -109,10 +98,8 @@ struct GlassBrief: View {
 
   /// Seeing today's brief on the page counts as opening it.
   private func setOpen(_ isOpen: Bool) {
-    guard part == .tasks else { return }
     if isOpen, isToday, !store.isPresented {
       store.present(source: "daily_page", inPage: true)
-      store.refreshDocketRuns()
     } else if !isOpen, store.isPresented {
       store.dismiss()
     }

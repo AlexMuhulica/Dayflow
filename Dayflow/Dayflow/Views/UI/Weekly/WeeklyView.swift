@@ -192,6 +192,7 @@ struct WeeklyView: View {
           }
 
           VStack(spacing: layout.sectionSpacing) {
+            WeeklyTasksSection(range: weekRange, width: layout.contentWidth)
             if shouldShowWeeklyDataGate {
               WeeklyDataRequirementView(
                 recordedMinutes: selectedWeekRecordedMinutes ?? 0,
