@@ -231,6 +231,14 @@ extension StorageManager {
     dbWriteQueue.async { [weak self] in
       guard let self = self else { return }
 
+      // First, so the backup is small, too.
+      do {
+        try LLMCallArchive.removeOldTexts(in: self.db)
+        try LLMCallArchive.compactIfWorthIt(self.db)
+      } catch {
+        print("⚠️ [StorageManager] Could not clean up old AI calls: \(error)")
+      }
+
       let formatter = DateFormatter()
       formatter.dateFormat = "yyyy-MM-dd_HHmmss"
       let timestamp = formatter.string(from: Date())
