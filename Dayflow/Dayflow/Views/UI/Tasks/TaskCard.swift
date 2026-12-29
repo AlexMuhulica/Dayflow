@@ -15,7 +15,6 @@ struct TaskCard: View {
   let actions: TaskActions
   /// The matrix says when a task is planned to happen; on the board the column does.
   var showsStage = false
-  var showsHelp = false
 
   @State private var isHovering = false
   @State private var showsDetail = false
@@ -25,9 +24,9 @@ struct TaskCard: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       main
-      if showsHelp, task.suggestedAssist != nil {
-        TaskAssistButton(task: task).padding(.leading, 26)
-      }
+      // Only where somebody judged that help fits. For everything else the menu has it.
+      if let assist = task.assist, assist != .none { TaskAssistButton(task: task) }
+      TaskAssistStatusLine(taskId: task.id, indent: 0, isCompact: true)
     }
     .padding(10)
     .modifier(TaskCardBackground())
@@ -174,6 +173,7 @@ struct TaskMenuItems: View {
     Button("Start focus session") { actions.startFocus(task) }
       .disabled(FlowSessionMirror.shared.isSessionOn)
     Button("Edit…", action: onEdit)
+    TaskHelpMenu(task: task)
     Divider()
     ForEach(TaskStage.choices, id: \.self) { stage in
       Button {

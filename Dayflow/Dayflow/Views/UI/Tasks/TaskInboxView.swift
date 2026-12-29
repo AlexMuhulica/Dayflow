@@ -50,15 +50,7 @@ struct TaskInboxView: View {
       TaskSectionTitle(title: String(localized: "Done already?"), count: doneQuestions.count)
       ForEach(doneQuestions) { task in
         if let question = task.openDoneQuestion {
-          VStack(alignment: .leading, spacing: 5) {
-            Text(task.title)
-              .font(.custom("Figtree", size: 14).weight(.medium))
-              .foregroundColor(theme.textPrimary)
-            TaskDoneQuestionView(task: task, question: question, actions: actions)
-          }
-          .padding(14)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .modifier(TaskCardBackground())
+          TaskDoneQuestionCard(task: task, question: question, actions: actions)
         }
       }
     }
@@ -190,6 +182,25 @@ struct TaskInboxView: View {
   }
 }
 
+struct TaskDoneQuestionCard: View {
+  @Environment(\.dayflowTheme) private var theme
+  let task: SmartTask
+  let question: TaskDoneQuestion
+  let actions: TaskActions
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Text(task.title)
+        .font(.custom("Figtree", size: 14).weight(.medium))
+        .foregroundColor(theme.textPrimary)
+      TaskDoneQuestionView(task: task, question: question, actions: actions)
+    }
+    .padding(14)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .modifier(TaskCardBackground())
+  }
+}
+
 /// What makes a task look finished, and the two answers.
 struct TaskDoneQuestionView: View {
   @Environment(\.dayflowTheme) private var theme
@@ -281,6 +292,8 @@ private struct InboxRow: View {
           .fixedSize()
         }
       }
+      if let assist = task.assist, assist != .none { TaskAssistButton(task: task) }
+      TaskAssistStatusLine(taskId: task.id, indent: 0)
     }
     .padding(14)
     .modifier(TaskCardBackground())
@@ -297,6 +310,7 @@ private struct InboxRow: View {
 struct BrainDumpCard: View {
   @Environment(\.dayflowTheme) private var theme
   @ObservedObject var store: SmartTaskStore
+  @ObservedObject var scout = TaskScout.shared
 
   private var hasDraft: Bool {
     !store.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -326,6 +340,12 @@ struct BrainDumpCard: View {
           message
         } else {
           detectButton
+          if let text = scout.errorMessage ?? scout.message {
+            Text(text)
+              .font(.custom("Figtree", size: 12.5))
+              .foregroundColor(scout.errorMessage == nil ? theme.textSecondary : .red)
+              .lineLimit(2)
+          }
         }
         Spacer(minLength: 8)
         Button("As one task") { store.addDraftAsTask() }
@@ -359,17 +379,17 @@ struct BrainDumpCard: View {
 
   private var detectButton: some View {
     Button {
-      Task { await store.detectFromTimeline() }
+      Task { await scout.look(isAsked: true) }
     } label: {
       TaskPillLabel(
-        text: store.activity == .detecting
+        text: scout.isLooking
           ? String(localized: "Searching your timeline…") : String(localized: "Find in timeline"),
-        icon: "sparkle.magnifyingglass", isBusy: store.activity == .detecting)
+        icon: "sparkle.magnifyingglass", isBusy: scout.isLooking)
     }
     .buttonStyle(.plain)
-    .disabled(store.activity != .idle)
+    .disabled(scout.isLooking)
     .pointingHandCursor()
-    .help(String(localized: "Looks for open tasks in your activity from yesterday and today"))
+    .help(String(localized: "Looks through everything on your timeline since the last time"))
   }
 
   @ViewBuilder

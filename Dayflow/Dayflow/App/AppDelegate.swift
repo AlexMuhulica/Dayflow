@@ -212,6 +212,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       LocalFlowSessionStore.shared.followTasks(
         Dictionary(open.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first }))
     }
+    TaskScout.shared.onChanges = { NotificationService.shared.notifyTaskChanges($0) }
+    TaskScout.shared.start()
     TaskAssistStore.shared.onFinished = { result, title in
       NotificationService.shared.notifyTaskResult(result, taskTitle: title)
     }

@@ -35,7 +35,8 @@ private actor FakeMail: MailSending {
     if fails { throw AppleMailSender.Failure.notAllowed }
     sent.append(message)
   }
-  func openDraft(_ message: MailMessage) async throws {}
+  private(set) var drafts: [MailMessage] = []
+  func openDraft(_ message: MailMessage) async throws { drafts.append(message) }
 }
 
 @MainActor
@@ -46,7 +47,8 @@ final class TaskAssistTests: XCTestCase {
     """
 
   private func makeStore(
-    answers: [String], mail: FakeMail = FakeMail(), persistence: MemoryPersistence = .init()
+    answers: [String], mail: FakeMail = FakeMail(), persistence: MemoryPersistence = .init(),
+    isInFront: Bool = false
   ) throws -> (TaskAssistStore, SmartTaskStore, ScriptedAssist, MemoryPersistence) {
     let suite = "TaskAssistTests.\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -58,7 +60,7 @@ final class TaskAssistTests: XCTestCase {
     let generator = ScriptedAssist(answers)
     let store = TaskAssistStore(
       tasks: tasks, persistence: persistence, generator: generator, mail: mail,
-      recentCards: { [] })
+      recentCards: { [] }, isInFront: { isInFront })
     return (store, tasks, generator, persistence)
   }
 
@@ -97,6 +99,32 @@ final class TaskAssistTests: XCTestCase {
       ])
     XCTAssertEqual(store.results["t1"]?.status, .sent)
     XCTAssertEqual(tasks.doneTasks.map(\.id), ["t1"])
+  }
+
+  func testAFinishedEmailOpensAsADraftAndAsksWhetherItWasSent() async throws {
+    let mail = FakeMail()
+    let (store, tasks, _, _) = try makeStore(answers: [email], mail: mail, isInFront: true)
+    store.start(.email, for: "t1")
+    try await waitUntilDone(store)
+    for _ in 0..<200 where tasks.doneQuestions.isEmpty {
+      try await Task.sleep(nanoseconds: 5_000_000)
+    }
+    let drafts = await mail.drafts
+    XCTAssertEqual(drafts.map(\.subject), ["Exam"])
+    let sent = await mail.sent
+    XCTAssertTrue(sent.isEmpty, "only the user sends")
+    XCTAssertEqual(tasks.openTasks.map(\.id), ["t1"])
+    XCTAssertEqual(tasks.doneQuestions.map(\.id), ["t1"])
+  }
+
+  func testABriefThatCameWithTheTaskIsUsedAsItIs() async throws {
+    let (store, tasks, generator, _) = try makeStore(answers: [])
+    tasks.change("t1") { $0.brief = "Fix the login" }
+    store.start(.code, for: "t1")
+    XCTAssertEqual(store.results["t1"]?.status, .ready)
+    XCTAssertEqual(store.results["t1"]?.body, "Fix the login")
+    let calls = await generator.calls
+    XCTAssertTrue(calls.isEmpty)
   }
 
   func testAFailedSendKeepsTheDraft() async throws {

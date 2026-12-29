@@ -110,6 +110,9 @@ struct CalendarBlockView: View {
       }
     }
     .disabled(FlowSessionMirror.shared.isSessionOn)
+    if let task = actions.store.tasks.first(where: { $0.id == block.taskId }) {
+      TaskHelpMenu(task: task)
+    }
     Menu("Length") {
       ForEach(Self.lengths, id: \.self) { minutes in
         Button(TaskFormat.minutes(minutes)) {

@@ -176,11 +176,11 @@ final class AssistantStoreTests: XCTestCase {
 
   func testOffersOnlyWhereHelpWasJudgedToFit() async throws {
     let (_, tasks, _, _) = try await makeStore([])
-    XCTAssertTrue(DayOverview.offers(tasks: tasks, results: [:]).isEmpty)
+    XCTAssertTrue(DayOverview.offers(among: tasks.openTasks, results: [:]).isEmpty)
     tasks.change("Essay") { $0.assist = .prepare }
     tasks.change("Taxes") { $0.assist = TaskAssistKind.none }
-    XCTAssertEqual(DayOverview.offers(tasks: tasks, results: [:]).map(\.id), ["Essay"])
+    XCTAssertEqual(DayOverview.offers(among: tasks.openTasks, results: [:]).map(\.id), ["Essay"])
     let result = TaskResult(taskId: "Essay", kind: .prepare)
-    XCTAssertTrue(DayOverview.offers(tasks: tasks, results: ["Essay": result]).isEmpty)
+    XCTAssertTrue(DayOverview.offers(among: tasks.openTasks, results: ["Essay": result]).isEmpty)
   }
 }

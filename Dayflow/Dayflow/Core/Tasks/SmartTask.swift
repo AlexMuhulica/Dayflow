@@ -60,6 +60,20 @@ enum SmartTaskArea: String, Codable, CaseIterable, Sendable {
   }
 }
 
+/// Who finished a task when it wasn't the user.
+enum TaskFinisher: String, Codable, Sendable {
+  /// The timeline showed that it is done.
+  case seen
+  /// Dayflow did the work, e.g. sent the email the user approved.
+  case dayflow
+}
+
+/// Something Dayflow did with a task by itself, until the user has seen it.
+enum TaskNews: String, Codable, Sendable {
+  case found
+  case finished
+}
+
 enum SmartTaskEstimateSource: String, Codable, Sendable {
   case ai
   case manual
@@ -107,6 +121,11 @@ struct SmartTask: Codable, Identifiable, Equatable, Sendable {
   var markedUrgent = false
   /// What it belongs to, in the user's words.
   var project: String?
+  /// Nil when the user finished it themselves.
+  var finishedBy: TaskFinisher?
+  var news: TaskNews?
+  /// A ready brief for an agent that came with the task.
+  var brief: String?
 
   /// The best known real duration, or nil when nobody measured it.
   var actualMinutes: Int? {
@@ -192,6 +211,14 @@ enum SmartTaskSchema {
               ALTER TABLE smart_tasks ADD COLUMN flowSeconds TEXT NOT NULL DEFAULT '{}';
               ALTER TABLE smart_tasks ADD COLUMN seenMinutes TEXT NOT NULL DEFAULT '{}';
               ALTER TABLE smart_tasks ADD COLUMN doneQuestion TEXT;
+          """)
+    }
+    if !columns.contains("news") {
+      try db.execute(
+        sql: """
+              ALTER TABLE smart_tasks ADD COLUMN finishedBy TEXT;
+              ALTER TABLE smart_tasks ADD COLUMN news TEXT;
+              ALTER TABLE smart_tasks ADD COLUMN brief TEXT;
           """)
     }
     try TaskResultSchema.create(in: db)

@@ -17,7 +17,7 @@ import Sentry
 // MARK: - Configuration
 // Capture interval and resolution live in `ScreenshotConfig` (RecordingPreferences.swift).
 
-private enum InputIdleSnapshot {
+enum InputIdle {
   // Bridge kCGAnyInputEventType into Swift without relying on a generated symbol name.
   static let anyInputEventType = CGEventType(rawValue: UInt32.max)!
 
@@ -582,7 +582,7 @@ final class ScreenRecorder: NSObject, @unchecked Sendable {
     }
 
     let captureTime = Date()
-    let idleSecondsAtCapture = InputIdleSnapshot.currentIdleSeconds()
+    let idleSecondsAtCapture = InputIdle.currentIdleSeconds()
 
     do {
       let captureSize = scaledCaptureSize(for: display)

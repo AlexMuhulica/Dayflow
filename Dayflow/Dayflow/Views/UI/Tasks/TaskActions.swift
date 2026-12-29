@@ -132,3 +132,48 @@ struct TaskActions {
     withAnimation(.easeOut(duration: 0.18), change)
   }
 }
+
+/// What just happened, at the bottom of the page for a few seconds, with a way back.
+private struct TaskNoticeBar: ViewModifier {
+  @Environment(\.dayflowTheme) private var theme
+  @Binding var notice: TaskNotice?
+
+  private static let seconds = 6.0
+
+  func body(content: Content) -> some View {
+    content.overlay(alignment: .bottom) {
+      if let notice {
+        HStack(spacing: 12) {
+          Text(notice.text)
+            .foregroundColor(theme.textPrimary)
+            .lineLimit(2)
+          if let undo = notice.undo {
+            Button("Undo") {
+              undo()
+              withAnimation(.easeOut(duration: 0.18)) { self.notice = nil }
+            }
+            .buttonStyle(.plain)
+            .foregroundColor(theme.accent)
+            .pointingHandCursor()
+          }
+        }
+        .font(.custom("Figtree", size: 13).weight(.medium))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .modifier(DayflowFloatingCapsule())
+        .padding(.bottom, 24)
+        .transition(.opacity)
+        .task(id: notice.id) {
+          guard (try? await Task.sleep(for: .seconds(Self.seconds))) != nil else { return }
+          withAnimation(.easeOut(duration: 0.18)) { self.notice = nil }
+        }
+      }
+    }
+  }
+}
+
+extension View {
+  func taskNotice(_ notice: Binding<TaskNotice?>) -> some View {
+    modifier(TaskNoticeBar(notice: notice))
+  }
+}

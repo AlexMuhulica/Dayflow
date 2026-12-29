@@ -11,24 +11,27 @@ struct PlanSection: View {
   @Environment(\.dayflowTheme) private var theme
   @ObservedObject private var plan: PlanStore
   @ObservedObject private var tasks: SmartTaskStore
+  /// Off where a calendar next to it shows the same.
+  private let showsBlocks: Bool
   @State private var showsAll = false
   @State private var showsSettings = false
 
   private static let collapsedDays = 2
 
-  init(plan: PlanStore? = nil, tasks: SmartTaskStore? = nil) {
+  init(plan: PlanStore? = nil, tasks: SmartTaskStore? = nil, showsBlocks: Bool = true) {
+    self.showsBlocks = showsBlocks
     self.plan = plan ?? .shared
     self.tasks = tasks ?? .shared
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      header
+      if showsBlocks { header }
       if let problem = plan.problem { problemCard(problem) }
       if plan.isOn {
         if let batch = plan.state.batches.last { PlanChangesCard(batch: batch, plan: plan) }
-        if !tightTitles.isEmpty { tightLine }
-        blocks
+        ForEach(tightLines, id: \.self) { tightLine($0) }
+        if showsBlocks { blocks }
       } else {
         offCard
       }
@@ -133,14 +136,35 @@ struct PlanSection: View {
     NSWorkspace.shared.open(url)
   }
 
-  private var tightTitles: [String] {
-    plan.tooTight.compactMap { id in tasks.tasks.first { $0.id == id }?.title }
+  /// Whether there is anything to say besides the blocks.
+  static func hasNews(_ plan: PlanStore) -> Bool {
+    !plan.isOn || plan.problem != nil || !plan.state.batches.isEmpty || !plan.tooTight.isEmpty
   }
 
-  private var tightLine: some View {
+  /// Missing the due date is bad. Not getting to something that was only meant for today isn't.
+  private var tightLines: [String] {
+    let today = TaskFormat.day(from: Date())
+    let tight = plan.tooTight.compactMap { id in tasks.tasks.first { $0.id == id } }
+    let isForToday = { (task: SmartTask) in task.stage == .today && task.dueDay ?? "9999" > today }
+    let late = tight.filter { !isForToday($0) }.map(\.title)
+    let moved = tight.filter(isForToday).map(\.title)
+    var lines: [String] = []
+    if !late.isEmpty {
+      lines.append(
+        String(
+          localized:
+            "Not enough free time before the due date: \(late.formatted(.list(type: .and)))"))
+    }
+    if !moved.isEmpty {
+      lines.append(
+        String(localized: "No longer fits into today: \(moved.formatted(.list(type: .and)))"))
+    }
+    return lines
+  }
+
+  private func tightLine(_ text: String) -> some View {
     Label {
-      Text("Not enough free time before the due date: \(tightTitles.formatted(.list(type: .and)))")
-        .fixedSize(horizontal: false, vertical: true)
+      Text(text).fixedSize(horizontal: false, vertical: true)
     } icon: {
       Image(systemName: "hourglass")
     }

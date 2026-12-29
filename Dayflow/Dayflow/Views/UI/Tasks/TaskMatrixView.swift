@@ -67,7 +67,7 @@ private struct MatrixCell: View {
         ) {
           ForEach(tasks) { task in
             TaskCard(
-              task: task, actions: actions, showsStage: true, showsHelp: quadrant == .handOff)
+              task: task, actions: actions, showsStage: true)
           }
         }
         .padding(.bottom, 8)

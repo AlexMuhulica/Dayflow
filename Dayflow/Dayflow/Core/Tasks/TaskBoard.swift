@@ -136,6 +136,8 @@ extension SmartTask {
   /// What to offer first for a task that isn't sorted yet.
   func proposedStage(now: Date = Date()) -> TaskStage {
     if isPressing(now: now) { return .today }
+    // A suggestion comes with a time that was read from the record.
+    if status == .suggested, stage != .inbox { return stage }
     if isImportant || isUrgent(now: now) { return .week }
     return daysLeft(now: now).map { $0 <= 7 } ?? false ? .week : .later
   }
