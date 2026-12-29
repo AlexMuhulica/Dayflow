@@ -176,7 +176,8 @@ final class PlanStoreTests: XCTestCase {
     tasks.recordFocus(taskId: "a", seconds: 3000, completed: false)
     store.recordFocus(taskId: "a", seconds: 3000, now: first.end.addingTimeInterval(-60))
     store.refresh(now: first.end.addingTimeInterval(60))
-    XCTAssertEqual(store.state.blocks.reduce(0) { $0 + $1.minutes }, 40)
+    // 40 minutes are left, planned in quarter hours.
+    XCTAssertEqual(store.state.blocks.reduce(0) { $0 + $1.minutes }, 45)
     XCTAssertEqual(access.events.count, 2)
     XCTAssertTrue(access.events.values.contains { $0.start == first.start })
   }

@@ -25,6 +25,8 @@ struct DayPlanner {
   /// One block may be this long when the rest would be too short to be worth a block.
   private static let stretchedBlock = 110
   private static let shortestBlock = 30
+  /// Nothing shorter is ever planned. A small task gets this much, and a rest below it waits.
+  static let smallestBlock = 15
   private static let gapMinutes = 10
 
   var settings: PlanSettings
@@ -75,8 +77,11 @@ struct DayPlanner {
         reasons[block.id] = .missed
         continue
       }
-      let left = minutes(from: max(block.start, now), to: block.end)
       if isMovable(block, now: now) {
+        guard block.minutes >= Self.smallestBlock else {
+          reasons[block.id] = .notNeeded
+          continue
+        }
         if let event = busy.first(where: { $0.start < block.end && $0.end > block.start }) {
           reasons[block.id] = .conflict(event.title)
           continue
@@ -94,7 +99,9 @@ struct DayPlanner {
           continue
         }
       }
-      planned[task.id, default: 0] += left
+      // The whole time counts, also while it runs. Counting only what is left of it would ask for
+      // a new minute with every minute that passes.
+      planned[task.id, default: 0] += block.minutes
       block.title = task.title
       kept.append(block)
     }
@@ -119,9 +126,10 @@ struct DayPlanner {
     }.map(\.element)
 
     for task in ordered {
-      let planned = blocks.filter { $0.taskId == task.id }
-        .reduce(0) { $0 + minutes(from: max($1.start, now), to: $1.end) }
-      var rest = task.remainingMinutes - planned
+      let planned = blocks.filter { $0.taskId == task.id }.reduce(0) { $0 + $1.minutes }
+      let step = Self.smallestBlock
+      var rest = max(0, task.remainingMinutes + step - 1) / step * step - planned
+      if planned > 0, rest < step { rest = 0 }
       let earliest = roundedUp(now.addingTimeInterval(5 * 60))
 
       days: for offset in 0..<Self.horizonDays {

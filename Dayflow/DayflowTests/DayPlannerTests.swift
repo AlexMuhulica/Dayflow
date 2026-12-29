@@ -78,6 +78,28 @@ final class DayPlannerTests: XCTestCase {
     XCTAssertGreaterThan(later.blocks[0].start, at(0, 13, 30))
   }
 
+  /// Every minute of a running block used to come back as a new block of one minute.
+  func testAPassingBlockLeavesNoCrumbs() {
+    settings.maxFocusMinutes = 90
+    let tasks = [task("a", 240), task("b", 50), task("c", 5)]
+    var blocks = planner.plan(tasks: tasks, busy: [], existing: [], now: at(0, 8)).blocks
+    for minute in stride(from: 0, to: 10 * 60, by: 5) {
+      let now = at(0, 8).addingTimeInterval(Double(minute) * 60)
+      blocks = planner.plan(tasks: tasks, busy: [], existing: blocks, now: now).blocks
+      XCTAssertTrue(blocks.allSatisfy { $0.minutes >= 15 }, "\(now)")
+      XCTAssertLessThanOrEqual(blocks.count, 7, "\(now)")
+    }
+  }
+
+  func testCrumbsOfAnEarlierVersionAreCleanedUp() {
+    let crumbs = (0..<20).map { index in
+      PlanBlock(
+        taskId: "a", title: "a", start: at(0, 9, index * 2), end: at(0, 9, index * 2 + 1))
+    }
+    let outcome = planner.plan(tasks: [task("a", 60)], busy: [], existing: crumbs, now: at(0, 8))
+    XCTAssertEqual(outcome.blocks.map(\.minutes), [60])
+  }
+
   func testADeadlinePushesLessUrgentWorkBack() {
     settings.maxFocusMinutes = 90
     let first = planner.plan(tasks: [task("later", 90)], busy: [], existing: [], now: at(0, 8))
