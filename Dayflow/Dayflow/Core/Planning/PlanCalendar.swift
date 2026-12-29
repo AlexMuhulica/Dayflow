@@ -9,6 +9,7 @@
 import AppKit
 import EventKit
 import Foundation
+import SwiftUI
 
 enum PlanCalendarAccess: Equatable {
   case notAsked
@@ -22,6 +23,17 @@ struct PlanCalendarInfo: Identifiable, Equatable {
   var account: String
 }
 
+/// One of the user's own events, the way their calendar app shows it.
+struct PlanShownEvent: Identifiable, Equatable {
+  var id: String
+  var title: String
+  var start: Date
+  var end: Date
+  var isAllDay = false
+  /// The color of its calendar. Nil when there is none.
+  var color: Color?
+}
+
 @MainActor
 protocol PlanCalendar: AnyObject {
   var access: PlanCalendarAccess { get }
@@ -31,10 +43,22 @@ protocol PlanCalendar: AnyObject {
   func isAvailable(_ calendarID: String) -> Bool
   func otherCalendars(than calendarID: String?) -> [PlanCalendarInfo]
   func busyTimes(from: Date, to: Date, calendarID: String, ignoring: Set<String>) -> [PlanBusyTime]
+  /// Everything that isn't from Dayflow, also what doesn't block time.
+  func shownEvents(from: Date, to: Date, calendarID: String) -> [PlanShownEvent]
   func plannedEvents(from: Date, to: Date, calendarID: String) -> [PlanEvent]
   /// Returns the id of the event.
   func save(_ block: PlanBlock, eventID: String?, calendarID: String) throws -> String
   func remove(eventID: String, calendarID: String)
+}
+
+extension PlanCalendar {
+  func shownEvents(from: Date, to: Date, calendarID: String) -> [PlanShownEvent] {
+    busyTimes(from: from, to: to, calendarID: calendarID, ignoring: []).map {
+      PlanShownEvent(
+        id: "\($0.title)-\($0.start.timeIntervalSince1970)", title: $0.title, start: $0.start,
+        end: $0.end)
+    }
+  }
 }
 
 @MainActor
@@ -122,16 +146,34 @@ final class EventKitPlanCalendar: PlanCalendar {
       !ignoring.contains($0.calendarIdentifier) && $0.type != .birthday
     }
     return events(from: from, to: to, in: calendars).compactMap { event in
-      guard !event.isAllDay, event.availability != .free, event.status != .canceled,
-        blockID(of: event) == nil || event.calendar?.calendarIdentifier != calendarID,
-        event.attendees?.contains(where: {
-          $0.isCurrentUser && $0.participantStatus == .declined
-        }) != true
+      guard !event.isAllDay, event.availability != .free, isOn(event, besides: calendarID)
       else { return nil }
       return PlanBusyTime(
         title: event.title ?? String(localized: "Event"), start: event.startDate,
         end: event.endDate)
     }
+  }
+
+  func shownEvents(from: Date, to: Date, calendarID: String) -> [PlanShownEvent] {
+    let calendars = store.calendars(for: .event).filter { $0.type != .birthday }
+    return events(from: from, to: to, in: calendars).compactMap { event in
+      guard isOn(event, besides: calendarID) else { return nil }
+      // Every occurrence of a repeating event has the same identifier.
+      let id = "\(event.eventIdentifier ?? "")-\(event.startDate.timeIntervalSince1970)"
+      return PlanShownEvent(
+        id: id, title: event.title ?? String(localized: "Event"), start: event.startDate,
+        end: event.endDate, isAllDay: event.isAllDay,
+        color: event.calendar?.cgColor.map { Color(cgColor: $0) })
+    }
+  }
+
+  /// Whether an event takes place and isn't one of Dayflow's own.
+  private func isOn(_ event: EKEvent, besides calendarID: String) -> Bool {
+    event.status != .canceled
+      && (blockID(of: event) == nil || event.calendar?.calendarIdentifier != calendarID)
+      && event.attendees?.contains(where: {
+        $0.isCurrentUser && $0.participantStatus == .declined
+      }) != true
   }
 
   func plannedEvents(from: Date, to: Date, calendarID: String) -> [PlanEvent] {

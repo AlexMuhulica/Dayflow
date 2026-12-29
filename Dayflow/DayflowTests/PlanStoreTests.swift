@@ -139,6 +139,18 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(access.events.values.map(\.start), [at(0, 20)])
   }
 
+  func testResizingTheOnlyBlockChangesTheDurationInsteadOfAddingAnother() async throws {
+    let (store, tasks) = try makeStore([("a", 60)])
+    await store.turnOn(now: at(0, 8))
+    let block = store.state.blocks[0]
+    store.move(block.id, to: block.start, minutes: 30, now: at(0, 8))
+    XCTAssertEqual(store.state.blocks.map(\.minutes), [30])
+    XCTAssertEqual(tasks.tasks[0].estimateMinutes, 30)
+    store.move(block.id, to: at(1, 15), now: at(0, 8))
+    XCTAssertEqual(store.state.blocks.map(\.start), [at(1, 15)])
+    XCTAssertEqual(tasks.tasks[0].estimateMinutes, 30)
+  }
+
   func testADeletedEventDoesNotComeBackThatDay() async throws {
     let (store, _) = try makeStore([("a", 60)])
     await store.turnOn(now: at(0, 8))
@@ -176,7 +188,8 @@ final class PlanStoreTests: XCTestCase {
     tasks.recordFocus(taskId: "a", seconds: 3000, completed: false)
     store.recordFocus(taskId: "a", seconds: 3000, now: first.end.addingTimeInterval(-60))
     store.refresh(now: first.end.addingTimeInterval(60))
-    XCTAssertEqual(store.state.blocks.reduce(0) { $0 + $1.minutes }, 40)
+    // 40 minutes are left, planned in quarter hours.
+    XCTAssertEqual(store.state.blocks.reduce(0) { $0 + $1.minutes }, 45)
     XCTAssertEqual(access.events.count, 2)
     XCTAssertTrue(access.events.values.contains { $0.start == first.start })
   }

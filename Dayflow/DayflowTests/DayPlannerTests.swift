@@ -35,7 +35,7 @@ final class DayPlannerTests: XCTestCase {
       XCTAssertTrue(block.end <= lecture.start || block.start >= lecture.end)
       XCTAssertTrue(block.end <= lunch.start || block.start >= lunch.end || block.start > at(1, 0))
       XCTAssertGreaterThanOrEqual(block.minutes, 30)
-      XCTAssertLessThanOrEqual(block.minutes, 110)
+      XCTAssertLessThanOrEqual(block.minutes, 120)
     }
     let monday = outcome.blocks.filter { $0.start < at(1, 0) }
     XCTAssertLessThanOrEqual(monday.reduce(0) { $0 + $1.minutes }, 180)
@@ -76,6 +76,51 @@ final class DayPlannerTests: XCTestCase {
       tasks: [task("a", 60)], busy: [], existing: first.blocks, now: at(0, 13, 30))
     XCTAssertEqual(later.changes.map(\.reason), [.missed])
     XCTAssertGreaterThan(later.blocks[0].start, at(0, 13, 30))
+  }
+
+  /// Every minute of a running block used to come back as a new block of one minute.
+  func testAPassingBlockLeavesNoCrumbs() {
+    settings.maxFocusMinutes = 90
+    let tasks = [task("a", 240), task("b", 50), task("c", 5)]
+    var blocks = planner.plan(tasks: tasks, busy: [], existing: [], now: at(0, 8)).blocks
+    for minute in stride(from: 0, to: 10 * 60, by: 5) {
+      let now = at(0, 8).addingTimeInterval(Double(minute) * 60)
+      blocks = planner.plan(tasks: tasks, busy: [], existing: blocks, now: now).blocks
+      XCTAssertTrue(blocks.allSatisfy { $0.minutes >= 15 }, "\(now)")
+      XCTAssertLessThanOrEqual(blocks.count, 7, "\(now)")
+    }
+  }
+
+  func testShortWorkStaysInOnePieceAndStartsOnAQuarterHour() {
+    settings.maxFocusMinutes = 480
+    let events = [
+      PlanBusyTime(title: "Talk", start: at(0, 9, 40), end: at(0, 10)),
+      PlanBusyTime(title: "Call", start: at(0, 10, 40), end: at(0, 11, 5)),
+    ]
+    let outcome = planner.plan(
+      tasks: [task("a", 80), task("b", 170)], busy: events, existing: [], now: at(0, 8))
+    XCTAssertEqual(times(outcome, "a"), [DateInterval(start: at(0, 13, 15), duration: 90 * 60)])
+    XCTAssertTrue(outcome.blocks.allSatisfy { $0.minutes >= 45 })
+    for block in outcome.blocks {
+      XCTAssertEqual(calendar.component(.minute, from: block.start) % 15, 0)
+    }
+  }
+
+  func testPressingWorkIsSplitWhenItWouldBeLateOtherwise() {
+    let event = PlanBusyTime(title: "Talk", start: at(0, 9, 45), end: at(0, 17))
+    let outcome = planner.plan(
+      tasks: [task("a", 75, due: "2027-01-04")], busy: [event], existing: [], now: at(0, 8))
+    XCTAssertEqual(times(outcome, "a").map(\.duration), [45 * 60, 30 * 60])
+    XCTAssertTrue(outcome.tooTight.isEmpty)
+  }
+
+  func testCrumbsOfAnEarlierVersionAreCleanedUp() {
+    let crumbs = (0..<20).map { index in
+      PlanBlock(
+        taskId: "a", title: "a", start: at(0, 9, index * 2), end: at(0, 9, index * 2 + 1))
+    }
+    let outcome = planner.plan(tasks: [task("a", 60)], busy: [], existing: crumbs, now: at(0, 8))
+    XCTAssertEqual(outcome.blocks.map(\.minutes), [60])
   }
 
   func testADeadlinePushesLessUrgentWorkBack() {

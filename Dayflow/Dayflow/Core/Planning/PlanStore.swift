@@ -164,6 +164,15 @@ final class PlanStore: ObservableObject {
   /// Puts a block at a time the user chose. Planning leaves it there.
   func move(_ blockID: String, to start: Date, minutes: Int? = nil, now: Date = Date()) {
     guard let index = state.blocks.firstIndex(where: { $0.id == blockID }) else { return }
+    let taskID = state.blocks[index].taskId
+    if let minutes, minutes != state.blocks[index].minutes,
+      let task = tasks.tasks.first(where: { $0.id == taskID }),
+      state.blocks.filter({ $0.taskId == taskID }).count == 1
+    {
+      // Making the only block longer or shorter says how long the task takes. Otherwise the
+      // difference would show up as another block somewhere else.
+      tasks.setEstimate(task.workedMinutes + minutes, for: taskID)
+    }
     let length = max(5, minutes ?? state.blocks[index].minutes)
     state.blocks[index].start = start
     state.blocks[index].end = start.addingTimeInterval(Double(length) * 60)

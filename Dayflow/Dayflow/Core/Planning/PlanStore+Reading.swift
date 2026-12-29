@@ -27,13 +27,20 @@ extension PlanStore {
     ).sorted { $0.start < $1.start }
   }
 
-  /// Focus time from earlier today that is over and no longer part of the plan.
-  func pastBlocks(on day: Date, now: Date = Date()) -> [PlanEvent] {
+  /// The user's events for looking at them, also all-day ones and those that don't block time.
+  func shownEvents(from start: Date, to end: Date) -> [PlanShownEvent] {
     guard isOn, calendarAccess.access == .granted, let id = state.calendarID else { return [] }
+    return calendarAccess.shownEvents(from: start, to: end, calendarID: id)
+      .sorted { $0.start < $1.start }
+  }
+
+  /// Planned time that is over and no longer part of the plan.
+  func pastBlocks(from start: Date, to end: Date, now: Date = Date()) -> [PlanEvent] {
+    guard isOn, start < now, calendarAccess.access == .granted, let id = state.calendarID
+    else { return [] }
     let planned = Set(state.blocks.map(\.id))
-    return calendarAccess.plannedEvents(
-      from: planner.calendar.startOfDay(for: day), to: now, calendarID: id
-    ).filter { event in event.end <= now && !(event.blockID.map(planned.contains) ?? false) }
+    return calendarAccess.plannedEvents(from: start, to: min(end, now), calendarID: id)
+      .filter { event in event.end <= now && !(event.blockID.map(planned.contains) ?? false) }
   }
 
   @discardableResult

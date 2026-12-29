@@ -89319,6 +89319,86 @@
           }
         }
       }
+    },
+    "Kept free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frei gehalten"
+          }
+        }
+      }
+    },
+    "What do you want to do?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was möchtest du tun?"
+          }
+        }
+      }
+    },
+    "Keep free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frei halten"
+          }
+        }
+      }
+    },
+    "Tasks without a time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben ohne Termin"
+          }
+        }
+      }
+    },
+    "Forward" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor"
+          }
+        }
+      }
+    },
+    "Show what really happened" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigen, was wirklich passiert ist"
+          }
+        }
+      }
+    },
+    "Show this day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Tag zeigen"
+          }
+        }
+      }
+    },
+    "“%@” → %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ → %2$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
